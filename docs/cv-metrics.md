@@ -32,6 +32,7 @@ Only numbers that were actually measured, with date and how. Update after every 
 | 2026-12-01 | 4c Co-purchase | Minimum support N | N = 3 baskets: 304 pairs kept of 1,024 candidates (N=1: 72% of products covered but single-basket lifts are noise; N=5 would cover only 32%) | `npm run seed:cobuy` |
 | 2026-12-01 | 4c Co-purchase | Lift distribution (304 pairs) | min 0.31, median 6.11, max 62,300; 32 pairs (11%) below 1 | `npm run seed:cobuy` |
 | 2026-12-01 | 4c Co-purchase | Products with >=1 partner | 134 of 300 (45%) | `npm run seed:cobuy` |
+| 2026-12-02 | 5 Catalog list API | Tests / D1 calls | 62/62 tests pass in 3.5 s (15 new); a list request makes 2 D1 round trips (batch of page+count, batch of variants+images), +1 small query only when `color` is set | `npx vitest run` |
 
 ## Demo metrics (to measure on the deployed site, spec §10)
 
