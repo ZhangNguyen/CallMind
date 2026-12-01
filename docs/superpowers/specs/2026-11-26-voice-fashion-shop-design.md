@@ -112,7 +112,7 @@ Vite + React + TypeScript, `@cloudflare/vite-plugin`, `wrangler.jsonc`, Hono, D1
 - Call summary: on hang-up the client posts the transcript and tool log. The Worker asks an OpenAI text model (`SUMMARY_MODEL` var) for a 3–5 line summary, written in the language of the conversation, inside `waitUntil`. Calls can only be ended once (`ended_at IS NULL`).
 
 ### 7.6 Data model (D1)
-`categories(id, slug, name, name_en, sort)` · `products(id, slug, name, name_en, description, description_en, category_id, gender['men'|'women'|'unisex'], price, material, material_en, fit, fit_en, occasions(JSON array), seasons(JSON array), role['top'|'bottom'|'dress'|'outer'], formality(1–3), pattern['plain'|'pattern'], tags(JSON {vi: string[], en: string[]}), search_text (accent-stripped, both languages, for search), is_active, created_at)` · `variants(id, product_id, color, color_en, color_hex, size, sku UNIQUE, stock CHECK>=0)` · `outfit_pairs(product_id, partner_id, rule_score REAL, cobuy_lift REAL NULL, PRIMARY KEY(product_id, partner_id))` · `product_images(id, product_id, color NULL, url, sort)` · `orders(id, code UNIQUE, customer_name, phone, address, note, status, subtotal, shipping_fee, total, payment_method['cod'], channel['web'|'voice'], call_id NULL, created_at, updated_at)` · `order_items(id, order_id, variant_id, product_name, color, size, unit_price, qty)` · `calls(id, started_at, ended_at, transcript JSON, tool_log JSON, summary, order_code NULL)`.
+`categories(id, slug, name, name_en, sort)` · `products(id, slug, name, name_en, description, description_en, category_id, gender['men'|'women'|'unisex'], price, material, material_en, fit, fit_en, occasions(JSON array), seasons(JSON array), role['top'|'bottom'|'dress'|'outer'|'other'], formality(1–3), pattern['plain'|'pattern'], tags(JSON {vi: string[], en: string[]}), search_text (accent-stripped, both languages, for search), is_active, created_at)` · `variants(id, product_id, color, color_en, color_hex, size, sku UNIQUE, stock CHECK>=0)` · `outfit_pairs(product_id, partner_id, rule_score REAL, cobuy_lift REAL NULL, PRIMARY KEY(product_id, partner_id))` · `product_images(id, product_id, color NULL, url, sort)` · `orders(id, code UNIQUE, customer_name, phone, address, note, status, subtotal, shipping_fee, total, payment_method['cod'], channel['web'|'voice'], call_id NULL, created_at, updated_at)` · `order_items(id, order_id, variant_id, product_name, color, size, unit_price, qty)` · `calls(id, started_at, ended_at, transcript JSON, tool_log JSON, summary, order_code NULL)`.
 
 New columns arrive in `migrations/0002_enrich.sql` (0001 stays as committed). Admin product edit must keep `search_text` in sync with names, descriptions, colors and tags.
 
@@ -132,15 +132,36 @@ New columns arrive in `migrations/0002_enrich.sql` (0001 stays as committed). Ad
 - **Outfit endpoint** `GET /api/products/:id/outfit?color=&occasion=&lang=` → `{ base: ProductSummary, items: { product: ProductSummary, color: string, reason: string }[] }` (≤ 3, 404 for unknown/inactive id). `reason` is one short localized sentence from the strongest component (e.g. "Quần navy trung tính, hợp áo sơ mi trắng đi làm" / "Khách hay mua cùng nhau"). At most 3 D1 queries; scoring of ≤ ~50 candidates stays well inside the 10 ms CPU limit.
 - **Metrics for `docs/cv-metrics.md`:** share of catalog products with ≥ 1 co-purchase partner, number of transactions scanned and scan time, and a hand check of the top pick for 10 products.
 
+### 7.9 Catalog size and categories (owner decision 2026-12-01)
+300 products, about 80% from popular categories and 20% from less common ones. Category supply was checked in the H&M articles parquet: it counts multi-color solid, melange or denim products per `product_type_name`.
+
+| Group | Slug | VI / EN name | H&M product types | Products | Role | Price band (VND) | Sizes |
+|---|---|---|---|---|---|---|---|
+| popular | `ao-thun` | Áo thun / T-shirts & tops | T-shirt, Top, Vest top, Polo shirt | 45 | top | 149k–349k | S M L XL |
+| popular | `ao-so-mi` | Áo sơ mi / Shirts & blouses | Shirt, Blouse | 35 | top | 299k–599k | S M L XL |
+| popular | `quan` | Quần / Trousers & shorts | Trousers, Shorts | 55 (≥ 8 men's formal trousers/chinos) | bottom | 249k–699k | 29 30 31 32 34 |
+| popular | `vay-dam` | Váy & đầm / Dresses & skirts | Dress, Skirt | 45 | dress / bottom (skirt) | 299k–899k | S M L XL |
+| popular | `ao-khoac` | Áo khoác / Jackets & coats | Jacket, Coat, Blazer | 30 | outer | 499k–1.5M | S M L XL |
+| popular | `ao-len` | Áo len & hoodie / Knitwear & hoodies | Sweater, Cardigan, Hoodie | 30 | top (cardigan: outer) | 299k–699k | S M L XL |
+| less common | `jumpsuit` | Jumpsuit & yếm / Jumpsuits & dungarees | Jumpsuit/Playsuit, Dungarees | 15 | dress | 399k–799k | S M L XL |
+| less common | `legging` | Legging / Leggings | Leggings/Tights | 15 | bottom | 149k–349k | S M L XL |
+| less common | `do-boi` | Đồ bơi / Swimwear | Swimsuit, Bikini top, Swimwear bottom | 15 | other | 199k–499k | S M L XL |
+| less common | `do-ngu` | Đồ ngủ / Sleepwear | Pyjama set | 15 | other | 249k–549k | S M L XL |
+
+- Role `other` exists for swimwear and sleepwear: those products never enter `outfit_pairs`.
+- Picks are deterministic. Each product needs ≥ 2 colors (at most 3 photos kept) and a men/women balance where the category has both. The existing demo guarantees still hold: ≥ 4 white men's shirts under 500k, one also black, plus stock-0 and stock-1 variants.
+- Expected size is about 900 photos and ~45 MB of WebP, which is fine for Workers static assets.
+- Content (VI/EN names, descriptions, tags, seasons, role, formality, pattern) is written by 3 Sonnet agents in parallel, 100 products each, into separate files. The owner reviews a sample.
+
 ## 8. Left to the builder
-Visual style (decided in the design-system task with ui-ux-pro-max), component breakdown inside pages, seed product names and descriptions (about 45 products across 5 categories, Vietnamese and English, realistic VND prices, tags per §7.8; source data and photos per §9.1), copy text outside the persona prompt.
+Visual style (decided in the design-system task with ui-ux-pro-max), component breakdown inside pages, seed product names and descriptions (300 products across 10 categories per §7.9, Vietnamese and English, realistic VND prices, tags per §7.8; source data and photos per §9.1), copy text outside the persona prompt.
 
 ## 9. Open questions (owner)
 1. ~~Product photos~~ — decided 2026-12-01: the H&M Kaggle catalog, via two Hugging Face mirrors (verified 2026-12-01):
    - Metadata: `dinhlnd1610/HM-Personalized-Fashion-Recommendations`, file `articles/train-00000-of-00001.parquet` (7 MB, 105,542 articles / 47,224 products). `product_code` groups color variants; each `article_id` is one color, with `prod_name`, `product_type_name`, `index_group_name`, `graphical_appearance_name`, `colour_group_name`, `detail_desc`.
    - Photos: `Nonna123321/hm_images`, file `images.zip` (30 GB, 105,187 entries, path `images/<first 3 digits>/<article_id 10 digits>.jpg`, about 1166–1420 × 1750 px studio shots on white). Do not download the whole zip: read single files over HTTP range requests (central directory listing takes ~7 s).
    - Not usable: `Qdrant/hm_ecommerce_products` image URLs (S3 bucket deleted, `NoSuchBucket`); `stephenhoang/hm-fashion-images-demo` (167×250 px only); `tomytjandra/h-and-m-fashion-caption` (high-res but no `article_id`, only 52 multi-color groups).
-   - Licensing is not a concern for this CV demo (owner's call). Pick ~45 models with ≥2 colors and solid/plain appearance. The data has no VND price, size or stock: the seed generates those (price bands by category), and names/descriptions are rewritten in Vietnamese from `detail_desc`. Missing or bad color photos are generated with GPT Image 2 on the owner's machine. Fallback if the zip mirror disappears: Kaggle CLI per-file download with the owner's Kaggle account.
+   - Licensing is not a concern for this CV demo (owner's call). Pick 300 models per §7.9 (≥2 colors, solid/melange/denim appearance). The data has no VND price, size or stock: the seed generates those (price bands by category), and names/descriptions are rewritten in Vietnamese from `detail_desc`. Missing or bad color photos are generated with GPT Image 2 on the owner's machine. Fallback if the zip mirror disappears: Kaggle CLI per-file download with the owner's Kaggle account.
 2. Custom domain vs `*.workers.dev` — default `*.workers.dev`; a custom domain can be added later without code changes.
 3. ~~Passcode~~ — decided 2026-12-01: no passcode.
 

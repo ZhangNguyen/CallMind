@@ -54,7 +54,9 @@
 | 3 | DB schema + test helper | data | 1 |
 | 4 | Seed: Vietnamese catalog → seed.sql | data | 2, 3 |
 | 4b | Catalog enrichment: English, tags, roles, outfit_pairs (migration 0002) | data | 4 |
-| 4c | Co-purchase pairs from H&M transactions (association rules) | data | 4b |
+| 4d | Catalog 300: re-pick + photos (spec §7.9) | data | 4b |
+| 4e | Content for 300 products (3 parallel Sonnet agents) + merge | data | 4d |
+| 4c | Co-purchase pairs from H&M transactions (association rules) | data | 4e |
 | 5 | Catalog API: product list + filters (+ season, lang) | API | 4b |
 | 6 | Catalog API: detail, by-id, categories | API | 5 |
 | 6b | Outfit API (rules + color harmony + co-purchase blend, MMR) | API | 4c, 6 |
@@ -165,7 +167,7 @@
 
 **Rules:**
 - `products.vi.json` keyed by `productCode`: `{ name, description (2–3 sentences, from descEn), material, fit, occasions[] }`. Occasions from `["di-lam","di-choi","du-tiec","the-thao","o-nha"]`. Natural Vietnamese shop copy, e.g. "Áo sơ mi Oxford cổ button-down".
-- `build.ts` joins `catalog.json` + `products.vi.json`. 5 categories (`ao-so-mi` "Áo sơ mi", `ao-thun` "Áo thun", `quan` "Quần", `vay-dam` "Váy & đầm", `ao-khoac` "Áo khoác").
+- `build.ts` joins `catalog.json` + `products.vi.json`. (Task 4e extends this to the 10 categories of spec §7.9.) 5 categories (`ao-so-mi` "Áo sơ mi", `ao-thun` "Áo thun", `quan` "Quần", `vay-dam` "Váy & đầm", `ao-khoac` "Áo khoác").
 - Color names: map `nameEn` → Vietnamese + hex in one table in `build.ts` (`White`→`trắng #FFFFFF`, `Black`→`đen #111111`, `Dark Blue`→`xanh navy #1F2A44`, `Light Blue`→`xanh nhạt #A9C7E8`, `Beige`→`be #D9C8A9`, `Greenish Khaki`→`xanh rêu #6B6B47`, …; fail the build on an unmapped color).
 - Price per product from a fixed band per category, whole thousands, deterministic from `productCode` (`ao-thun` 149k–299k, `ao-so-mi` 299k–549k, `quan` 299k–699k, `vay-dam` 349k–899k, `ao-khoac` 599k–1.2M). The ≥4 white men's shirts must be under 500k.
 - Sizes `S M L XL` (`quan` `29 30 31 32 34`). Stock 0–20, deterministic; ensure ≥5 variants with stock 0 and ≥5 with stock 1. SKU `<productCode>-<colour-slug>-<size>`.
@@ -192,6 +194,37 @@
 - [ ] **Step 2:** Implement; `npm run seed:build`; reset the local D1 and re-apply both migrations and the seed. Tests PASS. Commit `feat(seed): english content, tags and outfit pairs`.
 
 **Bạn kiểm tra:** đọc `seed/products.vi.json`: tên tiếng Anh, `seasons` và `tags` của vài sản phẩm, đặc biệt nhóm áo khoác (mùa đông) và váy (mùa hè). Sai chỗ nào thì sửa thẳng trong file JSON rồi chạy `npm run seed:build`.
+
+### Task 4d: Catalog 300: re-pick + photos
+
+**Files:** Modify `seed/pick_catalog.py`, `seed/check_catalog.py`, `seed/catalog.json` (generated), `public/products/*.webp` (generated; old files no longer picked are deleted)
+
+**Rules (spec §7.9):**
+- Category quotas, H&M product types and gender balance exactly as the §7.9 table; total 300. Keep the current filters (Solid/Melange/Denim, no Other/Unknown/Transparent colour, no Mama section) and determinism. ≥ 2 colors per product, keep at most 3 (prefer distinct colour groups, white/black first when present). Keep the 45 current products where they fit their quota, so existing content stays valid.
+- `catalog.json` entries gain `productTypeName`, `sectionName`, `graphicalAppearance` (the content writers need them).
+- Photos as before (range reads from the zip, WebP 800 px q80). Report total photos, MB and run time.
+- `check_catalog.py`: quotas met, ≥ 8 men's formal trousers/chinos in `quan` (product type Trousers, names/descriptions with chino/suit/tailored/formal), ≥ 4 men's white shirts, every image file exists.
+
+- [ ] **Step 1:** Extend the check first, run it against the old catalog, and watch it fail on quotas.
+- [ ] **Step 2:** Implement, `npm run seed:pick`, `npm run seed:check` (0 errors). Record counts/MB/time in `docs/cv-metrics.md`. Commit `feat(seed): 300-product catalog`.
+
+**Bạn kiểm tra:** mở thư mục `public/products/`, lướt ảnh (chế độ xem thumbnail), xem có ảnh lỗi hay lạc loại không. Xem bảng số lượng theo danh mục trong report.
+
+### Task 4e: Content for 300 products (3 parallel agents) + merge
+
+**Files:** Create `seed/content/part-1.json`, `part-2.json`, `part-3.json` (one per agent, 100 products each, split by the controller by sorted `productCode`); Modify `seed/build.ts` (reads all parts plus the existing `products.vi.json` entries, fails on a missing or duplicate `productCode`), `seed/seed.sql` (generated), `worker/test/seed.test.ts`
+
+**Rules:**
+- The 3 writer agents run in parallel. Each touches only its own part file and reads `seed/catalog.json`, the photos and the existing `products.vi.json` as a style guide. Schema per product is the same as the Task 4b entries: name, description, material, fit, occasions, nameEn, descriptionEn, materialEn, fitEn, seasons, role, formality, pattern, tags {vi, en}.
+- Existing 45 entries are kept; writers skip them.
+- Same content rules as Tasks 4 and 4b: natural shop copy, no raw H&M names, no claims the source does not support, "nam"/"nữ" in names where natural, colour table entries for any new colour (the controller merges colour additions into `build.ts`, so writers list them in their report instead of editing `build.ts`).
+- After the writers finish, one integration step (the controller or one agent): merge colours, extend `build.ts` for the 10 categories and price bands of §7.9, role `other`, rerun seed, and update tests (≥ 290 active products, per-category counts, demo guarantees, ≥ 20 winter items across `ao-khoac`/`ao-len`, `other` never in `outfit_pairs`).
+- Review: one reviewer reads a random sample of 30 entries (10 per part) plus the merge diff.
+
+- [ ] **Step 1:** Writers produce the 3 parts in parallel.
+- [ ] **Step 2:** Integrate, `npm run seed:build`, tests PASS, reset local D1. Record counts in `docs/cv-metrics.md`. Commit `feat(seed): content for 300 products`.
+
+**Bạn kiểm tra:** mở ngẫu nhiên 10 sản phẩm trong mỗi file `seed/content/part-*.json`, đọc tên và mô tả tiếng Việt và tiếng Anh.
 
 ### Task 4c: Co-purchase pairs from H&M transactions
 
