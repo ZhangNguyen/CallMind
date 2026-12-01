@@ -32,6 +32,9 @@ export const ProductDetail = ProductSummary.extend({
 	material: z.string(),
 	fit: z.string(),
 	occasions: z.array(z.string()),
+	seasons: z.array(z.string()),
+	formality: z.number().int().min(1).max(3),
+	pattern: z.enum(["plain", "pattern"]),
 	images: z.array(z.object({ url: z.string(), color: z.string().nullable() })),
 	variants: z.array(Variant),
 });
@@ -47,6 +50,8 @@ export const ProductQuery = z.object({
 	min_price: z.coerce.number().optional(),
 	max_price: z.coerce.number().optional(),
 	occasion: z.string().optional(),
+	season: z.string().optional(),
+	lang: z.enum(["vi", "en"]).optional(),
 	sort: z.enum(["newest", "price_asc", "price_desc"]).optional(),
 	page: z.coerce.number().int().min(1).default(1),
 	limit: z.coerce.number().int().min(1).max(48).default(24),

@@ -16,6 +16,9 @@ Only numbers that were actually measured, with date and how. Update after every 
 | 2026-12-01 | 3 DB schema | Test suite | 19/19 pass, 1.7 s | `npx vitest run` |
 | 2026-12-01 | 4 Seed | Vietnamese catalog seed | 45 products, 596 variants, 141 images, 136 SQL statements, 77 KB; stock 0: 30 variants, stock 1: 45; prices 169k-1.099M VND | `npm run seed:build`, SQL queries on the seeded DB |
 | 2026-12-01 | 4 Seed | seed:build time / test suite | 0.7 s (byte-identical on rerun) / 24/24 pass, 2.1 s | `npm run seed:build`, `npx vitest run` |
+| 2026-12-01 | 4b Enrichment | English copy + tags for the catalog | 45/45 products with English name, 3-6 tags per language; seasons: 20 summer, 21 year-round, 4 winter (all jackets/coats); roles: 19 top, 11 bottom, 7 dress, 8 outer | `seed/products.vi.json` |
+| 2026-12-01 | 4b Enrichment | Rule-based outfit pairs (static filters + rule_score) | 500 `outfit_pairs` rows, avg 11.1 partners per product (min 4, max 20), mean rule_score 0.70; seed 135 KB, 141 statements, byte-identical on rerun | `npm run seed:build`, wrangler local D1 |
+| 2026-12-01 | 4b Enrichment | Test suite | 39/39 pass, 2.5 s (color harmony: 5 kinds + neutral-by-name; pair rule filters/score) | `npx vitest run` |
 
 ## Demo metrics (to measure on the deployed site, spec §10)
 

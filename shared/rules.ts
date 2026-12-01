@@ -18,3 +18,9 @@ export const normalizeVi = (s: string) =>
 		.replace(/đ/g, "d")
 		.replace(/\s+/g, " ")
 		.trim();
+
+// Neutral colors (spec §7.8): any whole word of the normalized name (split on spaces and hyphens) matches,
+// so "be đậm", "dark grey", "off-white" and "xanh navy" count while "đỏ đô" does not.
+export const NEUTRAL_COLORS = ["trắng", "đen", "be", "kem", "xám", "navy", "nâu", "white", "black", "beige", "greige", "cream", "grey", "gray", "brown", "camel", "taupe"];
+const NEUTRAL_NORMALIZED = new Set(NEUTRAL_COLORS.map(normalizeVi));
+export const isNeutral = (name: string) => normalizeVi(name).split(/[\s-]+/).some((w) => NEUTRAL_NORMALIZED.has(w));
