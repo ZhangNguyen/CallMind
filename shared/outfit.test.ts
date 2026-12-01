@@ -16,11 +16,22 @@ describe("colorHarmony", () => {
 		expect(colorHarmony(a, b).kind).toBe(kind);
 	});
 
-	it("orders neutral > tone > analogous > complementary > clash", () => {
-		const s = [["#FFFFFF", "#E0262B"], ["#A9C7E8", "#1F2A44"], ["#D9C8A9", "#A0522D"], ["#E0262B", "#00A878"], ["#E0262B", "#7B2D8E"]]
+	it("orders tone > neutral > analogous > complementary > clash", () => {
+		const s = [["#A9C7E8", "#1F2A44"], ["#FFFFFF", "#E0262B"], ["#D9C8A9", "#A0522D"], ["#E0262B", "#00A878"], ["#E0262B", "#7B2D8E"]]
 			.map(([a, b]) => colorHarmony(a, b).score);
 		expect([...s].sort((x, y) => y - x)).toEqual(s);
 		expect(new Set(s).size).toBe(5);
+	});
+
+	it("scores two neutrals 0.75 and one neutral 0.85", () => {
+		expect(colorHarmony("#FFFFFF", "#111111")).toEqual({ score: 0.75, kind: "neutral" });
+		expect(colorHarmony("#FFFFFF", "#E0262B")).toEqual({ score: 0.85, kind: "neutral" });
+	});
+
+	it("scores same hue and similar lightness as low 'same'", () => {
+		const h = colorHarmony("#E0262B", "#D9262E");
+		expect(h.kind).toBe("same");
+		expect(h.score).toBeLessThan(colorHarmony("#E0262B", "#00A878").score);
 	});
 
 	it("treats a neutral color name as neutral even when its hex is saturated", () => {

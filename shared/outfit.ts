@@ -39,15 +39,18 @@ function hsl(hex: string) {
 	return { h, s, l };
 }
 
-export type Harmony = { score: number; kind: "neutral" | "tone" | "analogous" | "complementary" | "clash" };
+export type Harmony = { score: number; kind: "neutral" | "tone" | "same" | "analogous" | "complementary" | "clash" };
 
 /** Color harmony from hex (HSL hue). Callers must pass the color names: off-white, cream and navy are neutral only by name. */
 export function colorHarmony(hexA: string, hexB: string, nameA = "", nameB = ""): Harmony {
 	const a = hsl(hexA), b = hsl(hexB);
 	const neutral = (c: ReturnType<typeof hsl>, name: string) => c.s < 0.15 || c.l < 0.12 || c.l > 0.95 || (name !== "" && isNeutral(name));
-	if (neutral(a, nameA) || neutral(b, nameB)) return { score: 1, kind: "neutral" };
-	const dh = Math.abs(a.h - b.h), delta = Math.min(dh, 360 - dh);
-	if (delta <= 15 && Math.abs(a.l - b.l) >= 0.15) return { score: 0.9, kind: "tone" };
+	// Neutral is no longer 1.0: otherwise all-neutral (black/white/beige) outfits dominate the picks.
+	const nA = neutral(a, nameA), nB = neutral(b, nameB);
+	if (nA && nB) return { score: 0.75, kind: "neutral" };
+	if (nA || nB) return { score: 0.85, kind: "neutral" };
+	const dh = Math.abs(a.h - b.h), delta = Math.min(dh, 360 - dh), dl = Math.abs(a.l - b.l);
+	if (delta <= 15) return dl >= 0.15 ? { score: 0.9, kind: "tone" } : { score: 0.5, kind: "same" };
 	if (delta <= 30) return { score: 0.8, kind: "analogous" };
 	if (delta >= 160) return { score: 0.6, kind: "complementary" };
 	return { score: 0.3, kind: "clash" };
