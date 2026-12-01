@@ -1,0 +1,317 @@
+{
+  "241602": {
+    "name": "Áo blazer nam slim fit hai khuy",
+    "description": "Áo blazer một hàng khuy, cổ ve nhỏ gọn, hai khuy phía trước, có túi ngực và túi nắp. Tay áo hơi hẹp, thân ôm nhẹ ngực và eo cho dáng đứng, thanh lịch. Có lót trong và xẻ sau tiện vận động.",
+    "material": "Vải dệt, có lót",
+    "fit": "Slim fit",
+    "occasions": ["di-lam", "du-tiec"]
+  },
+  "300908": {
+    "name": "Áo khoác nữ dáng dài cổ shawl",
+    "description": "Áo khoác hai hàng khuy bằng vải mềm, cổ shawl bản lớn và nút bấm ẩn phía trước. Gấu áo bất đối xứng tạo điểm nhấn, có túi trong và lớp lót bên trong. Mặc ngoài rất hợp những ngày se lạnh.",
+    "material": "Vải mềm, có lót",
+    "fit": "Dáng suông",
+    "occasions": ["di-lam", "di-choi"]
+  },
+  "312878": {
+    "name": "Áo măng tô len nữ có mũ thắt eo",
+    "description": "Áo măng tô len pha có mũ trùm, nút bấm ẩn phía trước và dây thắt eo để tôn dáng. Hai túi bên hông, xẻ sau và có lót trong, giữ ấm tốt. Phần len trong áo là len tái chế.",
+    "material": "Len pha tái chế, có lót",
+    "fit": "Dáng suông, thắt eo",
+    "occasions": ["di-lam", "di-choi"]
+  },
+  "316657": {
+    "name": "Áo khoác biker nữ da giả khóa chéo",
+    "description": "Áo khoác kiểu biker bằng da giả với khóa kéo chéo phía trước và hai túi bên hông. Phần dưới nách phối vải thun gân cho cử động thoải mái. Có lót trong, dễ phối cùng áo thun hay đầm.",
+    "material": "Da giả, có lót",
+    "fit": "Ôm vừa",
+    "occasions": ["di-choi"]
+  },
+  "393447": {
+    "name": "Áo parka nữ dáng dài có mũ rút dây",
+    "description": "Áo parka dài độn bông bằng cotton twill, mũ trùm rút dây và cổ đứng có nút bấm. Phía trước có khóa kéo kèm hàng nút bấm, túi nắp hai bên và dây rút ở eo để chỉnh dáng. Ấm áp và gọn gàng cho những ngày lạnh.",
+    "material": "Cotton twill, độn bông",
+    "fit": "Dáng rộng, dài",
+    "occasions": ["di-choi"]
+  },
+  "407354": {
+    "name": "Áo khoác jean nam phối mũ nỉ",
+    "description": "Áo khoác jean wash nhẹ phối mũ trùm và tay bằng vải nỉ, cài khuy phía trước. Có túi ngực nắp khuy và túi hai bên hông, bo tay áo, phần gấu có thể chỉnh. Phong cách trẻ trung, năng động.",
+    "material": "Jean wash, nỉ",
+    "fit": "Regular fit",
+    "occasions": ["di-choi"]
+  },
+  "410024": {
+    "name": "Áo khoác bomber nam độn bông",
+    "description": "Áo bomber độn bông bằng vải dệt hơi bóng, cổ đứng bo gân và khóa kéo phía trước. Hai túi nắp có nút bấm, một túi trong, bo tay và bo gấu chắc chắn. Lót chần bông giữ ấm, mặc hằng ngày rất tiện.",
+    "material": "Vải dệt bóng nhẹ, lót chần bông",
+    "fit": "Regular fit",
+    "occasions": ["di-choi"]
+  },
+  "427558": {
+    "name": "Áo blazer nam slim fit vải melange",
+    "description": "Áo blazer một hàng khuy bằng cotton dệt melange, cổ ve nhọn, túi ngực và túi nắp hai bên. Khuỷu tay có miếng vá giả da lộn, khuy trang trí ở cổ tay và xẻ sau. Kiểu dáng lịch sự nhưng vẫn trẻ trung.",
+    "material": "Cotton dệt melange",
+    "fit": "Slim fit",
+    "occasions": ["di-lam", "di-choi"]
+  },
+  "392938": {
+    "name": "Áo sơ mi nam slim fit cotton co giãn",
+    "description": "Áo sơ mi dài tay bằng cotton pha co giãn cao cấp, cổ bẻ nhỏ, nẹp áo kín và cổ tay chỉnh được khuy. Đường ly sau lưng và gấu bo tròn giúp áo ôm gọn, đứng form. Hợp mặc đi làm và đi tiệc.",
+    "material": "Cotton pha co giãn",
+    "fit": "Slim fit",
+    "occasions": ["di-lam", "du-tiec"]
+  },
+  "394522": {
+    "name": "Áo sơ mi nam cotton dễ ủi",
+    "description": "Áo sơ mi dài tay bằng cotton cao cấp xử lý dễ ủi, cổ bẻ, nẹp áo kín và gấu bo tròn. Cổ tay chỉnh được khuy, form slim ôm vai hẹp và eo thon.",
+    "material": "Cotton cao cấp, dễ ủi",
+    "fit": "Slim fit",
+    "occasions": ["di-lam", "du-tiec"]
+  },
+  "394798": {
+    "name": "Áo sơ mi nam tay ngắn slim fit",
+    "description": "Áo sơ mi tay ngắn bằng cotton pha co giãn, cổ bẻ nhỏ gọn. Thân áo có đường ly sau lưng giúp ôm dáng. Thoáng mát, phù hợp đi làm ngày nóng hoặc đi chơi cuối tuần.",
+    "material": "Cotton pha co giãn",
+    "fit": "Slim fit",
+    "occasions": ["di-lam", "di-choi"]
+  },
+  "395127": {
+    "name": "Áo sơ mi nam cổ cutaway phối họa tiết",
+    "description": "Áo sơ mi cotton cao cấp cổ cutaway, nẹp áo kín và cầu vai sau lưng. Mặt trong cổ và cổ tay có họa tiết nhỏ làm điểm nhấn khi xắn tay. Form slim fit gọn gàng, gấu bo tròn.",
+    "material": "Cotton cao cấp",
+    "fit": "Slim fit",
+    "occasions": ["di-lam", "du-tiec"]
+  },
+  "408104": {
+    "name": "Áo sơ mi nam poplin slim fit",
+    "description": "Áo sơ mi dài tay bằng cotton poplin cao cấp, cổ bẻ nhỏ và nẹp áo kín. Cổ tay hẹp chỉnh được khuy, có cầu vai sau lưng và gấu bo tròn. Vai hẹp, eo thon cho dáng áo ôm gọn.",
+    "material": "Cotton poplin cao cấp",
+    "fit": "Slim fit",
+    "occasions": ["di-lam", "du-tiec"]
+  },
+  "443078": {
+    "name": "Áo sơ mi nam cổ cutaway dễ ủi",
+    "description": "Áo sơ mi cotton cao cấp dễ ủi, cổ cutaway và nẹp áo kín, cổ tay hẹp chỉnh được khuy. Mặt trong chân cổ và cổ tay phối màu tương phản tinh tế. Form slim fit, gấu bo tròn.",
+    "material": "Cotton cao cấp, dễ ủi",
+    "fit": "Slim fit",
+    "occasions": ["di-lam", "du-tiec"]
+  },
+  "495733": {
+    "name": "Áo sơ mi flannel nam có túi ngực",
+    "description": "Áo sơ mi bằng cotton flannel mềm, nhẹ, cổ cutaway và nẹp áo kín. Có túi ngực mở, cầu vai sau lưng và cổ tay chỉnh được khuy. Form regular fit thoải mái, mặc đi làm hay đi chơi đều hợp.",
+    "material": "Cotton flannel",
+    "fit": "Regular fit",
+    "occasions": ["di-lam", "di-choi"]
+  },
+  "497787": {
+    "name": "Áo sơ mi nam cổ button-down túi ngực",
+    "description": "Áo sơ mi cotton cổ button-down, có túi ngực mở, tay dài và cổ tay chỉnh được khuy. Thân sau dài hơn một chút, gấu bo tròn. Form regular fit thoải mái, dễ mặc hằng ngày.",
+    "material": "Cotton fil à fil",
+    "fit": "Regular fit",
+    "occasions": ["di-lam", "di-choi"]
+  },
+  "505071": {
+    "name": "Áo kiểu nữ tay cánh tiên rộng",
+    "description": "Áo kiểu rộng ngắn bằng vải dệt, có cổ và cài khuy phía trước, nhún nhẹ ở vai với tay cánh tiên ngắn. Viền trang trí dọc đường sườn và quanh gấu áo bo tròn. Nhẹ nhàng, hợp mặc đi làm hay đi chơi.",
+    "material": "Vải dệt nhẹ",
+    "fit": "Dáng rộng",
+    "occasions": ["di-lam", "di-choi"]
+  },
+  "507909": {
+    "name": "Áo sơ mi nữ cổ chữ V co giãn",
+    "description": "Áo sơ mi ôm nhẹ bằng cotton pha co giãn, cổ bẻ chữ V và cài khuy phía trước. Cổ tay có khuy cài gọn gàng. Chất vải co giãn thoải mái, mặc đi làm rất hợp.",
+    "material": "Cotton pha co giãn",
+    "fit": "Ôm vừa",
+    "occasions": ["di-lam"]
+  },
+  "507910": {
+    "name": "Áo sơ mi nữ ôm nhẹ khuy ẩn",
+    "description": "Áo sơ mi ôm dáng bằng vải dệt co giãn pha cotton, có cổ và hàng khuy ẩn phía trước. Túi ngực nhỏ, tay dài cổ tay cài khuy và gấu bo tròn nhẹ. Gọn gàng, thanh lịch cho ngày đi làm.",
+    "material": "Cotton pha co giãn",
+    "fit": "Ôm dáng",
+    "occasions": ["di-lam"]
+  },
+  "203027": {
+    "name": "Áo thun nữ tay lật jersey",
+    "description": "Áo thun tay ngắn bằng vải jersey mềm, tay áo được lật gấu may sẵn. Dáng thoải mái, dễ phối cùng quần jean hoặc chân váy. Mặc hằng ngày rất nhẹ và thoáng.",
+    "material": "Jersey",
+    "fit": "Dáng suông",
+    "occasions": ["di-choi", "o-nha"]
+  },
+  "215337": {
+    "name": "Áo thun nữ cổ tròn có túi ngực",
+    "description": "Áo thun tay ngắn bằng vải jersey với một túi ngực nhỏ. Dáng suông rộng nhẹ, cổ tròn đơn giản. Dễ mặc, dễ phối cho cả ngày dài.",
+    "material": "Jersey",
+    "fit": "Dáng suông",
+    "occasions": ["di-choi", "o-nha"]
+  },
+  "240670": {
+    "name": "Áo thun nữ dáng dài tay lật",
+    "description": "Áo thun dáng dài bằng vải jersey, tay áo lật gấu may sẵn. Mặc riêng như đầm ngắn hoặc phối cùng quần short, legging đều đẹp. Chất vải mềm, thoải mái.",
+    "material": "Jersey",
+    "fit": "Dáng dài, rộng",
+    "occasions": ["di-choi", "o-nha"]
+  },
+  "257667": {
+    "name": "Áo thun nữ cổ V vải rủ nhẹ",
+    "description": "Áo thun tay ngắn cổ chữ V bằng vải jersey nhẹ, mềm, rủ và có ánh bóng nhẹ. Dáng áo thoáng, mặc thoải mái. Dễ phối cùng chân váy hoặc quần jean.",
+    "material": "Jersey mỏng nhẹ",
+    "fit": "Dáng suông",
+    "occasions": ["di-choi", "di-lam"]
+  },
+  "366686": {
+    "name": "Áo thun nam dáng dài cotton slub",
+    "description": "Áo thun dáng dài bằng cotton slub wash cứng, viền thô và tay ngắn có lật gấu may sẵn. Thân sau dài hơn thân trước. Phong cách streetwear phóng khoáng, dễ mặc.",
+    "material": "Cotton slub",
+    "fit": "Dáng dài",
+    "occasions": ["di-choi", "the-thao"]
+  },
+  "386859": {
+    "name": "Áo thun nam cổ tròn cotton cao cấp",
+    "description": "Áo thun cổ tròn bằng vải cotton jersey cao cấp, mềm và bền màu. Kiểu dáng cơ bản, dễ phối với mọi loại quần. Một món nền tảng cho tủ đồ hằng ngày.",
+    "material": "Cotton jersey cao cấp",
+    "fit": "Regular fit",
+    "occasions": ["di-choi", "o-nha"]
+  },
+  "449263": {
+    "name": "Áo thun nam cổ rộng viền thô",
+    "description": "Áo thun vải jersey mềm với cổ hơi rộng viền thô, đường nối giữa lưng và tay ngắn viền thô. Thân sau dài và bo tròn nhẹ. Dáng thoải mái, phong cách phóng khoáng.",
+    "material": "Jersey mềm",
+    "fit": "Dáng rộng nhẹ",
+    "occasions": ["di-choi", "o-nha"]
+  },
+  "479294": {
+    "name": "Áo thun nam cổ V cotton cao cấp",
+    "description": "Áo thun cổ chữ V bằng vải cotton jersey cao cấp. Chất vải mềm mịn, thoáng khí. Đơn giản, hợp mặc lót trong hoặc mặc riêng hằng ngày.",
+    "material": "Cotton jersey cao cấp",
+    "fit": "Regular fit",
+    "occasions": ["di-choi", "o-nha"]
+  },
+  "118458": {
+    "name": "Quần jogger nỉ nam bo gấu",
+    "description": "Quần jogger bằng vải nỉ, lưng thun có dây rút, túi hai bên và một túi sau, gấu bo gân. Mặt trong nỉ mềm, ấm. Thoải mái cho ở nhà, tập nhẹ hay đi dạo.",
+    "material": "Nỉ bông",
+    "fit": "Regular fit",
+    "occasions": ["the-thao", "o-nha", "di-choi"]
+  },
+  "212766": {
+    "name": "Quần jogger nam cotton twill rút dây",
+    "description": "Quần jogger cotton twill wash, lưng thun có dây rút, túi hai bên và túi sau, gấu thun. Dáng rộng thoải mái nhưng vẫn gọn nhờ bo gấu. Hợp đi chơi và mặc cuối tuần.",
+    "material": "Cotton twill wash",
+    "fit": "Dáng rộng",
+    "occasions": ["di-choi", "o-nha"]
+  },
+  "219075": {
+    "name": "Quần cargo nam túi hộp",
+    "description": "Quần cargo cotton Oxford wash với túi bên hông, túi sau và túi hộp có nắp, cài nút bấm. Có đường may ở đầu gối và gấu rút dây. Phong cách khỏe khoắn, nhiều chỗ để đồ.",
+    "material": "Cotton Oxford wash",
+    "fit": "Regular fit",
+    "occasions": ["di-choi"]
+  },
+  "252298": {
+    "name": "Quần jean nữ skinny rách nhẹ",
+    "description": "Quần jean bằng denim co giãn wash, lưng vừa, có chi tiết sờn rách. Có túi trước và túi sau, ống skinny ôm chân. Phối với áo thun hay áo sơ mi đều đẹp.",
+    "material": "Denim co giãn",
+    "fit": "Skinny",
+    "occasions": ["di-choi"]
+  },
+  "275362": {
+    "name": "Quần short nỉ nam dáng harem",
+    "description": "Quần short dài qua gối bằng vải nỉ, đũng thấp kiểu harem, lưng thun có dây rút. Có túi hai bên, túi sau và bo gấu gân. Thoải mái, hợp mặc ở nhà hay đi dạo.",
+    "material": "Nỉ",
+    "fit": "Dáng rộng, đũng thấp",
+    "occasions": ["o-nha", "the-thao", "di-choi"]
+  },
+  "299668": {
+    "name": "Quần tregging nữ lưng thun",
+    "description": "Quần tregging bằng vải twill siêu co giãn, lưng thun, túi trước giả và túi sau thật. Ôm chân như quần jean nhưng mặc thoải mái như legging. Dễ phối đồ đi làm lẫn đi chơi.",
+    "material": "Twill siêu co giãn",
+    "fit": "Skinny",
+    "occasions": ["di-lam", "di-choi"]
+  },
+  "305304": {
+    "name": "Quần short jean nữ lưng thấp",
+    "description": "Quần short jean wash lưng thấp với chi tiết sờn rách, cài nút phía trước và năm túi. Gấu lật sẵn gọn gàng. Trẻ trung, hợp ngày hè.",
+    "material": "Denim wash",
+    "fit": "Lưng thấp",
+    "occasions": ["di-choi"]
+  },
+  "307656": {
+    "name": "Quần short nỉ nữ rút dây",
+    "description": "Quần short ngắn bằng vải nỉ, lưng thun có dây rút, gấu lật sẵn. Chất vải mềm, thoải mái. Hợp mặc ở nhà hoặc đi dạo buổi sáng.",
+    "material": "Nỉ",
+    "fit": "Dáng suông",
+    "occasions": ["o-nha", "the-thao"]
+  },
+  "366859": {
+    "name": "Quần short chino nam",
+    "description": "Quần short chino bằng cotton twill wash, khóa kéo phía trước, túi hai bên, túi đồng xu và túi sau viền. Form regular fit gọn gàng. Phối cùng áo thun hay sơ mi đều ổn.",
+    "material": "Cotton twill wash",
+    "fit": "Regular fit",
+    "occasions": ["di-choi", "o-nha"]
+  },
+  "189654": {
+    "name": "Chân váy ngắn thun jersey",
+    "description": "Chân váy ngắn bằng vải jersey, lưng thun ôm dáng. Chất vải co giãn mềm, dễ mặc. Phối cùng áo thun hoặc áo sơ mi đều xinh.",
+    "material": "Jersey co giãn",
+    "fit": "Ôm dáng",
+    "occasions": ["di-choi", "di-lam"]
+  },
+  "212629": {
+    "name": "Đầm maxi hai dây jersey",
+    "description": "Đầm dài không tay bằng vải jersey, quai mảnh và đường nối thun ở eo. Không có lớp lót. Nhẹ nhàng, thoáng mát cho ngày hè hoặc đi biển.",
+    "material": "Jersey, không lót",
+    "fit": "Dáng suông, thun eo",
+    "occasions": ["di-choi"]
+  },
+  "220094": {
+    "name": "Đầm maxi quây xẻ tà",
+    "description": "Đầm maxi quây bằng vải jersey, eo thun và hai bên xẻ tà. Phần ngực có thun giữ form và lớp áo lót tích hợp. Phù hợp đi biển, dạo phố mùa hè.",
+    "material": "Jersey",
+    "fit": "Dáng suông, thun eo",
+    "occasions": ["di-choi", "du-tiec"]
+  },
+  "272591": {
+    "name": "Đầm body sát nách vải thun gân",
+    "description": "Đầm ôm sát nách bằng vải thun gân co giãn tốt. Dáng ôm tôn đường cong, dễ phối cùng áo khoác ngoài. Phù hợp đi chơi và đi làm.",
+    "material": "Thun gân",
+    "fit": "Ôm body",
+    "occasions": ["di-lam", "di-choi", "du-tiec"]
+  },
+  "299733": {
+    "name": "Đầm quây jersey lưng thun",
+    "description": "Đầm quây bằng vải jersey, eo thun và bên trong có lớp áo lót với phần thun giữ form. Dáng đơn giản, gọn gàng. Hợp đi chơi, du lịch hay dự tiệc nhẹ.",
+    "material": "Jersey",
+    "fit": "Thun eo",
+    "occasions": ["di-choi", "du-tiec"]
+  },
+  "301656": {
+    "name": "Đầm sơ mi dài denim Tencel",
+    "description": "Đầm dáng sơ mi suông dài bằng vải Tencel lyocell denim mềm, cổ bẻ và cài khuy phía trước. Hai túi ngực có ly và tay dài cổ tay cài khuy. Mặc như áo khoác mỏng hoặc đầm đều được.",
+    "material": "Tencel lyocell denim",
+    "fit": "Dáng suông",
+    "occasions": ["di-choi", "di-lam"]
+  },
+  "316553": {
+    "name": "Đầm ngắn hai dây chân váy xòe",
+    "description": "Đầm ngắn bằng vải jersey với quai mảnh, đường nối ở eo và chân váy xòe. Dáng trẻ trung, dễ chuyển động. Hợp đi chơi, đi biển hay dạo phố.",
+    "material": "Jersey",
+    "fit": "Xòe chữ A",
+    "occasions": ["di-choi"]
+  },
+  "327310": {
+    "name": "Chân váy ngắn quấn jersey",
+    "description": "Chân váy ngắn bằng vải jersey với phần trước quấn xếp nhún, lưng thun ẩn bên trong. Ôm dáng nhưng vẫn thoải mái. Dễ phối với áo thun hay áo sơ mi.",
+    "material": "Jersey",
+    "fit": "Ôm dáng",
+    "occasions": ["di-choi", "du-tiec"]
+  },
+  "331093": {
+    "name": "Jumpsuit sát nách jersey ôm chân",
+    "description": "Jumpsuit không tay bằng vải jersey, khoét lưng sâu, đường nối thun ở eo và hai túi bên hông. Ống quần ôm dần về cổ chân. Một món liền thân gọn gàng, thoải mái.",
+    "material": "Jersey",
+    "fit": "Ôm dáng",
+    "occasions": ["di-choi", "du-tiec"]
+  }
+}

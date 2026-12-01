@@ -10,6 +10,7 @@
     "preview": "npm run build && vite preview",
     "deploy": "npm run build && wrangler deploy",
     "cf-typegen": "wrangler types",
+    "seed:build": "node seed/build.ts",
     "seed:pick": "uv run --no-project --with duckdb --with pillow python -I seed/pick_catalog.py",
     "seed:check": "uv run --no-project --with duckdb --with pillow python -I seed/check_catalog.py"
   },
