@@ -13,11 +13,11 @@
 ## How this plan runs (owner's rules, 2026-12-01)
 
 - **Every task is coded by a Sonnet 5.5 subagent** (`model: "sonnet"`, i.e. `claude-sonnet-5-5`), effort medium. Per-task reviewer: Sonnet. Final whole-branch review: Opus (review only, no coding).
-- **Strictly sequential.** One task at a time, one commit per task. No parallel agents.
+- **Strictly sequential.** One task at a time. No parallel agents.
+- **Owner views before commit (owner rule, 2026-12-01).** Implementers never commit. Every "Commit `<msg>`" step below means: leave the changes uncommitted (new files marked with `git add -N` so they show in VS Code's Changes panel) and put the proposed message in the report. Reviews run on `git diff HEAD`. The controller commits with that message only after the owner approves the diff.
 - **Layered order:** scaffold → data → API → design system → shop UI → admin → voice → deploy. The shop works with a mouse before voice is added.
 - **Small diffs:** aim for 200–400 hand-written lines per task. Generated or data files (`package-lock.json`, `seed/seed.sql`, `seed/catalog.json`, images) don't count. If a task grows past ~500 lines, stop and split it; don't cram.
-- **Stop after every commit.** The controller posts: commit hash, files changed, line count, and the task's **Bạn kiểm tra** steps, then waits for the owner to say "tiếp" (or to ask for changes). The owner can say "chạy liền N task" to skip the stop for N tasks.
-- To see a task's diff without generated files: `git show --stat HEAD` then `git show HEAD -- . ':!package-lock.json' ':!seed/seed.sql' ':!seed/catalog.json'`.
+- **Stop after every task.** The controller posts: files changed, line count, and the task's **Bạn kiểm tra** steps, then waits. The owner reviews in VS Code (Source Control → Changes), then says "commit" / "tiếp" (or asks for changes). Generated files to skip while reading: `package-lock.json`, `worker-configuration.d.ts`, `seed/seed.sql`, `seed/catalog.json`, images.
 - UI tasks (9–17, 21–23, 28–29) load the `ui-ux-pro-max` and `frontend-design` skills before writing UI and follow `docs/design-system.md` once it exists.
 - `shared/contracts.ts` may change after Task 1 only if the task says so in its commit message; never silently.
 
