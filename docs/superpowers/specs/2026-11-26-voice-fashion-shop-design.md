@@ -15,7 +15,7 @@ The six demo features (agreed 2026-11-26):
 1. **Voice-driven UI.** "áo sơ mi trắng dưới 500k" shows products; "cái thứ hai" highlights card #2; "màu đen thì sao" swaps the image color; the cart updates live; at checkout an order summary card appears and the customer says "đúng rồi, đặt đi".
 2. **Smooth barge-in.** The user interrupts while the AI talks; the AI stops at once and changes course.
 3. **Fast response with a live visual.** An orb/waveform reacts to both the user's and the AI's voice; the transcript streams in real time.
-4. **Consultant persona.** Asks about the occasion and budget, remembers the size within the call, suggests outfit pairings, and reads out 2–3 options, never 10.
+4. **Consultant persona.** Asks about the occasion and budget, remembers the size within the call, answers "need-based" questions ("có áo nào mặc mùa đông không?") from product tags, suggests outfit pairings from a rule-based outfit endpoint (§7.8), reads out 2–3 options, never 10, and answers in the customer's language (Vietnamese or English).
 5. **"What the AI is doing" panel.** Shows tool calls live, e.g. `search_products(color: "trắng", max_price: 500000)`. It can be toggled.
 6. **Complete ending.** After hang-up the order shows in the admin with the call summary and transcript.
 
@@ -25,7 +25,7 @@ Shop scope ("like a real shop"):
 
 ## 3. Non-goals (this phase)
 
-Online payment (VNPay/MoMo), customer accounts, shipping-carrier integration, email/SMS, returns, multi-language UI, telephony (Asterisk), mobile app, multi-tenant. The data model must not block adding payment, accounts or shipping later.
+Online payment (VNPay/MoMo), customer accounts, shipping-carrier integration, email/SMS, returns, languages other than Vietnamese and English, semantic/vector search (revisit if the catalog grows past ~1,000 products), telephony (Asterisk), mobile app, multi-tenant. The data model must not block adding payment, accounts or shipping later.
 
 ## 4. Anti-goals
 
@@ -39,7 +39,7 @@ Online payment (VNPay/MoMo), customer accounts, shipping-carrier integration, em
 - Deploy on Cloudflare. Per Cloudflare docs, new apps should use **Workers with static assets**, not Pages.
 - Voice uses the owner's own OpenAI API key, stored only as a Worker secret.
 - Workers Free plan limits: 10 ms CPU per request, 100k requests/day, 50 subrequests/request. D1 Free: 500 MB per database, 50 queries per invocation.
-- Conversation language is Vietnamese. Code, identifiers and docs are in English.
+- Languages: Vietnamese (default) and English, for the shop UI, admin UI, product data and voice (§7.7). Code, identifiers and docs are in English.
 - Prices are integer VND.
 
 ## 6. Approaches considered
@@ -74,13 +74,14 @@ Vite + React + TypeScript, `@cloudflare/vite-plugin`, `wrangler.jsonc`, Hono, D1
 ### 7.3 Voice agent
 - Model `gpt-realtime-2.1`, voice `marin` (alternative `cedar`). Both are config vars (`VOICE_MODEL`, `VOICE_NAME`) so they can be swapped after a Vietnamese listening test.
 - Turn detection: `semantic_vad`, eagerness `auto`, `interrupt_response: true`. Fallback is `server_vad` with `silence_duration_ms: 500` if Vietnamese turn-taking feels off.
-- User transcription: `gpt-4o-transcribe`, language `vi`.
+- User transcription: `gpt-4o-transcribe`, language hint = the UI language at call start (`vi` or `en`). **VERIFY** in the Task 27 spike whether a fixed hint garbles the other language; if so, omit the hint (auto-detect).
 - Client secret: minted per call with `expires_after.seconds = 60`. The client hangs up automatically at 10 minutes.
 - Tools (in the browser):
 
 | Tool | Kind | Effect |
 |---|---|---|
-| `search_products(query?, category?, gender?, color?, size?, min_price?, max_price?, occasion?)` | data+UI | API search; shows results (max 6) on screen; returns compact top-6 with display positions |
+| `search_products(query?, category?, gender?, color?, size?, min_price?, max_price?, occasion?, season?)` | data+UI | API search; shows results (max 6) on screen; returns compact top-6 with display positions. Need-based questions map to filters/tags ("mùa đông" → `season: "mua-dong"`) |
+| `suggest_outfit(product_id, color?, occasion?)` | data+UI | outfit endpoint (§7.8); shows the base item plus up to 3 partners on screen with positions; returns compact list with a short reason per partner |
 | `get_product(product_id)` | data+UI | opens product detail panel; returns colors, sizes, stock per variant |
 | `check_stock(product_id, color, size)` | data | returns stock for one variant |
 | `highlight_product(position)` | UI | highlights card N (1-based) of the displayed list; error text if out of range |
@@ -93,7 +94,7 @@ Vite + React + TypeScript, `@cloudflare/vite-plugin`, `wrangler.jsonc`, Hono, D1
 | `end_call()` | UI | ends the session gracefully |
 
 - Every tool's `execute` goes through one wrapper that writes `{name, args, result, ms, ok}` to the tool log (feature 5). The log does not depend on SDK event names.
-- Persona prompt (Vietnamese, exact copy fixed in the voice task): a friendly sales consultant at the shop; short sentences; at most 3 options per turn; asks occasion and budget when unclear; remembers the customer's size; reads prices naturally ("bốn trăm chín mươi nghìn"); never states price, stock or policy without a tool result; suggests one pairing after an add-to-cart; before `place_order`, reads back the items, total, name, phone and address and waits for an explicit yes.
+- Persona prompt (written in Vietnamese, exact copy fixed in the voice task): a friendly sales consultant at the shop; replies in the language the customer speaks (Vietnamese or English) and switches if they switch; tools are called with `lang` set to that language; short sentences; at most 3 options per turn; asks occasion and budget when unclear; remembers the customer's size; reads prices naturally ("bốn trăm chín mươi nghìn"); never states price, stock or policy without a tool result; after an add-to-cart, or when asked how to wear/pair something, calls `suggest_outfit` and suggests one pairing with its reason; before `place_order`, reads back the items, total, name, phone and address and waits for an explicit yes.
 - Address/phone captured by voice are error-prone, so the confirmation card is **editable**: the customer may type corrections, and the AI re-reads after an edit.
 
 ### 7.4 Commerce rules
@@ -108,13 +109,31 @@ Vite + React + TypeScript, `@cloudflare/vite-plugin`, `wrangler.jsonc`, Hono, D1
 ### 7.5 Admin and abuse protection
 - Admin login: one password (`ADMIN_PASSWORD` secret). The session cookie `cm_admin` holds `exp.hmac` (HMAC-SHA256 with `ADMIN_SESSION_SECRET`), `HttpOnly; Secure; SameSite=Strict`, valid 7 days.
 - Voice session endpoint: Workers rate-limit binding `VOICE_LIMITER` (5 per 60 s, global key). No passcode (owner decision 2026-12-01): the link is fully public. Cost guard is the rate limit, the 10-minute auto hang-up, and a hard monthly budget cap of about $5–10 in the OpenAI dashboard; when the cap is hit, calls fail and the UI must show a friendly "voice demo is paused" message.
-- Call summary: on hang-up the client posts the transcript and tool log. The Worker asks an OpenAI text model (`SUMMARY_MODEL` var) for a 3–5 line Vietnamese summary inside `waitUntil`. Calls can only be ended once (`ended_at IS NULL`).
+- Call summary: on hang-up the client posts the transcript and tool log. The Worker asks an OpenAI text model (`SUMMARY_MODEL` var) for a 3–5 line summary, written in the language of the conversation, inside `waitUntil`. Calls can only be ended once (`ended_at IS NULL`).
 
 ### 7.6 Data model (D1)
-`categories(id, slug, name, sort)` · `products(id, slug, name, description, category_id, gender['men'|'women'|'unisex'], price, material, fit, occasions(JSON array), search_text (accent-stripped, for Vietnamese search), is_active, created_at)` · `variants(id, product_id, color, color_hex, size, sku UNIQUE, stock CHECK>=0)` · `product_images(id, product_id, color NULL, url, sort)` · `orders(id, code UNIQUE, customer_name, phone, address, note, status, subtotal, shipping_fee, total, payment_method['cod'], channel['web'|'voice'], call_id NULL, created_at, updated_at)` · `order_items(id, order_id, variant_id, product_name, color, size, unit_price, qty)` · `calls(id, started_at, ended_at, transcript JSON, tool_log JSON, summary, order_code NULL)`.
+`categories(id, slug, name, name_en, sort)` · `products(id, slug, name, name_en, description, description_en, category_id, gender['men'|'women'|'unisex'], price, material, material_en, fit, fit_en, occasions(JSON array), seasons(JSON array), role['top'|'bottom'|'dress'|'outer'], formality(1–3), pattern['plain'|'pattern'], tags(JSON {vi: string[], en: string[]}), search_text (accent-stripped, both languages, for search), is_active, created_at)` · `variants(id, product_id, color, color_en, color_hex, size, sku UNIQUE, stock CHECK>=0)` · `outfit_pairs(product_id, partner_id, rule_score REAL, cobuy_lift REAL NULL, PRIMARY KEY(product_id, partner_id))` · `product_images(id, product_id, color NULL, url, sort)` · `orders(id, code UNIQUE, customer_name, phone, address, note, status, subtotal, shipping_fee, total, payment_method['cod'], channel['web'|'voice'], call_id NULL, created_at, updated_at)` · `order_items(id, order_id, variant_id, product_name, color, size, unit_price, qty)` · `calls(id, started_at, ended_at, transcript JSON, tool_log JSON, summary, order_code NULL)`.
+
+New columns arrive in `migrations/0002_enrich.sql` (0001 stays as committed). Admin product edit must keep `search_text` in sync with names, descriptions, colors and tags.
+
+### 7.7 Languages (owner decision 2026-12-01)
+- Vietnamese is the default; English is the second language. A VI/EN toggle in the shop and admin header, stored in `localStorage` key `cm_lang`; `<html lang>` follows it.
+- All UI copy goes through one dictionary (`src/i18n/vi.ts`, `src/i18n/en.ts`, typed so EN cannot miss a key) and a `useT()` hook. No i18n library.
+- Catalog endpoints take `?lang=vi|en` (default `vi`) and return the same contract shapes with localized `name`, `description`, `material`, `fit`, category names and color names. Color/variant identity is the variant id; tools and filters accept a color name in either language.
+- Prices stay integer VND in both languages (`formatVnd`). Order items snapshot names in the language used at order time.
+
+### 7.8 Tags and outfits
+- **Tags** (seeded once, reviewable in `seed/products.vi.json`): `seasons` from `mua-he | mua-dong | quanh-nam`; `role`; `formality` 1 (casual) – 3 (formal); `pattern`; bilingual synonym `tags` ("giữ ấm"/"warm", "thoáng mát"/"breathable"). They are inferred from H&M `product_type_name`, `graphical_appearance_name`, `section_name`, `detail_desc`, material and the photos. Nothing is invented that the source does not support (no fabric weight, stretch or body-type claims unless the description says so). `search_text` includes names, descriptions, materials, colors and tags in both languages, so "áo giữ ấm" and "warm jacket" both match. `ProductQuery` gains `season`.
+- **Outfit algorithm (owner decision 2026-12-01: algorithms only, no trained model, no LLM choosing items).** The voice LLM only turns speech into a `suggest_outfit` call and speaks the result; the algorithm picks the items. Four parts:
+  1. **Knowledge-based rules.** Hard filters (pair dropped if any fails): same gender (or unisex); complementary roles (top → bottom, + outer; bottom → top, + outer; dress → outer; outer → top + bottom, or dress); partner has stock; never two patterned items. `rule_score` (0–1) = occasion overlap, same season, formality difference (0 best, > 1 scores 0). Static parts are computed at seed time and stored in `outfit_pairs` (only pairs that pass the static filters are stored).
+  2. **Color harmony** from `color_hex` (HSL hue on the color wheel), computed per request because it depends on the chosen color: neutral + anything = best (neutral = one list in `shared/rules.ts`: trắng, đen, be, kem, xám, navy, nâu and EN names, normalized prefix match; plus low saturation); tone-on-tone (same hue, different lightness) high; analogous (hue Δ ≤ 30°) good; complementary (Δ ≈ 180° ± 20°) lower; two saturated colors at any other Δ are penalized. For each partner the best-scoring of its in-stock colors is chosen and returned.
+  3. **Co-purchase (association rules) from H&M behavior.** Offline, once, with DuckDB over the H&M `transactions` parquet (same HF mirror as §9.1, 7 files ≈ 0.9 GB, ~31M purchases): count pairs of our catalog's articles bought by the same customer on the same day, aggregated to product level, cross-role pairs only; `cobuy_lift = P(A∧B) / (P(A)·P(B))`, kept only with ≥ N co-purchases (N fixed in the task after looking at the counts), else NULL. Seasonal weighting: count winter-item pairs only in Nov–Feb transactions. Output `seed/cobuy.json` (committed); the seed loads it into `outfit_pairs.cobuy_lift`. This is the "items purchased together" candidate source used by top H&M Kaggle solutions, here restricted to outfit-compatible pairs.
+  4. **Blend + diversity.** `score = 0.4·rule + 0.3·color + 0.3·cobuy_norm` (cobuy normalized to 0–1 by log-lift; NULL → weight re-spread over the other two). Optional `occasion` query param filters/boosts partners for that occasion. Selection is greedy MMR: the next item must not repeat the role+color family of an item already chosen. Weights live in one constant.
+- **Outfit endpoint** `GET /api/products/:id/outfit?color=&occasion=&lang=` → `{ base: ProductSummary, items: { product: ProductSummary, color: string, reason: string }[] }` (≤ 3, 404 for unknown/inactive id). `reason` is one short localized sentence from the strongest component (e.g. "Quần navy trung tính, hợp áo sơ mi trắng đi làm" / "Khách hay mua cùng nhau"). At most 3 D1 queries; scoring of ≤ ~50 candidates stays well inside the 10 ms CPU limit.
+- **Metrics for `docs/cv-metrics.md`:** share of catalog products with ≥ 1 co-purchase partner, number of transactions scanned and scan time, and a hand check of the top pick for 10 products.
 
 ## 8. Left to the builder
-Visual style (decided in the design-system task with ui-ux-pro-max), component breakdown inside pages, seed product names and descriptions (about 40 products across 4–6 categories, Vietnamese, realistic VND prices; source data and photos per §9.1), copy text outside the persona prompt.
+Visual style (decided in the design-system task with ui-ux-pro-max), component breakdown inside pages, seed product names and descriptions (about 45 products across 5 categories, Vietnamese and English, realistic VND prices, tags per §7.8; source data and photos per §9.1), copy text outside the persona prompt.
 
 ## 9. Open questions (owner)
 1. ~~Product photos~~ — decided 2026-12-01: the H&M Kaggle catalog, via two Hugging Face mirrors (verified 2026-12-01):
@@ -131,6 +150,8 @@ Visual style (decided in the design-system task with ui-ux-pro-max), component b
 3. Interrupt mid-sentence with "thôi cho xem màu khác" → AI audio stops within ~300 ms and it answers the new request.
 4. "Cái thứ hai còn size L không" → card 2 highlighted, stock from DB spoken.
 5. "Màu đen thì sao" → image switches to black.
-6. "Thêm vào giỏ" → cart badge animates; AI suggests one pairing.
+6. "Thêm vào giỏ" → cart badge animates; tool panel shows `suggest_outfit`; AI suggests one pairing with a reason and the partner card appears.
+6a. "Có áo nào mặc mùa đông không?" → tool panel shows `search_products` with `season: "mua-dong"`; only warm items (coats, padded/wool/lined jackets) are shown.
+6b. Switch to English: "Do you have a warm jacket for men?" → AI answers in English, cards show English names.
 7. "Đặt hàng" → AI asks for name/phone/address, card shows them, AI reads back, customer says yes → success screen with order code.
 8. Hang up → admin shows the order (channel voice), and the call with transcript, tool log and summary within ~30 s.

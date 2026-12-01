@@ -29,7 +29,8 @@
 - VN phone regex `^(0|\+84)(3|5|7|8|9)\d{8}$`.
 - `OPENAI_API_KEY`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` are secrets only (`.dev.vars` locally, `wrangler secret put` in prod), never in `vars`, never in client code. Agents never handle the real key; the owner fills `.dev.vars`.
 - `vars`: `VOICE_MODEL="gpt-realtime-2.1"`, `VOICE_NAME="marin"`, `SUMMARY_MODEL` (value verified in Task 24).
-- UI copy is Vietnamese. Code, identifiers and comments are in English.
+- UI copy: Vietnamese (default) and English, always through the `src/i18n` dictionary and `useT()` (spec §7.7), never hard-coded strings in components. Code, identifiers and comments are in English.
+- Catalog reads take `lang=vi|en` (default `vi`); contract shapes are the same in both languages (spec §7.7).
 - Every `/api` error body is `{ error: string, details?: unknown }` (machine code like `OUT_OF_STOCK`, `VALIDATION`, `NOT_FOUND`, `UNAUTHORIZED`, `RATE_LIMITED`, `UPSTREAM`).
 - External API shapes marked **VERIFY** must be checked against official docs before coding. Do not guess.
 - Domain: `*.workers.dev` (spec §9.2).
@@ -52,14 +53,18 @@
 | 2 | Catalog source: H&M picks + photos | data | 0 |
 | 3 | DB schema + test helper | data | 1 |
 | 4 | Seed: Vietnamese catalog → seed.sql | data | 2, 3 |
-| 5 | Catalog API: product list + filters | API | 4 |
+| 4b | Catalog enrichment: English, tags, roles, outfit_pairs (migration 0002) | data | 4 |
+| 4c | Co-purchase pairs from H&M transactions (association rules) | data | 4b |
+| 5 | Catalog API: product list + filters (+ season, lang) | API | 4b |
 | 6 | Catalog API: detail, by-id, categories | API | 5 |
+| 6b | Outfit API (rules + color harmony + co-purchase blend, MMR) | API | 4c, 6 |
 | 7 | Orders API: create with atomic stock | API | 4 |
 | 8 | Orders API: lookup + restock helper | API | 7 |
 | 9 | Design tokens + base controls | design | 1 |
 | 10 | Commerce components (Price, swatches, size, card) | design | 9 |
 | 11 | Overlays + feedback + /styleguide | design | 10 |
-| 12 | Client API + cart store + display store | shop | 6, 8 |
+| 11b | i18n: dictionary, useT, language toggle | design | 11 |
+| 12 | Client API + cart store + display store | shop | 6b, 8, 11b |
 | 13 | Shop layout (header, footer, cart drawer) + home | shop | 11, 12 |
 | 14 | Listing + search page | shop | 13 |
 | 15 | Product page | shop | 14 |
@@ -171,6 +176,38 @@
 
 **Bạn kiểm tra:** đọc lướt `seed/products.vi.json` xem tên và mô tả tiếng Việt có tự nhiên không. Có thể chạy `npx wrangler d1 execute callmind --local --command "select name, price from products limit 10"`.
 
+### Task 4b: Catalog enrichment: English, tags, roles, outfit pairs
+
+**Files:** Create `migrations/0002_enrich.sql`; Modify `seed/products.vi.json`, `seed/build.ts`, `seed/seed.sql` (generated), `shared/contracts.ts` (commit message says so), `shared/rules.ts`, `worker/test/seed.test.ts`
+
+**Rules (spec §7.6–7.8):**
+- Migration 0002 adds `categories.name_en`, `products.{name_en, description_en, material_en, fit_en, seasons, role, formality, pattern, tags}`, `variants.color_en`, table `outfit_pairs`. CHECKs on `role`, `formality` (1–3), `pattern`.
+- `products.vi.json` gains per product: `nameEn` (clean shop English, not the raw H&M name), `descriptionEn`, `materialEn`, `fitEn`, `seasons`, `role`, `formality`, `pattern`, `tags: {vi, en}` (3–6 each). Infer from `catalog.json` plus the H&M fields `product_type_name`, `graphical_appearance_name`, `section_name`, `detail_desc` (re-read with DuckDB if `catalog.json` lacks them; extend `pick_catalog.py` output only if needed) and the photos. Never claim what the source does not support.
+- Colour table in `build.ts` gains the English name. `NEUTRAL_COLORS` + `isNeutral(name)` in `shared/rules.ts` (normalized prefix match, both languages).
+- `search_text` = normalized names, descriptions, materials, category names, colors and tags in both languages.
+- `build.ts` fills `outfit_pairs` with the spec §7.8 part-1 static filters and `rule_score` (`cobuy_lift` NULL until Task 4c). Put the rule code in `shared/outfit.ts` so the admin API (Task 19) and the outfit API (Task 6b) reuse it. Also put the color-harmony function there (`colorHarmony(hexA, hexB) → {score, kind}`, spec §7.8 part 2) with unit tests: white+red = neutral best, light blue + navy = tone-on-tone, beige + brown = analogous, red + green = complementary lower, red + purple = penalized.
+- Contracts: `ProductQuery` gains `season?` and `lang?: 'vi'|'en'`; `ProductDetail` gains `seasons`, `formality`, `pattern`.
+
+- [ ] **Step 1:** Failing tests: every product has `name_en`, ≥1 season, a valid role, ≥3 tags per language; ≥3 products with `mua-dong`, all in `ao-khoac`; `search_text` of a winter coat contains `giu am` and `warm`; every top has ≥1 rule pair with a bottom of the same gender; no pair joins two patterned items; `isNeutral("xanh navy")` true, `isNeutral("đỏ đô")` false.
+- [ ] **Step 2:** Implement; `npm run seed:build`; reset the local D1 and re-apply both migrations and the seed. Tests PASS. Commit `feat(seed): english content, tags and outfit pairs`.
+
+**Bạn kiểm tra:** đọc `seed/products.vi.json`: tên tiếng Anh, `seasons` và `tags` của vài sản phẩm, đặc biệt nhóm áo khoác (mùa đông) và váy (mùa hè). Sai chỗ nào thì sửa thẳng trong file JSON rồi chạy `npm run seed:build`.
+
+### Task 4c: Co-purchase pairs from H&M transactions
+
+**Files:** Create `seed/cobuy.py` (`npm run seed:cobuy`, `uv run --no-project --with duckdb python -I`), `seed/cobuy.json` (generated, committed); Modify `seed/build.ts` (loads `cobuy.json` into `outfit_pairs.cobuy_lift`), `worker/test/seed.test.ts`, `package.json`
+
+**Rules (spec §7.8 part 3):**
+- Read the 7 `transactions/train-0000k-of-00007.parquet` files of the §9.1 metadata mirror with DuckDB. Download them into the gitignored `.cache/hm/` (≈ 0.9 GB, untrusted data: own directory, Python `-I`, paths as arguments) or query over HTTP if DuckDB range reads prove fast enough; report which and the time.
+- Keep only rows whose `article_id` belongs to our catalog (articles from `catalog.json` color images → map to `productCode`). Pairs = same `customer_id`, same `t_dat`, different products, cross-role (roles from `products.vi.json`). Lift at product level. Winter-season products (`seasons` has `mua-dong`) count only Nov–Feb transactions.
+- First print a coverage table (transactions per product, pairs per product) and choose the minimum support N from it; write N and the reason into the report. Pairs under N are dropped.
+- `cobuy.json`: `{ generatedAt, transactionsScanned, minSupport, pairs: [{a, b, count, lift}] }`, sorted, deterministic.
+
+- [ ] **Step 1:** Failing test: after seeding, `outfit_pairs` has ≥1 row with non-null `cobuy_lift`, every such pair is cross-role and same gender, `lift > 0`.
+- [ ] **Step 2:** Implement; run `npm run seed:cobuy` then `npm run seed:build`. Tests PASS. Record in `docs/cv-metrics.md`: transactions scanned, scan time, products with ≥1 co-purchase partner (count and %), N. Commit `feat(seed): co-purchase pairs from H&M transactions`.
+
+**Bạn kiểm tra:** đọc bảng coverage trong report (mỗi sản phẩm có bao nhiêu lượt mua và bao nhiêu cặp mua cùng), rồi lướt `seed/cobuy.json` xem vài cặp có lift cao nhất có hợp lý không (ví dụ áo sơ mi với quần tây).
+
 ### Task 5: Catalog API: product list + filters
 
 **Files:** Modify `worker/routes/catalog.ts`; Create `worker/db/catalog.ts`, `worker/test/catalog.list.test.ts`
@@ -178,6 +215,7 @@
 **Interfaces:** `GET /api/products` → `{ items: ProductSummary[]; total: number }` (query = `ProductQuery`). `ProductSummary.image` = first color's image; `colors[].image` lets the UI swap photos.
 
 - [ ] **Step 1:** Failing tests: `filters category+gender+color+max_price` (`?category=ao-so-mi&gender=men&color=trắng&max_price=500000` → every item price ≤ 500000 and colors include "trắng"); `q matches name accent-insensitively` (`q=so mi` finds "Áo sơ mi"); `size filter only returns products with that size in stock`; `sort=price_asc is ascending`; `page/limit/total consistent`; `limit=49 → 400 VALIDATION`; `inactive products hidden`.
+Also: `season=mua-dong` returns only products whose `seasons` contains it; `lang=en` returns English names/colors (tests `season filter`, `lang=en returns English names`, `q=warm jacket matches via English tags`).
 - [ ] **Step 2:** Implement. Search: `search_text LIKE ?` per `normalizeVi(q)` word, ANDed. Color filter compares `normalizeVi` on both sides. Parameterized SQL only; at most a few D1 queries per request (spec §5 limits).
 - [ ] **Step 3:** Tests PASS. Commit `feat(api): product list and filters`.
 
@@ -187,12 +225,25 @@
 
 **Files:** Modify `worker/routes/catalog.ts`, `worker/db/catalog.ts`; Create `worker/test/catalog.detail.test.ts`
 
-**Interfaces:** `GET /api/categories` → `{slug,name}[]` sorted; `GET /api/products/:slug` → `ProductDetail` | 404 `NOT_FOUND`; `GET /api/products/by-id/:id` → `ProductDetail` | 404 (voice tools use ids). `GET /api/images/:key` streams from R2 with `Cache-Control: public, max-age=31536000, immutable`, 404 if missing (used by admin uploads, Task 19).
+**Interfaces:** `GET /api/categories?lang=` → `{slug,name}[]` sorted; `GET /api/products/:slug` → `ProductDetail` | 404 `NOT_FOUND`; `GET /api/products/by-id/:id` → `ProductDetail` | 404 (voice tools use ids). `GET /api/images/:key` streams from R2 with `Cache-Control: public, max-age=31536000, immutable`, 404 if missing (used by admin uploads, Task 19).
 
-- [ ] **Step 1:** Failing tests: `detail has variants with stock and one image per color`; `by-id equals by-slug`; `unknown slug → 404 NOT_FOUND`; `inactive product → 404`; `categories sorted`; `image key missing → 404`.
+Detail also returns `seasons`, `formality`, `pattern` and honours `lang`.
+
+- [ ] **Step 1:** Failing tests: `detail lang=en returns English description and colors`; `detail has variants with stock and one image per color`; `by-id equals by-slug`; `unknown slug → 404 NOT_FOUND`; `inactive product → 404`; `categories sorted`; `image key missing → 404`.
 - [ ] **Step 2:** Implement. Tests PASS. Commit `feat(api): product detail and categories`.
 
 **Bạn kiểm tra:** mở `/api/categories` và `/api/products/<một slug lấy từ danh sách>`.
+
+### Task 6b: Outfit API
+
+**Files:** Modify `worker/routes/catalog.ts`, `worker/db/catalog.ts`, `shared/contracts.ts` (adds `Outfit`, commit message says so); Create `worker/db/outfit.ts`, `worker/test/outfit.test.ts`
+
+**Interfaces:** `GET /api/products/:id/outfit?color=&occasion=&lang=` → `Outfit = { base: ProductSummary; items: { product: ProductSummary; color: string; reason: string }[] }` (≤3), 404 for unknown/inactive id. Algorithm exactly as spec §7.8 parts 1–4: read `outfit_pairs` for the product, drop out-of-stock partners, color harmony per partner color (from `shared/outfit.ts`, best in-stock color wins), blend `0.4·rule + 0.3·color + 0.3·cobuy_norm` (NULL cobuy re-spreads weight), `occasion` boosts/filters, greedy MMR on role+color family. `reason` localized, from the strongest component.
+
+- [ ] **Step 1:** Failing tests: `top gets a bottom of same gender`; `out-of-stock partner excluded`; `red base prefers a neutral partner color`; `never two patterned items`; `higher cobuy_lift ranks first when rule and color tie`; `MMR does not return two items of the same role+color family`; `occasion=du-tiec only returns partners with that occasion`; `lang=en reason is English`; `unknown id → 404`.
+- [ ] **Step 2:** Implement (≤3 D1 queries). Tests PASS. Commit `feat(api): outfit suggestions`.
+
+**Bạn kiểm tra:** mở `/api/products/<id áo sơ mi trắng>/outfit` và `...?lang=en`, xem gợi ý và câu lý do có hợp lý không.
 
 ### Task 7: Orders API: create with atomic stock
 
@@ -250,12 +301,23 @@
 
 **Bạn kiểm tra:** mở `http://localhost:5173/styleguide`, thu hẹp cửa sổ để xem bản mobile. Đây là lần đầu bạn thấy "gu" giao diện.
 
+### Task 11b: i18n: dictionary, useT, language toggle
+
+**Files:** Create `src/i18n/{vi,en,index}.ts`, `src/i18n/LangToggle.tsx`, `src/i18n/i18n.test.tsx`; Modify `src/routes/styleguide.tsx` (strings through `t()`, toggle shown)
+
+**Interfaces:** `useLang()` (Zustand, `localStorage` key `cm_lang`, default `vi`, try/catch) → `{ lang: 'vi'|'en'; setLang }`; sets `document.documentElement.lang`. `useT()` → `t(key, vars?)`; `en.ts` is typed `Record<keyof typeof vi, string>` so a missing key fails `tsc`. `LangToggle` = small VI/EN segmented control.
+
+- [ ] **Step 1:** Failing tests: `toggle switches text and html lang`; `choice survives reload and storage throwing`; `t interpolates {vars}`.
+- [ ] **Step 2:** Implement. Tests PASS. Commit `feat(ui): i18n dictionary and language toggle`.
+
+**Bạn kiểm tra:** mở `/styleguide`, bấm VI/EN thấy chữ đổi theo.
+
 ### Task 12: Client API + cart store + display store
 
 **Files:** Create `src/lib/api.ts`, `src/cart/store.ts`, `src/shop/state/display.ts`, `src/cart/store.test.ts`, `src/shop/state/display.test.ts`
 
 **Interfaces (Tasks 25–29 drive these, keep exact names):**
-- `api`: `listProducts(q: ProductQuery)`, `getProduct(slug)`, `getProductById(id)`, `listCategories()`, `createOrder(input: OrderInput)`, `getOrder(code, phone)`; throws `ApiRequestError { status; error; details }`.
+- `api`: `listProducts(q: ProductQuery)`, `getProduct(slug)`, `getProductById(id)`, `listCategories()`, `getOutfit(id, color?, occasion?)`, `createOrder(input: OrderInput)`, `getOrder(code, phone)`; throws `ApiRequestError { status; error; details }`. Every catalog call adds the current `useLang().lang`.
 - `useCart` (Zustand, persisted to `localStorage` key `cm_cart`, try/catch): `lines: CartLine[]` where `CartLine { variantId; productId; slug; name; color; size; unitPrice; qty; image }`; `add(line)`, `setQty(variantId, qty)` (0 removes), `clear()`, `subtotal()`, `open: boolean`, `setOpen(b)`, `lastAddedAt: number`.
 - `useDisplay` (Zustand): `products: ProductSummary[] | null` (null = listing uses its URL query), `highlighted: number|null` (1-based), `colorOverride: Record<number,string>`, `detail: ProductDetail|null`, `checkoutCard: {open: boolean; name: string; phone: string; address: string}`; setters `showProducts`, `highlight`, `setColor`, `openDetail`, `openCheckoutCard(partial)`, `updateCheckoutCard(partial)`, `closeCheckoutCard`, `reset`.
 
@@ -279,7 +341,7 @@
 **Files:** Create `src/shop/pages/Listing.tsx`, `src/shop/components/Filters.tsx`, `src/shop/pages/Listing.test.tsx`; Modify `src/shop/routes.tsx` (`/c/:category`, `/search`)
 
 - [ ] **Step 1:** Failing tests: `filter change updates URL query`; `renders from useDisplay.products when set, else from URL`; `empty result shows EmptyState`.
-- [ ] **Step 2:** Implement: filter sidebar (category, gender, color, size, price range, occasion; a bottom sheet on mobile), sort, pagination, skeletons. Cards show `position` numbers 1..n.
+- [ ] **Step 2:** Implement: filter sidebar (category, gender, color, size, price range, occasion, season; a bottom sheet on mobile), sort, pagination, skeletons. Cards show `position` numbers 1..n.
 - [ ] **Step 3:** Tests PASS. Commit `feat(shop): listing and search`.
 
 **Bạn kiểm tra:** `/c/ao-so-mi`, lọc màu trắng + giá dưới 500k; `/search?q=so mi`.
@@ -289,7 +351,7 @@
 **Files:** Create `src/shop/pages/ProductPage.tsx`, `src/shop/pages/ProductPage.test.tsx`; Modify `src/shop/routes.tsx` (`/p/:slug`)
 
 - [ ] **Step 1:** Failing tests: `choosing a color swaps the main image`; `size with stock 0 cannot be selected`; `add to cart adds the right variant and opens drawer`; `unknown slug shows not-found state`.
-- [ ] **Step 2:** Implement: gallery by color, color swatches, size picker with stock ("Chỉ còn 1" when stock = 1), description/material/fit, add to cart.
+- [ ] **Step 2:** Implement: gallery by color, color swatches, size picker with stock ("Chỉ còn 1" when stock = 1), description/material/fit, add to cart, and a "Phối cùng" / "Complete the look" row from `getOutfit` (follows the selected color; hidden when empty). Extra test: `outfit row shows partners with reasons`.
 - [ ] **Step 3:** Tests PASS. Commit `feat(shop): product page`.
 
 **Bạn kiểm tra:** mở một sản phẩm, đổi màu thì ảnh đổi theo; chọn size rồi thêm vào giỏ.
@@ -330,7 +392,7 @@
 
 **Files:** Modify `worker/routes/admin.ts`, `worker/db/admin.ts`; Create `worker/test/admin.products.test.ts`
 
-**Interfaces:** `GET/POST /api/admin/products`, `PUT/DELETE /api/admin/products/:id` (DELETE sets `is_active=0`), `PUT /api/admin/products/:id/variants` (full replace; keep ids for existing SKUs; recompute `search_text`); `POST /api/admin/images` multipart `file` (jpeg/png/webp, ≤5 MB) → `{ url: "/api/images/<uuid>.<ext>" }`.
+**Interfaces:** `GET/POST /api/admin/products`, `PUT/DELETE /api/admin/products/:id` (DELETE sets `is_active=0`), `PUT /api/admin/products/:id/variants` (full replace; keep ids for existing SKUs; recompute `search_text`). Product payloads include the English fields, `seasons`, `role`, `formality`, `pattern`, `tags`; every write recomputes `search_text` and the product's `outfit_pairs` rows (`rule_score` from `shared/outfit.ts`; keep existing `cobuy_lift`); `POST /api/admin/images` multipart `file` (jpeg/png/webp, ≤5 MB) → `{ url: "/api/images/<uuid>.<ext>" }`.
 
 - [ ] **Step 1:** Failing tests: `create product appears in /api/products`; `delete product hides it from /api/products`; `variant replace keeps ids for same sku`; `upload rejects 6MB and text/plain`; `uploaded image served by /api/images/:key`.
 - [ ] **Step 2:** Implement. Tests PASS. Commit `feat(api): admin products and uploads`.
@@ -362,7 +424,7 @@
 **Files:** Create `src/admin/{Products,ProductEdit}.tsx`, `src/admin/products.test.tsx`; Modify `src/admin/routes.tsx`
 
 - [ ] **Step 1:** Failing tests: `variant grid edits stock`; `image upload shows preview and adds url`.
-- [ ] **Step 2:** Implement: product table with search, edit form, variant grid (color × size × stock), image upload with preview. Tests PASS. Commit `feat(admin): products`.
+- [ ] **Step 2:** Implement: product table with search, edit form with VI/EN tabs for name/description/material/fit plus tag/season/role/formality fields, variant grid (color VI/EN × size × stock), image upload with preview. Tests PASS. Commit `feat(admin): products`.
 
 **Bạn kiểm tra:** sửa tồn kho của một sản phẩm, rồi mở trang sản phẩm đó bên shop để xem đã đổi chưa.
 
@@ -383,7 +445,7 @@
 - `POST /api/voice/session` → `{ clientSecret: string; expiresAt: number; callId: string; model: string; voice: string }` | 429 `RATE_LIMITED` | 502 `UPSTREAM` (any OpenAI non-2xx, including quota/budget errors). Inserts a `calls` row (uuid).
 - `POST /api/calls/:id/end` body `CallEndInput` → 204 | 404 | 409 `ALREADY_ENDED`. Saves transcript/toolLog/orderCode, sets `ended_at`, then in `ctx.waitUntil` calls `summarizeCall(env, transcript)` and stores it. Accepts `navigator.sendBeacon` bodies (`text/plain` JSON).
 - `mintClientSecret(env)`: `POST https://api.openai.com/v1/realtime/client_secrets` with `Authorization: Bearer ${OPENAI_API_KEY}`, body `{ expires_after: { anchor: "created_at", seconds: 60 }, session: { type: "realtime", model: env.VOICE_MODEL } }`; reads `value`, `expires_at` (verified 2026-11-26).
-- `summarizeCall`: **VERIFY** the current OpenAI text endpoint (Responses API) and a cheap model id for `SUMMARY_MODEL`. Prompt: Vietnamese, 3–5 bullet lines (customer need, products discussed, outcome/order code). On failure store `summary = null`, never throw.
+- `summarizeCall`: **VERIFY** the current OpenAI text endpoint (Responses API) and a cheap model id for `SUMMARY_MODEL`. Prompt: 3–5 bullet lines in the conversation's language (customer need, products discussed, outcome/order code). On failure store `summary = null`, never throw.
 
 - [ ] **Step 1:** Failing tests (mock `fetch` to OpenAI): `returns clientSecret and creates call row`; `never returns OPENAI_API_KEY in body`; `6th request in a minute → 429` (mock limiter `{success:false}`); `OpenAI 429/5xx → 502 UPSTREAM`; `end call stores transcript and summary`; `end call twice returns 409`; `sendBeacon text/plain body accepted`; `summary failure leaves summary null`.
 - [ ] **Step 2:** Implement. Tests PASS. Commit `feat(api): voice session and calls`.
@@ -397,23 +459,23 @@
 **Interfaces:**
 - `useVoice` (Zustand): `status: 'idle'|'connecting'|'listening'|'speaking'|'ending'|'error'`, `error: string|null`, `callId: string|null`, `transcript: TranscriptEntry[]`, `toolLog: ToolLogEntry[]`, `showToolPanel: boolean`, `lastOrderCode: string|null`.
 - `logged(name, fn)` wraps an `execute` and pushes `{name, args, result, ok, ms, at}` into `useVoice.toolLog`.
-- Data tools built with `tool({ name, description, parameters: zod, execute })` from `@openai/agents/realtime` (**VERIFY** import path and `tool` signature in the Agents SDK docs): `search_products`, `get_product`, `check_stock`, `add_to_cart`. Money params are described as "integer VND, e.g. 500000". `search_products` calls `useDisplay.showProducts` and returns at most 6 items `{position, id, name, price, colors, sizesInStock}`. Tools return short plain-language JSON; errors are sentences the AI can say.
+- Data tools built with `tool({ name, description, parameters: zod, execute })` from `@openai/agents/realtime` (**VERIFY** import path and `tool` signature in the Agents SDK docs): `search_products` (with `season`), `suggest_outfit` (with `color`, `occasion`), `get_product`, `check_stock`, `add_to_cart`. All pass `lang` (the language the customer is speaking; a tool param defaulting to the UI language). Money params are described as "integer VND, e.g. 500000". `search_products` calls `useDisplay.showProducts` and returns at most 6 items `{position, id, name, price, colors, sizesInStock}`. Tools return short plain-language JSON; errors are sentences the AI can say.
 
-- [ ] **Step 1:** Failing tests (mock `api`, real stores): `search_products passes max_price as integer VND`; `search_products shows results in useDisplay and returns positions 1..n (≤6)`; `add_to_cart with size out of stock returns stock-0 message and does not add`; `add_to_cart resolves variant by product+color+size`; `every tool call is appended to toolLog with ok/ms`.
+- [ ] **Step 1:** Failing tests (mock `api`, real stores): `search_products passes max_price as integer VND`; `search_products shows results in useDisplay and returns positions 1..n (≤6)`; `add_to_cart with size out of stock returns stock-0 message and does not add`; `add_to_cart resolves variant by product+color+size`; `every tool call is appended to toolLog with ok/ms`; `search_products schema has the season enum`; `suggest_outfit shows base + partners in useDisplay with positions`.
 - [ ] **Step 2:** Implement. Tests PASS. Commit `feat(voice): store, tool log, data tools`.
 
 **Bạn kiểm tra:** đọc mô tả (description) của từng tool. Đó chính là "hướng dẫn" AI đọc để biết khi nào gọi tool nào.
 
 ### Task 26: Voice core: UI tools, checkout tools, prompt
 
-**Files:** Create `src/voice/tools/ui.ts`, `src/voice/tools/index.ts` (`buildTools(): Tool[]`, all 11 tools of spec §7.3), `src/voice/prompt.ts`, `src/voice/tools/ui.test.ts`
+**Files:** Create `src/voice/tools/ui.ts`, `src/voice/tools/index.ts` (`buildTools(): Tool[]`, all 12 tools of spec §7.3), `src/voice/prompt.ts`, `src/voice/tools/ui.test.ts`
 
 **Interfaces:**
 - UI tools: `highlight_product`, `show_color`, `update_cart_item`, `view_cart`, `prepare_checkout`, `place_order`, `end_call` (`end_call` calls a callback injected by Task 27).
 - `place_order` refuses (error text) unless `useDisplay.checkoutCard.open`, all three fields pass `OrderInput` validation, and the cart is non-empty. On success: clears cart, sets `lastOrderCode`, navigates to `/order/:code`, sends `channel: "voice"` + `callId`.
-- `INSTRUCTIONS` (Vietnamese persona, spec §7.3): greet briefly; ≤3 options per turn, refer to them by on-screen position; ask occasion + budget if missing; remember size; prices only from tools, spoken in words; after `add_to_cart` suggest one pairing via `search_products` of a complementary category; checkout = collect name, phone, address → `prepare_checkout` → read back items, total, name, phone, address → only after an explicit yes call `place_order`; if the card was edited, re-read changed fields; if the user wants to stop, call `end_call`.
+- `INSTRUCTIONS` (Vietnamese persona, spec §7.3): greet briefly; ≤3 options per turn, refer to them by on-screen position; ask occasion + budget if missing; remember size; prices only from tools, spoken in words; reply in the customer's language and switch if they switch; after `add_to_cart` or a pairing question call `suggest_outfit` and offer one partner with its reason; need-based questions (season, warmth, occasion) become `search_products` filters; checkout = collect name, phone, address → `prepare_checkout` → read back items, total, name, phone, address → only after an explicit yes call `place_order`; if the card was edited, re-read changed fields; if the user wants to stop, call `end_call`.
 
-- [ ] **Step 1:** Failing tests: `highlight_product out of range returns error text`; `show_color with unknown color returns available colors`; `prepare_checkout returns missing fields`; `place_order refuses when checkout card closed`; `place_order sends channel voice and callId`; `buildTools returns 11 unique names`.
+- [ ] **Step 1:** Failing tests: `highlight_product out of range returns error text`; `show_color with unknown color returns available colors`; `prepare_checkout returns missing fields`; `place_order refuses when checkout card closed`; `place_order sends channel voice and callId`; `buildTools returns 12 unique names`.
 - [ ] **Step 2:** Implement. Tests PASS. Commit `feat(voice): ui tools and persona prompt`.
 
 **Bạn kiểm tra:** đọc `src/voice/prompt.ts` bằng tiếng Việt. Đây là "tính cách" của nhân viên tư vấn; sửa câu chữ thoải mái.
@@ -422,11 +484,11 @@
 
 **Files:** Create `src/voice/session.ts`, `src/voice/session.test.ts`, `docs/voice-tuning.md`; temporary debug button on `/styleguide` (removed in Task 28)
 
-**Interfaces:** `startCall(opts: {audioElement: HTMLAudioElement}): Promise<void>`, `endCall(reason?: string): Promise<void>`. They get the secret, create `RealtimeAgent({ name: "CallMind Stylist", instructions: INSTRUCTIONS, tools: buildTools() })` and `RealtimeSession(agent, { model, config: { audio: { input: { turnDetection: semantic_vad/auto + interruptResponse true, transcription: { model: "gpt-4o-transcribe", language: "vi" } }, output: { voice } } } })`, then connect with `{ apiKey: clientSecret }`. **VERIFY** the SDK config key names (camelCase vs snake_case), how to pass our own `audioElement`/WebRTC transport, and the event names for history/transcript updates and audio start/stop/interrupted. Map events into `useVoice.status` and `transcript`. Auto `endCall` at 10 min. `pagehide` → `sendBeacon('/api/calls/:id/end', …)`. Session 502 → `status: 'error'`, `error: 'paused'`.
+**Interfaces:** `startCall(opts: {audioElement: HTMLAudioElement}): Promise<void>`, `endCall(reason?: string): Promise<void>`. They get the secret, create `RealtimeAgent({ name: "CallMind Stylist", instructions: INSTRUCTIONS, tools: buildTools() })` and `RealtimeSession(agent, { model, config: { audio: { input: { turnDetection: semantic_vad/auto + interruptResponse true, transcription: { model: "gpt-4o-transcribe", language: <UI lang> } }, output: { voice } } } })`, then connect with `{ apiKey: clientSecret }`. **VERIFY** the SDK config key names (camelCase vs snake_case), how to pass our own `audioElement`/WebRTC transport, and the event names for history/transcript updates and audio start/stop/interrupted. Map events into `useVoice.status` and `transcript`. Auto `endCall` at 10 min. `pagehide` → `sendBeacon('/api/calls/:id/end', …)`. Session 502 → `status: 'error'`, `error: 'paused'`.
 
 - [ ] **Step 1:** Failing tests (mock SDK + fetch): `endCall posts transcript once even if called twice`; `session 502 sets paused error`; `auto hang-up after 10 minutes` (fake timers).
 - [ ] **Step 2:** Implement. Tests PASS.
-- [ ] **Step 3:** Owner-run spike with the real API (`npm run dev` with `.dev.vars`): one Vietnamese conversation covering spec §10 steps 2–7 via the debug button. Note issues with Vietnamese turn-taking (`semantic_vad` vs `server_vad`) and voice choice (`marin` vs `cedar`) in `docs/voice-tuning.md`.
+- [ ] **Step 3:** Owner-run spike with the real API (`npm run dev` with `.dev.vars`): one Vietnamese conversation covering spec §10 steps 2–7 via the debug button. Also try one English turn and a mid-call switch; decide whether to keep the transcription language hint (spec §7.3). Note issues with Vietnamese turn-taking (`semantic_vad` vs `server_vad`) and voice choice (`marin` vs `cedar`) in `docs/voice-tuning.md`.
 - [ ] **Step 4:** Commit `feat(voice): realtime session wiring`.
 
 **Bạn kiểm tra:** đây là lần đầu bạn nói chuyện được với AI. Bấm nút debug, nói "tìm áo sơ mi trắng nam dưới năm trăm nghìn" rồi nghe nó trả lời. Giao diện voice lúc này còn thô; phần giao diện đẹp làm ở Task 28–29.
