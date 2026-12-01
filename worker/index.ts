@@ -1,12 +1,10 @@
 import { Hono } from "hono";
+import type { ApiError } from "../shared/contracts";
 import type { Env } from "./env";
 import { admin } from "./routes/admin";
 import { catalog } from "./routes/catalog";
 import { orders } from "./routes/orders";
 import { voice } from "./routes/voice";
-
-// Shape of every JSON error body the API returns.
-export type ApiError = { error: string; details?: unknown };
 
 const app = new Hono<{ Bindings: Env }>();
 

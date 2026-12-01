@@ -9,7 +9,7 @@ export default defineConfig({
 				test: { name: "worker", include: ["worker/**/*.test.ts"] },
 			},
 			{
-				test: { name: "web", environment: "jsdom", include: ["src/**/*.test.{ts,tsx}"] },
+				test: { name: "web", environment: "jsdom", include: ["src/**/*.test.{ts,tsx}", "shared/**/*.test.ts"] },
 			},
 		],
 	},

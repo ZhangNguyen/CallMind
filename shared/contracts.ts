@@ -1,0 +1,130 @@
+import { z } from "zod";
+import { PHONE_RE } from "./rules";
+
+const Gender = z.enum(["men", "women", "unisex"]);
+
+export const ProductSummary = z.object({
+	id: z.number(),
+	slug: z.string(),
+	name: z.string(),
+	category: z.string(),
+	gender: Gender,
+	price: z.number(),
+	image: z.string(),
+	colors: z.array(z.object({ name: z.string(), hex: z.string(), image: z.string() })),
+	sizes: z.array(z.string()),
+	inStock: z.boolean(),
+});
+export type ProductSummary = z.infer<typeof ProductSummary>;
+
+export const Variant = z.object({
+	id: z.number(),
+	color: z.string(),
+	colorHex: z.string(),
+	size: z.string(),
+	sku: z.string(),
+	stock: z.number(),
+});
+export type Variant = z.infer<typeof Variant>;
+
+export const ProductDetail = ProductSummary.extend({
+	description: z.string(),
+	material: z.string(),
+	fit: z.string(),
+	occasions: z.array(z.string()),
+	images: z.array(z.object({ url: z.string(), color: z.string().nullable() })),
+	variants: z.array(Variant),
+});
+export type ProductDetail = z.infer<typeof ProductDetail>;
+
+// Query-string values arrive as strings, hence z.coerce.
+export const ProductQuery = z.object({
+	q: z.string().optional(),
+	category: z.string().optional(),
+	gender: Gender.optional(),
+	color: z.string().optional(),
+	size: z.string().optional(),
+	min_price: z.coerce.number().optional(),
+	max_price: z.coerce.number().optional(),
+	occasion: z.string().optional(),
+	sort: z.enum(["newest", "price_asc", "price_desc"]).optional(),
+	page: z.coerce.number().int().min(1).default(1),
+	limit: z.coerce.number().int().min(1).max(48).default(24),
+});
+export type ProductQuery = z.infer<typeof ProductQuery>;
+
+const Customer = z.object({
+	name: z.string().min(2).max(80),
+	phone: z.string().regex(PHONE_RE),
+	address: z.string().min(10).max(300),
+});
+
+const Channel = z.enum(["web", "voice"]);
+
+// Items carry no price: the server recomputes everything from the DB (extra keys are stripped).
+export const OrderInput = z.object({
+	customer: Customer,
+	note: z.string().max(500).optional(),
+	items: z.array(z.object({ variantId: z.number(), qty: z.number().int().min(1).max(10) })).min(1).max(20),
+	channel: Channel,
+	callId: z.uuid().optional(),
+});
+export type OrderInput = z.infer<typeof OrderInput>;
+
+export const OrderStatus = z.enum(["pending", "confirmed", "shipping", "delivered", "cancelled"]);
+export type OrderStatus = z.infer<typeof OrderStatus>;
+
+export const NEXT_STATUSES: Record<OrderStatus, OrderStatus[]> = {
+	pending: ["confirmed", "cancelled"],
+	confirmed: ["shipping", "cancelled"],
+	shipping: ["delivered", "cancelled"],
+	delivered: [],
+	cancelled: [],
+};
+
+export const Order = z.object({
+	code: z.string(),
+	status: OrderStatus,
+	customer: Customer,
+	note: z.string().nullable(),
+	items: z.array(
+		z.object({
+			variantId: z.number(),
+			productName: z.string(),
+			color: z.string(),
+			size: z.string(),
+			unitPrice: z.number(),
+			qty: z.number(),
+		}),
+	),
+	subtotal: z.number(),
+	shippingFee: z.number(),
+	total: z.number(),
+	channel: Channel,
+	callId: z.string().nullable(),
+	createdAt: z.string(),
+});
+export type Order = z.infer<typeof Order>;
+
+export const TranscriptEntry = z.object({ role: z.enum(["user", "assistant"]), text: z.string(), at: z.number() });
+export type TranscriptEntry = z.infer<typeof TranscriptEntry>;
+
+export const ToolLogEntry = z.object({
+	name: z.string(),
+	args: z.unknown().optional(),
+	result: z.unknown().optional(),
+	ok: z.boolean(),
+	ms: z.number(),
+	at: z.number(),
+});
+export type ToolLogEntry = z.infer<typeof ToolLogEntry>;
+
+export const CallEndInput = z.object({
+	transcript: z.array(TranscriptEntry).max(500),
+	toolLog: z.array(ToolLogEntry).max(300),
+	orderCode: z.string().optional(),
+});
+export type CallEndInput = z.infer<typeof CallEndInput>;
+
+// Shape of every JSON error body the API returns.
+export type ApiError = { error: string; details?: unknown };
