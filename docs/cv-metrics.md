@@ -19,6 +19,11 @@ Only numbers that were actually measured, with date and how. Update after every 
 | 2026-12-01 | 4b Enrichment | English copy + tags for the catalog | 45/45 products with English name, 3-6 tags per language; seasons: 20 summer, 21 year-round, 4 winter (all jackets/coats); roles: 19 top, 11 bottom, 7 dress, 8 outer | `seed/products.vi.json` |
 | 2026-12-01 | 4b Enrichment | Rule-based outfit pairs (static filters + rule_score) | 500 `outfit_pairs` rows, avg 11.1 partners per product (min 4, max 20), mean rule_score 0.70; seed 135 KB, 141 statements, byte-identical on rerun | `npm run seed:build`, wrangler local D1 |
 | 2026-12-01 | 4b Enrichment | Test suite | 39/39 pass, 2.5 s (color harmony: 5 kinds + neutral-by-name; pair rule filters/score) | `npx vitest run` |
+| 2026-12-01 | 4d Catalog 300 | Candidate scan | 55,745 articles (Solid/Melange/Denim, no Mama, Underwear section only for pyjamas/swimwear, no multipacks) scanned, 14,439 candidate products with a photo in the zip, in 4 s | `npm run seed:pick` |
+| 2026-12-01 | 4d Catalog 300 | Catalog picked | 300 products (44 of the old 45 kept + 256 new): ao-thun 20m/25w, ao-so-mi 18/17, quan 28/27, vay-dam 0/45, ao-khoac 15/15, ao-len 12/18, jumpsuit 0/15, legging 0/15, do-boi 4/11, do-ngu 5/10 | `npm run seed:pick` |
+| 2026-12-01 | 4d Catalog 300 | Photos | 751 WebP total (614 added, 4 deleted vs the original 141), 33.1 MB, 0 replaced for bad photos | `npm run seed:pick` |
+| 2026-12-01 | 4d Catalog 300 | Pick + download run time / check | ~8 min first run (435 s, 6 parallel range readers) + ~1 min fix-round rerun / 300 products checked, 0 errors | `npm run seed:pick`, `npm run seed:check` |
+| 2026-12-01 | 4d Catalog 300 | Test suite | 45/45 pass, 2.1 s | `npx vitest run` |
 
 ## Demo metrics (to measure on the deployed site, spec §10)
 
