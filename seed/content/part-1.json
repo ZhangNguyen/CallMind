@@ -1,0 +1,3074 @@
+{
+  "129085": {
+    "name": "Quần legging nữ lửng 3/4",
+    "description": "Quần legging lửng 3/4 bằng vải jersey co giãn, cạp thun. Gọn gàng, dễ phối với áo thun hay áo rộng. Hợp mặc nhà, tập nhẹ hoặc đi dạo.",
+    "material": "Jersey co giãn",
+    "fit": "Ôm sát",
+    "occasions": [
+      "o-nha",
+      "the-thao",
+      "di-choi"
+    ],
+    "nameEn": "Women's 3/4-length leggings",
+    "descriptionEn": "3/4-length leggings in stretch jersey with an elasticated waist.",
+    "materialEn": "Stretch jersey",
+    "fitEn": "Fitted",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "bottom",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "legging",
+        "lửng 3/4",
+        "co giãn",
+        "mặc nhà",
+        "tập nhẹ"
+      ],
+      "en": [
+        "leggings",
+        "3/4 length",
+        "stretchy",
+        "loungewear",
+        "light workout"
+      ]
+    }
+  },
+  "189616": {
+    "name": "Quần legging nữ jersey chắc chắn",
+    "description": "Quần legging bằng vải jersey đặc biệt chắc chắn, cạp thun. Mặc nhà hay đi chơi đều tiện.",
+    "material": "Jersey chắc chắn",
+    "fit": "Regular fit",
+    "occasions": [
+      "o-nha",
+      "di-choi"
+    ],
+    "nameEn": "Women's sturdy jersey leggings",
+    "descriptionEn": "Leggings in extra sturdy jersey with an elasticated waist.",
+    "materialEn": "Extra sturdy jersey",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "bottom",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "legging",
+        "jersey chắc chắn",
+        "cạp thun",
+        "mặc nhà"
+      ],
+      "en": [
+        "leggings",
+        "sturdy jersey",
+        "elastic waist",
+        "loungewear"
+      ]
+    }
+  },
+  "189634": {
+    "name": "Quần legging nữ jersey co giãn",
+    "description": "Quần legging bằng vải jersey co giãn với cạp thun. Kiểu dáng cơ bản, phối được với nhiều loại áo. Thoải mái cho cả ngày dài.",
+    "material": "Jersey co giãn",
+    "fit": "Ôm sát",
+    "occasions": [
+      "o-nha",
+      "di-choi"
+    ],
+    "nameEn": "Women's stretch jersey leggings",
+    "descriptionEn": "Leggings in stretch jersey with an elasticated waist.",
+    "materialEn": "Stretch jersey",
+    "fitEn": "Fitted",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "bottom",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "legging",
+        "co giãn",
+        "cạp thun",
+        "cơ bản"
+      ],
+      "en": [
+        "leggings",
+        "stretchy",
+        "elastic waist",
+        "basic"
+      ]
+    }
+  },
+  "377266": {
+    "name": "Áo hai dây nữ cổ V jersey thoáng",
+    "description": "Áo hai dây cổ V bằng vải jersey thoáng nhẹ pha viscose, dây vai nhỏ chỉnh được. Chất vải mềm. Hợp diện riêng mùa hè hoặc mặc lót trong.",
+    "material": "Jersey viscose pha, thoáng nhẹ",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-choi",
+      "o-nha"
+    ],
+    "nameEn": "Women's V-neck vest top",
+    "descriptionEn": "V-neck top in airy jersey made from a viscose blend with narrow adjustable shoulder straps.",
+    "materialEn": "Airy viscose-blend jersey",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "mua-he"
+    ],
+    "role": "top",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo hai dây",
+        "cổ V",
+        "thoáng mát",
+        "mùa hè",
+        "dây vai chỉnh được"
+      ],
+      "en": [
+        "vest top",
+        "V-neck",
+        "breathable",
+        "summer",
+        "adjustable straps"
+      ]
+    }
+  },
+  "384851": {
+    "name": "Quần short nữ nỉ lưng thun dây rút",
+    "description": "Quần short ngắn bằng vải nỉ, lưng thun có dây rút và một túi sau. Viền phối màu tạo điểm nhấn trẻ trung. Thoải mái cho ở nhà hay dạo phố.",
+    "material": "Vải nỉ",
+    "fit": "Regular fit",
+    "occasions": [
+      "o-nha",
+      "di-choi",
+      "the-thao"
+    ],
+    "nameEn": "Women's drawstring sweat shorts",
+    "descriptionEn": "Short shorts in sweatshirt fabric with an elasticated drawstring waist, a back pocket and contrasting colour trims.",
+    "materialEn": "Sweatshirt fabric",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "mua-he"
+    ],
+    "role": "bottom",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "quần short",
+        "vải nỉ",
+        "dây rút",
+        "mặc nhà",
+        "thể thao"
+      ],
+      "en": [
+        "shorts",
+        "sweatshirt fabric",
+        "drawstring",
+        "loungewear",
+        "sporty"
+      ]
+    }
+  },
+  "400296": {
+    "name": "Quần jean nữ lửng cạp cao ống suông",
+    "description": "Quần jean lửng dài đến bắp chân bằng denim wash, cạp cao và ống suông. Gấu tua rua sờn mép, có 5 túi. Dễ phối với áo thun hay áo sơ mi.",
+    "material": "Denim wash",
+    "fit": "Ống suông, cạp cao",
+    "occasions": [
+      "di-choi"
+    ],
+    "nameEn": "Women's high-waist straight crop jeans",
+    "descriptionEn": "5-pocket, calf-length jeans in washed denim with a high waist and straight legs with raw-edge, frayed hems.",
+    "materialEn": "Washed denim",
+    "fitEn": "Straight leg, high waist",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "bottom",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "quần jean",
+        "cạp cao",
+        "ống suông",
+        "gấu tua rua",
+        "đi chơi"
+      ],
+      "en": [
+        "jeans",
+        "high waist",
+        "straight leg",
+        "frayed hem",
+        "casual"
+      ]
+    }
+  },
+  "426019": {
+    "name": "Quần yếm jean nữ ống côn wash sờn",
+    "description": "Quần yếm bằng denim wash có chi tiết sờn nhẹ, dây đeo chỉnh được và túi ngực. Có túi trước, túi sau, nút hai bên và ống côn. Phong cách cá tính, dễ mặc.",
+    "material": "Denim wash",
+    "fit": "Ống côn",
+    "occasions": [
+      "di-choi"
+    ],
+    "nameEn": "Women's denim dungarees",
+    "descriptionEn": "Dungarees in washed denim with hard-worn details. Adjustable straps, a chest pocket, front and back pockets, buttons at the sides and tapered legs.",
+    "materialEn": "Washed denim",
+    "fitEn": "Tapered legs",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "dress",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "quần yếm",
+        "jean",
+        "ống côn",
+        "wash sờn",
+        "đi chơi"
+      ],
+      "en": [
+        "dungarees",
+        "denim",
+        "tapered legs",
+        "worn look",
+        "casual"
+      ]
+    }
+  },
+  "454544": {
+    "name": "Quần jogger nam nỉ chần bông bo gấu",
+    "description": "Quần jogger bằng vải nỉ, lưng thun có dây rút, túi hai bên và một túi sau. Ống có đường chỉ trang trí, phần chần và bo gấu gân. Mặt trong nỉ mềm.",
+    "material": "Nỉ bông",
+    "fit": "Regular fit",
+    "occasions": [
+      "o-nha",
+      "the-thao",
+      "di-choi"
+    ],
+    "nameEn": "Men's quilted-detail sweat joggers",
+    "descriptionEn": "Joggers in sweatshirt fabric with an elasticated drawstring waist and side and back pockets. Legs with decorative stitching, quilted sections and ribbed hems. Soft brushed inside.",
+    "materialEn": "Sweatshirt fabric, brushed inside",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "bottom",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "quần jogger",
+        "nỉ",
+        "bo gấu",
+        "mặc nhà",
+        "thể thao"
+      ],
+      "en": [
+        "joggers",
+        "sweat fabric",
+        "ribbed hems",
+        "loungewear",
+        "sporty"
+      ]
+    }
+  },
+  "457039": {
+    "name": "Áo thun nữ ôm tay cánh tiên viền ren",
+    "description": "Áo ôm bằng vải jersey mềm, phần yoke ren có bèo và tay cánh tiên ngắn. Nét nữ tính nhẹ nhàng. Hợp đi chơi hoặc phối với chân váy, quần jean.",
+    "material": "Jersey mềm, ren",
+    "fit": "Ôm vừa",
+    "occasions": [
+      "di-choi",
+      "du-tiec"
+    ],
+    "nameEn": "Women's fitted lace-yoke top",
+    "descriptionEn": "Fitted top in soft jersey with a lace yoke with frills and short cap sleeves.",
+    "materialEn": "Soft jersey with lace",
+    "fitEn": "Fitted",
+    "seasons": [
+      "mua-he"
+    ],
+    "role": "top",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo ôm",
+        "ren",
+        "tay cánh tiên",
+        "nữ tính",
+        "đi chơi"
+      ],
+      "en": [
+        "fitted top",
+        "lace",
+        "cap sleeves",
+        "feminine",
+        "casual"
+      ]
+    }
+  },
+  "458543": {
+    "name": "Áo bikini nữ viền bọt sóng có gọng",
+    "description": "Áo bikini lót hoàn toàn, viền cắt laser hình vỏ sò. Có gọng, mút đệm định hình nâng ngực, dây buộc sau cổ và móc kim loại chỉnh được ở lưng. Hợp đi biển, đi bơi.",
+    "material": "Vải bơi, có lót",
+    "fit": "Có gọng, mút đệm",
+    "occasions": [
+      "di-choi"
+    ],
+    "nameEn": "Women's underwired bikini top",
+    "descriptionEn": "Fully lined bikini top with laser-cut scalloped edges. Underwired, moulded, padded cups that lift and shape, ties at the back of the neck and an adjustable metal fastener at the back.",
+    "materialEn": "Swimwear fabric, fully lined",
+    "fitEn": "Underwired, padded cups",
+    "seasons": [
+      "mua-he"
+    ],
+    "role": "other",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo bikini",
+        "đồ bơi",
+        "có gọng",
+        "đi biển",
+        "mùa hè"
+      ],
+      "en": [
+        "bikini top",
+        "swimwear",
+        "underwired",
+        "beach",
+        "summer"
+      ]
+    }
+  },
+  "470636": {
+    "name": "Jumpsuit ngắn nữ cổ V dây mảnh",
+    "description": "Jumpsuit ngắn bằng vải dệt viscose, cổ V, dây vai nhỏ chỉnh được. Eo có đường nhún thun và có túi trước. Gọn nhẹ cho ngày hè.",
+    "material": "Vải dệt viscose",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-choi"
+    ],
+    "nameEn": "Women's V-neck playsuit",
+    "descriptionEn": "Playsuit in a viscose weave with a V-neck, narrow, adjustable shoulder straps, an elasticated seam at the waist and front pockets.",
+    "materialEn": "Viscose weave",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "mua-he"
+    ],
+    "role": "dress",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "jumpsuit ngắn",
+        "cổ V",
+        "dây mảnh",
+        "mùa hè",
+        "có túi"
+      ],
+      "en": [
+        "playsuit",
+        "V-neck",
+        "thin straps",
+        "summer",
+        "pockets"
+      ]
+    }
+  },
+  "498029": {
+    "name": "Áo len nam cổ V gân cotton pha",
+    "description": "Áo len cổ V dài tay bằng len gân cotton pha, mềm mại. Kiểu dáng cơ bản, dễ mặc. Phối với áo thun hay sơ mi bên trong đều đẹp.",
+    "material": "Len gân cotton pha",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-lam",
+      "di-choi"
+    ],
+    "nameEn": "Men's V-neck rib-knit jumper",
+    "descriptionEn": "Jumper in a soft, rib-knit cotton blend with a V-neck and long sleeves.",
+    "materialEn": "Rib-knit cotton blend",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "top",
+    "formality": 2,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo len",
+        "cổ V",
+        "len gân",
+        "dài tay",
+        "đi làm"
+      ],
+      "en": [
+        "jumper",
+        "V-neck",
+        "rib knit",
+        "long-sleeved",
+        "office"
+      ]
+    }
+  },
+  "501325": {
+    "name": "Jumpsuit nữ ống rộng cổ vest vải crêpe",
+    "description": "Jumpsuit dài đến mắt cá bằng vải crêpe, cổ vest và thân trên kiểu quấn có nút bấm ẩn. Khóa kéo ẩn phía sau, dây thắt eo tháo rời, túi bên và ống rộng. Thanh lịch cho công sở hay dự tiệc.",
+    "material": "Vải dệt crêpe",
+    "fit": "Ống rộng, thắt eo",
+    "occasions": [
+      "di-lam",
+      "du-tiec"
+    ],
+    "nameEn": "Women's wide-leg crêpe jumpsuit",
+    "descriptionEn": "Ankle-length jumpsuit in a crêpe weave with notch lapels, a wrapover top with a concealed press-stud, and a concealed zip at the back. Detachable tie belt at the waist, side pockets and straight, wide legs.",
+    "materialEn": "Crêpe weave",
+    "fitEn": "Wide legs, tie belt",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "dress",
+    "formality": 3,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "jumpsuit",
+        "ống rộng",
+        "vải crêpe",
+        "công sở",
+        "dự tiệc"
+      ],
+      "en": [
+        "jumpsuit",
+        "wide leg",
+        "crêpe",
+        "office",
+        "party"
+      ]
+    }
+  },
+  "514182": {
+    "name": "Áo thun nam dáng dài xẻ tà",
+    "description": "Áo thun dáng dài bằng vải jersey, xẻ hai bên hông. Thân sau dài hơn thân trước. Phong cách streetwear thoải mái.",
+    "material": "Jersey",
+    "fit": "Dáng dài",
+    "occasions": [
+      "di-choi",
+      "o-nha"
+    ],
+    "nameEn": "Men's long tee with side slits",
+    "descriptionEn": "Long jersey T-shirt with slits in the sides. Slightly longer at the back.",
+    "materialEn": "Jersey",
+    "fitEn": "Long fit",
+    "seasons": [
+      "mua-he"
+    ],
+    "role": "top",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo thun dài",
+        "xẻ tà",
+        "streetwear",
+        "đi chơi"
+      ],
+      "en": [
+        "long t-shirt",
+        "side slits",
+        "streetwear",
+        "casual"
+      ]
+    }
+  },
+  "514865": {
+    "name": "Chân váy nữ chữ A ngắn",
+    "description": "Chân váy ngắn dáng chữ A đơn giản. Dễ phối với áo thun, sơ mi hay áo len. Hợp đi chơi hằng ngày.",
+    "material": "Vải dệt thoi",
+    "fit": "Dáng chữ A",
+    "occasions": [
+      "di-choi"
+    ],
+    "nameEn": "Women's short A-line skirt",
+    "descriptionEn": "Short A-line skirt.",
+    "materialEn": "Woven fabric",
+    "fitEn": "A-line",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "bottom",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "chân váy",
+        "chữ A",
+        "váy ngắn",
+        "đi chơi"
+      ],
+      "en": [
+        "skirt",
+        "A-line",
+        "short skirt",
+        "casual"
+      ]
+    }
+  },
+  "519718": {
+    "name": "Áo cardigan nữ dáng dài không nút",
+    "description": "Áo cardigan dáng dài bằng len mềm có pha len, vai rơi, tay dài và không có nút. Khoác ngoài nhẹ nhàng, ấm vừa phải. Hợp mặc ở văn phòng có điều hòa hay đi chơi.",
+    "material": "Len mềm có pha len",
+    "fit": "Dáng dài, vai rơi",
+    "occasions": [
+      "di-lam",
+      "di-choi"
+    ],
+    "nameEn": "Women's longline open cardigan",
+    "descriptionEn": "Longer cardigan in a soft knit containing some wool with dropped shoulders, long sleeves and no buttons.",
+    "materialEn": "Soft knit with some wool",
+    "fitEn": "Longline, dropped shoulders",
+    "seasons": [
+      "mua-dong",
+      "quanh-nam"
+    ],
+    "role": "outer",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "cardigan",
+        "dáng dài",
+        "có len",
+        "khoác ngoài",
+        "giữ ấm"
+      ],
+      "en": [
+        "cardigan",
+        "longline",
+        "wool blend",
+        "layering",
+        "warm"
+      ]
+    }
+  },
+  "519914": {
+    "name": "Quần tây nữ ống ôm khóa hông",
+    "description": "Quần vải dệt thoi, ống ôm gấu xẻ nhỏ, khóa kéo ẩn ở bên hông và một túi sau viền. Dáng gọn gàng, thanh lịch. Hợp đi làm hay đi chơi.",
+    "material": "Vải dệt thoi",
+    "fit": "Slim fit",
+    "occasions": [
+      "di-lam",
+      "di-choi"
+    ],
+    "nameEn": "Women's slim woven trousers",
+    "descriptionEn": "Trousers in woven fabric with one welt back pocket, a concealed zip in the side and slim legs with short slits at the hems.",
+    "materialEn": "Woven fabric",
+    "fitEn": "Slim fit",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "bottom",
+    "formality": 2,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "quần dài",
+        "ống ôm",
+        "công sở",
+        "gấu xẻ"
+      ],
+      "en": [
+        "trousers",
+        "slim leg",
+        "office",
+        "slit hem"
+      ]
+    }
+  },
+  "520508": {
+    "name": "Áo hoodie nữ nhung kangaroo",
+    "description": "Áo hoodie bằng vải nhung velour, mũ lót jersey, túi kangaroo phía trước. Bo gân jersey ở cổ tay và gấu. Mềm mại, dễ mặc hằng ngày.",
+    "material": "Nhung velour",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-choi",
+      "o-nha"
+    ],
+    "nameEn": "Women's velour hoodie",
+    "descriptionEn": "Velour hooded top with a jersey-lined hood, kangaroo pocket and jersey ribbing at the cuffs and hem.",
+    "materialEn": "Velour, jersey-lined hood",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "top",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo hoodie",
+        "nhung",
+        "túi kangaroo",
+        "có mũ",
+        "mặc nhà"
+      ],
+      "en": [
+        "hoodie",
+        "velour",
+        "kangaroo pocket",
+        "hooded",
+        "loungewear"
+      ]
+    }
+  },
+  "523150": {
+    "name": "Áo hai dây nữ xếp ly dáng suông",
+    "description": "Áo hai dây dáng suông bằng vải jersey bóng nhẹ, thân áo xếp ly và dây vai nhỏ. Rũ nhẹ nhàng. Hợp đi chơi hay đi tiệc nhẹ.",
+    "material": "Jersey bóng nhẹ",
+    "fit": "Dáng suông",
+    "occasions": [
+      "di-choi",
+      "du-tiec"
+    ],
+    "nameEn": "Women's pleated vest top",
+    "descriptionEn": "Straight-cut pleated top in jersey with a slight sheen with narrow shoulder straps.",
+    "materialEn": "Jersey with a slight sheen",
+    "fitEn": "Straight cut",
+    "seasons": [
+      "mua-he"
+    ],
+    "role": "top",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo hai dây",
+        "xếp ly",
+        "dáng suông",
+        "đi chơi"
+      ],
+      "en": [
+        "vest top",
+        "pleated",
+        "straight cut",
+        "casual"
+      ]
+    }
+  },
+  "529859": {
+    "name": "Áo len nam dáng rộng vai rơi",
+    "description": "Áo len dệt kim mịn có pha len, bề mặt hơi xù nhẹ, dáng rộng vai rơi. Cổ, tay và gấu cuộn mép, xẻ hai bên, thân sau dài hơn. Ấm áp, mặc thoải mái.",
+    "material": "Len dệt kim mịn có pha len",
+    "fit": "Dáng rộng, vai rơi",
+    "occasions": [
+      "di-choi",
+      "di-lam"
+    ],
+    "nameEn": "Men's relaxed fine-knit jumper",
+    "descriptionEn": "Jumper in a soft, fine knit containing some wool with a lightly napped finish in a relaxed fit with dropped shoulders. Roll edges around the neckline, cuffs and hem and slits in the sides.",
+    "materialEn": "Fine knit with some wool",
+    "fitEn": "Relaxed fit",
+    "seasons": [
+      "mua-dong",
+      "quanh-nam"
+    ],
+    "role": "top",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo len",
+        "có len",
+        "dáng rộng",
+        "giữ ấm",
+        "vai rơi"
+      ],
+      "en": [
+        "jumper",
+        "wool blend",
+        "relaxed fit",
+        "warm",
+        "dropped shoulders"
+      ]
+    }
+  },
+  "534357": {
+    "name": "Quần jean nữ cạp thấp ống côn wash sờn",
+    "description": "Quần jean 5 túi bằng denim wash, cạp thấp, cài nút và có chi tiết sờn nhẹ. Ống hơi rộng và thuôn dần. Phong cách trẻ trung.",
+    "material": "Denim wash",
+    "fit": "Cạp thấp, ống côn",
+    "occasions": [
+      "di-choi"
+    ],
+    "nameEn": "Women's low-rise tapered jeans",
+    "descriptionEn": "5-pocket low-rise jeans in washed denim with hard-worn details, a button fly and slightly wider, tapered legs.",
+    "materialEn": "Washed denim",
+    "fitEn": "Low rise, tapered legs",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "bottom",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "quần jean",
+        "cạp thấp",
+        "ống côn",
+        "wash sờn",
+        "đi chơi"
+      ],
+      "en": [
+        "jeans",
+        "low rise",
+        "tapered",
+        "worn look",
+        "casual"
+      ]
+    }
+  },
+  "536491": {
+    "name": "Áo thun nam cổ V cotton viền thô",
+    "description": "Áo thun cổ V bằng cotton jersey, viền thô để mộc. Kiểu dáng cơ bản, dễ phối. Mặc đi chơi hằng ngày.",
+    "material": "Cotton jersey",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-choi",
+      "o-nha"
+    ],
+    "nameEn": "Men's V-neck raw-edge tee",
+    "descriptionEn": "V-neck T-shirt in cotton jersey with raw edges.",
+    "materialEn": "Cotton jersey",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "mua-he"
+    ],
+    "role": "top",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo thun",
+        "cổ V",
+        "cotton",
+        "viền thô",
+        "cơ bản"
+      ],
+      "en": [
+        "t-shirt",
+        "V-neck",
+        "cotton",
+        "raw edges",
+        "basic"
+      ]
+    }
+  },
+  "537742": {
+    "name": "Chân váy nữ ngắn có lót đường may trang trí",
+    "description": "Chân váy ngắn bằng vải dệt thoi với đường may trang trí, khóa kéo phía sau và có lót trong. Gọn gàng, dễ mặc. Hợp đi làm hay đi chơi.",
+    "material": "Vải dệt thoi, có lót",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-lam",
+      "di-choi"
+    ],
+    "nameEn": "Women's short lined skirt",
+    "descriptionEn": "Short skirt in woven fabric with decorative seams. Zip at the back. Lined.",
+    "materialEn": "Woven fabric, lined",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "bottom",
+    "formality": 2,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "chân váy",
+        "váy ngắn",
+        "có lót",
+        "khóa sau",
+        "công sở"
+      ],
+      "en": [
+        "skirt",
+        "short skirt",
+        "lined",
+        "back zip",
+        "office"
+      ]
+    }
+  },
+  "544054": {
+    "name": "Áo sơ mi Oxford nam cổ button-down",
+    "description": "Áo sơ mi bằng cotton dệt Oxford, cổ button-down, nẹp áo cổ điển và túi ngực. Tay dài cổ tay chỉnh được khuy, cầu vai có ly và gấu bo tròn, thân sau dài hơn. Regular fit thoải mái.",
+    "material": "Cotton dệt Oxford",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-lam",
+      "di-choi"
+    ],
+    "nameEn": "Men's Oxford button-down shirt",
+    "descriptionEn": "Shirt in an Oxford cotton weave with a button-down collar, classic front and open chest pocket. Long sleeves with adjustable cuffs, a pleated back yoke and a rounded hem. Regular fit.",
+    "materialEn": "Oxford cotton weave",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "top",
+    "formality": 3,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "sơ mi Oxford",
+        "button-down",
+        "cotton",
+        "đi làm",
+        "dài tay"
+      ],
+      "en": [
+        "Oxford shirt",
+        "button-down",
+        "cotton",
+        "work",
+        "long-sleeved"
+      ]
+    }
+  },
+  "546002": {
+    "name": "Áo thun nữ ôm tay dài cotton",
+    "description": "Áo ôm bằng cotton jersey mềm, tay dài, viền vắt sổ ở cổ tay và gấu. Dáng đơn giản dễ phối. Mặc lót hay mặc riêng đều đẹp.",
+    "material": "Cotton jersey",
+    "fit": "Ôm vừa",
+    "occasions": [
+      "di-choi",
+      "o-nha"
+    ],
+    "nameEn": "Women's fitted long-sleeved cotton top",
+    "descriptionEn": "Fitted top in cotton jersey with long sleeves and overlocked edges at the cuffs and hem.",
+    "materialEn": "Cotton jersey",
+    "fitEn": "Fitted",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "top",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo thun",
+        "tay dài",
+        "ôm vừa",
+        "cotton",
+        "cơ bản"
+      ],
+      "en": [
+        "t-shirt",
+        "long-sleeved",
+        "fitted",
+        "cotton",
+        "basic"
+      ]
+    }
+  },
+  "551550": {
+    "name": "Áo trench coat nam ngắn hai hàng khuy",
+    "description": "Áo trench coat ngắn hai hàng khuy bằng cotton dệt chắc chắn, cổ có móc cài, cầu vai rộng cài khuy trước sau. Có túi bên, hai túi trong, dây thắt eo, xẻ sau và lót trong. Lịch sự cho đi làm.",
+    "material": "Cotton dệt chắc chắn, có lót",
+    "fit": "Regular fit, thắt eo",
+    "occasions": [
+      "di-lam",
+      "di-choi"
+    ],
+    "nameEn": "Men's short double-breasted trench coat",
+    "descriptionEn": "Short, double-breasted trenchcoat in a sturdy cotton weave with a hook-and-eye collar and loose button yokes front and back. Side pockets, two inner pockets, a tie belt at the waist and a single back vent. Lined.",
+    "materialEn": "Sturdy cotton weave, lined",
+    "fitEn": "Regular fit, tie belt",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "outer",
+    "formality": 3,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "trench coat",
+        "hai hàng khuy",
+        "dây thắt eo",
+        "công sở",
+        "có lót"
+      ],
+      "en": [
+        "trench coat",
+        "double-breasted",
+        "tie belt",
+        "office",
+        "lined"
+      ]
+    }
+  },
+  "559820": {
+    "name": "Quần chino nam ống đứng bo gấu",
+    "description": "Quần chino bằng vải twill cotton pha, cạp vừa, khóa kéo có móc cài ẩn. Có túi bên, túi sau viền, ống đứng thuôn dần và bo gấu gân. Dễ mặc đi làm hay đi chơi.",
+    "material": "Twill cotton pha",
+    "fit": "Ống đứng, thuôn gấu",
+    "occasions": [
+      "di-lam",
+      "di-choi"
+    ],
+    "nameEn": "Men's tapered chinos",
+    "descriptionEn": "Chinos in twill made from a cotton blend with a regular waist and zip fly with a concealed hook-and-eye fastener. Side pockets, welt back pockets and straight-cut legs that taper to hem. Ribbed hems.",
+    "materialEn": "Cotton-blend twill",
+    "fitEn": "Straight leg, tapered hem",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "bottom",
+    "formality": 2,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "quần chino",
+        "twill",
+        "ống đứng",
+        "đi làm",
+        "bo gấu"
+      ],
+      "en": [
+        "chinos",
+        "twill",
+        "straight leg",
+        "work",
+        "ribbed hems"
+      ]
+    }
+  },
+  "568703": {
+    "name": "Áo len nữ cổ V len mohair vai rơi",
+    "description": "Áo len cổ V bằng len dệt đôi mềm có pha mohair, vai rơi, tay dài và xẻ hai bên hông, gấu. Mềm ấm, dễ phối. Hợp đi làm hay đi chơi.",
+    "material": "Len dệt đôi có pha mohair",
+    "fit": "Vai rơi",
+    "occasions": [
+      "di-lam",
+      "di-choi"
+    ],
+    "nameEn": "Women's V-neck mohair-blend jumper",
+    "descriptionEn": "V-neck jumper in a soft double knit containing some mohair with dropped shoulders, long sleeves and slits in the sides and hem.",
+    "materialEn": "Double knit with some mohair",
+    "fitEn": "Dropped shoulders",
+    "seasons": [
+      "mua-dong",
+      "quanh-nam"
+    ],
+    "role": "top",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo len",
+        "cổ V",
+        "mohair",
+        "giữ ấm",
+        "vai rơi"
+      ],
+      "en": [
+        "jumper",
+        "V-neck",
+        "mohair",
+        "warm",
+        "dropped shoulders"
+      ]
+    }
+  },
+  "569516": {
+    "name": "Áo polo nam cotton piqué cao cấp",
+    "description": "Áo polo bằng cotton piqué cao cấp, cổ bo gân, cổ tay bo gân và nẹp cài nút. Xẻ hai bên hông. Kiểu dáng cổ điển, mặc đi làm hay đi chơi đều hợp.",
+    "material": "Cotton piqué cao cấp",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-lam",
+      "di-choi"
+    ],
+    "nameEn": "Men's premium piqué polo",
+    "descriptionEn": "Polo shirt in premium cotton piqué with a ribbed collar, button placket, short sleeves with ribbed trims, and slits in the sides.",
+    "materialEn": "Premium cotton piqué",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "mua-he",
+      "quanh-nam"
+    ],
+    "role": "top",
+    "formality": 2,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo polo",
+        "cotton piqué",
+        "tay ngắn",
+        "đi làm",
+        "cổ bo gân"
+      ],
+      "en": [
+        "polo shirt",
+        "cotton piqué",
+        "short-sleeved",
+        "work",
+        "ribbed collar"
+      ]
+    }
+  },
+  "570241": {
+    "name": "Quần tây nam lanh cotton ống slim lật gấu",
+    "description": "Quần tây bằng vải dệt lanh pha cotton, khóa kéo có móc cài ẩn, túi bên và túi sau cài nút. Ống hơi ngắn có ly và lật gấu, form slim ôm đùi, gối và cổ chân. Hợp đi làm mùa nóng.",
+    "material": "Lanh pha cotton",
+    "fit": "Slim fit",
+    "occasions": [
+      "di-lam",
+      "du-tiec"
+    ],
+    "nameEn": "Men's slim linen-blend suit trousers",
+    "descriptionEn": "Suit trousers in a linen and cotton weave with a zip fly and concealed hook-and-eye fastening. Side pockets, welt back pockets with a button and slightly shorter legs with creases and turn-ups at the hems. Slim fit.",
+    "materialEn": "Linen and cotton weave",
+    "fitEn": "Slim fit",
+    "seasons": [
+      "mua-he",
+      "quanh-nam"
+    ],
+    "role": "bottom",
+    "formality": 3,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "quần tây",
+        "lanh",
+        "slim fit",
+        "công sở",
+        "lật gấu"
+      ],
+      "en": [
+        "suit trousers",
+        "linen",
+        "slim fit",
+        "office",
+        "turn-ups"
+      ]
+    }
+  },
+  "575293": {
+    "name": "Quần tây nam cotton co giãn skinny",
+    "description": "Quần tây bằng vải dệt cotton có co giãn, khóa kéo có móc cài ẩn, túi bên và túi sau viền. Ống có ly, hơi ngắn, form skinny ôm đùi, gối và cổ chân. Gọn gàng cho công sở.",
+    "material": "Cotton dệt co giãn",
+    "fit": "Skinny fit",
+    "occasions": [
+      "di-lam",
+      "du-tiec"
+    ],
+    "nameEn": "Men's skinny stretch suit trousers",
+    "descriptionEn": "Suit trousers in a cotton weave with stretch. Concealed hook-and-eye fastener, a zip fly, side pockets, jetted back pockets and legs with creases. Skinny fit.",
+    "materialEn": "Stretch cotton weave",
+    "fitEn": "Skinny fit",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "bottom",
+    "formality": 3,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "quần tây",
+        "skinny",
+        "co giãn",
+        "công sở",
+        "ống ôm"
+      ],
+      "en": [
+        "suit trousers",
+        "skinny fit",
+        "stretch",
+        "office",
+        "fitted"
+      ]
+    }
+  },
+  "577398": {
+    "name": "Đầm nữ trễ vai viscose thêu",
+    "description": "Đầm ngắn dáng suông trễ vai bằng vải dệt viscose thoáng nhẹ, thun quanh phần ngực, tay raglan ngắn. Có thêu trên tay và thân trước. Nhẹ nhàng cho ngày hè.",
+    "material": "Vải dệt viscose thoáng nhẹ",
+    "fit": "Dáng suông",
+    "occasions": [
+      "di-choi"
+    ],
+    "nameEn": "Women's off-the-shoulder embroidered dress",
+    "descriptionEn": "Short, straight off-the-shoulder dress in an airy viscose weave with elastication around the top, short raglan sleeves and embroidery on the sleeves and front.",
+    "materialEn": "Airy viscose weave",
+    "fitEn": "Straight cut",
+    "seasons": [
+      "mua-he"
+    ],
+    "role": "dress",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "đầm",
+        "trễ vai",
+        "thêu",
+        "thoáng mát",
+        "mùa hè"
+      ],
+      "en": [
+        "dress",
+        "off-the-shoulder",
+        "embroidered",
+        "breathable",
+        "summer"
+      ]
+    }
+  },
+  "581583": {
+    "name": "Jumpsuit ngắn nữ cổ V tay lỡ bèo đôi",
+    "description": "Jumpsuit ngắn cổ V bằng vải dệt thoáng nhẹ, thân trước kiểu quấn, tay lỡ 3/4 có bèo đôi ở cổ tay. Eo có đường thun, túi bên, hở lưng và cài nút sau cổ. Không có lót.",
+    "material": "Vải dệt thoáng nhẹ, không lót",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-choi"
+    ],
+    "nameEn": "Women's flounce-sleeve playsuit",
+    "descriptionEn": "V-neck playsuit in an airy weave with a wrapover front, 3/4-length sleeves with a double flounce at the cuffs, elasticated seam at the waist, side pockets and short legs. Button at the back of the neck and an opening down the back. Unlined.",
+    "materialEn": "Airy weave, unlined",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "mua-he"
+    ],
+    "role": "dress",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "jumpsuit ngắn",
+        "cổ V",
+        "tay bèo",
+        "hở lưng",
+        "mùa hè"
+      ],
+      "en": [
+        "playsuit",
+        "V-neck",
+        "flounce sleeves",
+        "open back",
+        "summer"
+      ]
+    }
+  },
+  "584992": {
+    "name": "Áo trench coat nữ ngắn Tencel",
+    "description": "Áo trench coat ngắn bằng vải Tencel lyocell twill mềm, cầu vai trang trí, cổ đứng thấp và ve áo rũ. Có túi bên, dây thắt eo, không có lót. Hợp khoác ngoài thời tiết se lạnh.",
+    "material": "Tencel lyocell twill, không lót",
+    "fit": "Regular fit, thắt eo",
+    "occasions": [
+      "di-lam",
+      "di-choi"
+    ],
+    "nameEn": "Women's short Tencel trench coat",
+    "descriptionEn": "Short trenchcoat in soft Tencel lyocell twill with decorative shoulder tabs, a small stand-up collar and draped lapels. Side pockets and a tie belt at the waist. Unlined.",
+    "materialEn": "Tencel lyocell twill, unlined",
+    "fitEn": "Regular fit, tie belt",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "outer",
+    "formality": 2,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "trench coat",
+        "Tencel",
+        "dây thắt eo",
+        "khoác ngoài",
+        "công sở"
+      ],
+      "en": [
+        "trench coat",
+        "Tencel",
+        "tie belt",
+        "outerwear",
+        "office"
+      ]
+    }
+  },
+  "585503": {
+    "name": "Áo thun nam dài tay cotton mỏng",
+    "description": "Áo thun dài tay bằng cotton jersey mỏng, cổ tay bo gân. Kiểu cơ bản, dễ mặc lót hay mặc riêng. Phối được với nhiều loại quần.",
+    "material": "Cotton jersey mỏng",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-choi",
+      "o-nha"
+    ],
+    "nameEn": "Men's thin cotton long-sleeved tee",
+    "descriptionEn": "Long-sleeved top in thin cotton jersey with ribbed cuffs.",
+    "materialEn": "Thin cotton jersey",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "top",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo thun",
+        "dài tay",
+        "cotton",
+        "cơ bản",
+        "mặc lót"
+      ],
+      "en": [
+        "t-shirt",
+        "long-sleeved",
+        "cotton",
+        "basic",
+        "layering"
+      ]
+    }
+  },
+  "586240": {
+    "name": "Áo hoodie nữ nỉ mũ lót túi kangaroo",
+    "description": "Áo hoodie bằng vải nỉ, mũ có lót và dây rút, túi kangaroo phía trước. Vai hơi rơi, bo gân ở cổ tay và gấu. Mặt trong nỉ mềm.",
+    "material": "Nỉ, mặt trong mềm",
+    "fit": "Vai rơi nhẹ",
+    "occasions": [
+      "di-choi",
+      "o-nha"
+    ],
+    "nameEn": "Women's lined-hood hoodie",
+    "descriptionEn": "Top in sweatshirt fabric with a lined hood and drawstring at the top. Kangaroo pocket, slightly dropped shoulders and ribbing at the cuffs and hem. Soft brushed inside.",
+    "materialEn": "Sweatshirt fabric, brushed inside",
+    "fitEn": "Slightly dropped shoulders",
+    "seasons": [
+      "mua-dong",
+      "quanh-nam"
+    ],
+    "role": "top",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo hoodie",
+        "nỉ",
+        "có mũ",
+        "túi kangaroo",
+        "giữ ấm"
+      ],
+      "en": [
+        "hoodie",
+        "sweatshirt fabric",
+        "hooded",
+        "kangaroo pocket",
+        "warm"
+      ]
+    }
+  },
+  "588436": {
+    "name": "Quần short nữ linen pha lưng thun",
+    "description": "Quần short bằng vải linen pha mềm, lưng thun có dây rút, túi bên và xẻ nhỏ hai bên gấu. Thoáng mát cho ngày hè. Phối dễ với áo thun, áo hai dây.",
+    "material": "Linen pha mềm",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-choi",
+      "o-nha"
+    ],
+    "nameEn": "Women's linen-blend drawstring shorts",
+    "descriptionEn": "Shorts in a soft linen blend with an elasticated drawstring waist, side pockets and short slits in the sides.",
+    "materialEn": "Soft linen blend",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "mua-he"
+    ],
+    "role": "bottom",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "quần short",
+        "linen",
+        "thoáng mát",
+        "dây rút",
+        "mùa hè"
+      ],
+      "en": [
+        "shorts",
+        "linen",
+        "breathable",
+        "drawstring",
+        "summer"
+      ]
+    }
+  },
+  "590376": {
+    "name": "Áo thun nam dài tay lưới cotton pha",
+    "description": "Áo dài tay bằng vải lưới cotton pha, form rộng, cầu vai ở trên, cổ bo gân và xẻ hai bên. Thân sau dài hơn thân trước. Phong cách streetwear.",
+    "material": "Vải lưới cotton pha",
+    "fit": "Dáng rộng",
+    "occasions": [
+      "di-choi"
+    ],
+    "nameEn": "Men's relaxed mesh long-sleeved tee",
+    "descriptionEn": "Long-sleeved top in mesh made from a cotton blend in a relaxed fit with a yoke at the top, ribbing around the neckline and slits in the sides. Slightly longer at the back.",
+    "materialEn": "Cotton-blend mesh",
+    "fitEn": "Relaxed fit",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "top",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo dài tay",
+        "vải lưới",
+        "dáng rộng",
+        "thoáng mát",
+        "streetwear"
+      ],
+      "en": [
+        "long-sleeved top",
+        "mesh",
+        "relaxed fit",
+        "breathable",
+        "streetwear"
+      ]
+    }
+  },
+  "590922": {
+    "name": "Quần bikini nữ cạp cao dây bản to",
+    "description": "Quần bikini có lót hoàn toàn, cạp cao với dây thun bản rộng hai bên hông. Gọn gàng, ôm vừa. Hợp đi biển, đi bơi.",
+    "material": "Vải bơi, có lót",
+    "fit": "Cạp cao",
+    "occasions": [
+      "di-choi"
+    ],
+    "nameEn": "Women's high-waist bikini bottoms",
+    "descriptionEn": "Fully lined bikini bottoms with a high waist and wide elastic straps at the sides.",
+    "materialEn": "Swimwear fabric, fully lined",
+    "fitEn": "High waist",
+    "seasons": [
+      "mua-he"
+    ],
+    "role": "other",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "quần bikini",
+        "đồ bơi",
+        "cạp cao",
+        "đi biển",
+        "mùa hè"
+      ],
+      "en": [
+        "bikini bottoms",
+        "swimwear",
+        "high waist",
+        "beach",
+        "summer"
+      ]
+    }
+  },
+  "594921": {
+    "name": "Quần yếm short jean nữ wash sờn",
+    "description": "Quần yếm short bằng denim wash có chi tiết sờn nhẹ. Dây đeo chỉnh được có khóa kim loại, túi ngực, túi bên, túi sau và nút hai bên. Gấu tua rua trẻ trung.",
+    "material": "Denim wash",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-choi"
+    ],
+    "nameEn": "Women's denim dungaree shorts",
+    "descriptionEn": "Dungaree shorts in washed denim with hard-worn details. Adjustable straps with metal fasteners, a chest pocket, side and back pockets, buttons at the sides and raw-edge, frayed hems.",
+    "materialEn": "Washed denim",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "mua-he"
+    ],
+    "role": "dress",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "quần yếm",
+        "short",
+        "jean",
+        "gấu tua rua",
+        "mùa hè"
+      ],
+      "en": [
+        "dungaree shorts",
+        "denim",
+        "frayed hem",
+        "casual",
+        "summer"
+      ]
+    }
+  },
+  "595124": {
+    "name": "Đầm jumpsuit nữ voan hở lưng",
+    "description": "Đầm không tay bằng voan thoáng nhẹ, cổ V có bèo ở phần ngực, hở lưng với dây buộc sau cổ. Eo có đường thun, lót jersey bên trong. Nhẹ nhàng cho ngày hè.",
+    "material": "Voan, lót jersey",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-choi",
+      "du-tiec"
+    ],
+    "nameEn": "Women's open-back chiffon dress",
+    "descriptionEn": "Sleeveless dress in airy chiffon with a V-neck, flounce at the top, open back with ties at the back of the neck and elasticated seam at the waist. Jersey lining.",
+    "materialEn": "Airy chiffon, jersey lining",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "mua-he"
+    ],
+    "role": "dress",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "đầm",
+        "voan",
+        "hở lưng",
+        "thoáng mát",
+        "mùa hè"
+      ],
+      "en": [
+        "dress",
+        "chiffon",
+        "open back",
+        "breathable",
+        "summer"
+      ]
+    }
+  },
+  "596472": {
+    "name": "Quần giả da lộn nữ skinny cạp cao",
+    "description": "Quần ôm bằng vải giả da lộn co giãn, cạp nới rộng có nút bấm, khóa kéo và đường may trang trí. Gấu để mép thô. Hợp đi chơi, đi tiệc.",
+    "material": "Giả da lộn co giãn",
+    "fit": "Slim fit",
+    "occasions": [
+      "di-choi",
+      "du-tiec"
+    ],
+    "nameEn": "Women's stretch faux-suede trousers",
+    "descriptionEn": "Slim-fit trousers in stretch imitation suede with an extended waistband and press-stud, zip fly, decorative seams and raw-edge hems.",
+    "materialEn": "Stretch imitation suede",
+    "fitEn": "Slim fit",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "bottom",
+    "formality": 2,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "quần giả da lộn",
+        "slim fit",
+        "co giãn",
+        "đi tiệc",
+        "đi chơi"
+      ],
+      "en": [
+        "faux suede trousers",
+        "slim fit",
+        "stretch",
+        "party",
+        "casual"
+      ]
+    }
+  },
+  "598604": {
+    "name": "Bộ đồ ngủ nam cotton có mũ",
+    "description": "Bộ đồ ngủ bằng vải jersey cotton mềm. Áo dài tay có mũ trùm, quần lưng thun dây rút, túi bên và bo gấu gân. Thoải mái cho ở nhà.",
+    "material": "Jersey cotton mềm",
+    "fit": "Regular fit",
+    "occasions": [
+      "o-nha"
+    ],
+    "nameEn": "Men's hooded cotton pyjama set",
+    "descriptionEn": "Pyjamas in soft cotton jersey. Long-sleeved top with a hood. Bottoms with an elasticated drawstring waist, side pockets and ribbed hems.",
+    "materialEn": "Soft cotton jersey",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "other",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "bộ đồ ngủ",
+        "cotton",
+        "có mũ",
+        "mặc nhà",
+        "dài tay"
+      ],
+      "en": [
+        "pyjama set",
+        "cotton",
+        "hooded",
+        "loungewear",
+        "long-sleeved"
+      ]
+    }
+  },
+  "600380": {
+    "name": "Quần bikini nữ cạp thấp có lót",
+    "description": "Quần bikini có lót hoàn toàn, cạp thấp. Kiểu cơ bản, dễ phối với nhiều loại áo bơi. Hợp đi biển, đi bơi.",
+    "material": "Vải bơi, có lót",
+    "fit": "Cạp thấp",
+    "occasions": [
+      "di-choi"
+    ],
+    "nameEn": "Women's low-waist bikini bottoms",
+    "descriptionEn": "Fully lined bikini bottoms with a low waist.",
+    "materialEn": "Swimwear fabric, fully lined",
+    "fitEn": "Low waist",
+    "seasons": [
+      "mua-he"
+    ],
+    "role": "other",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "quần bikini",
+        "đồ bơi",
+        "cạp thấp",
+        "đi biển",
+        "mùa hè"
+      ],
+      "en": [
+        "bikini bottoms",
+        "swimwear",
+        "low waist",
+        "beach",
+        "summer"
+      ]
+    }
+  },
+  "600791": {
+    "name": "Đầm nữ dài tay jersey viscose xếp nhún",
+    "description": "Đầm dài đến gối, tay dài bằng jersey viscose co giãn có độ bóng. Phần thân trên rũ nhẹ, chân váy bất đối xứng với nhún và đường rũ bên hông. Có lót trong.",
+    "material": "Jersey viscose co giãn, có lót",
+    "fit": "Ôm nhẹ",
+    "occasions": [
+      "di-lam",
+      "du-tiec"
+    ],
+    "nameEn": "Women's draped long-sleeved dress",
+    "descriptionEn": "Knee-length, long-sleeved dress in stretch viscose jersey with a sheen. Gentle draping at the top, and an asymmetric skirt with gathers and a draped detail at the side. Lined.",
+    "materialEn": "Stretch viscose jersey, lined",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "dress",
+    "formality": 2,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "đầm",
+        "dài tay",
+        "xếp nhún",
+        "bất đối xứng",
+        "dự tiệc"
+      ],
+      "en": [
+        "dress",
+        "long-sleeved",
+        "draped",
+        "asymmetric",
+        "party"
+      ]
+    }
+  },
+  "604988": {
+    "name": "Bộ đồ ngủ nam áo thun và quần short",
+    "description": "Bộ đồ ngủ gồm áo thun jersey xẻ nhỏ hai bên và quần short cotton lưng thun có túi bên. Nhẹ nhàng cho ở nhà. Mặc ngủ hay mặc nhà đều tiện.",
+    "material": "Jersey và cotton",
+    "fit": "Regular fit",
+    "occasions": [
+      "o-nha"
+    ],
+    "nameEn": "Men's pyjama set with tee and shorts",
+    "descriptionEn": "Pyjamas with a T-shirt and shorts. Jersey T-shirt with short slits in the sides. Cotton shorts with an elasticated waist and side pockets.",
+    "materialEn": "Jersey and cotton",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "mua-he"
+    ],
+    "role": "other",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "bộ đồ ngủ",
+        "áo thun",
+        "quần short",
+        "mặc nhà",
+        "mùa hè"
+      ],
+      "en": [
+        "pyjama set",
+        "t-shirt",
+        "shorts",
+        "loungewear",
+        "summer"
+      ]
+    }
+  },
+  "606022": {
+    "name": "Quần jean nữ skinny cạp vừa co giãn",
+    "description": "Quần jean 5 túi bằng denim wash co giãn, cạp vừa, khóa kéo và nút cài. Ống skinny ôm chân. Phối với áo thun hay sơ mi đều đẹp.",
+    "material": "Denim co giãn wash",
+    "fit": "Skinny",
+    "occasions": [
+      "di-choi"
+    ],
+    "nameEn": "Women's stretch skinny jeans",
+    "descriptionEn": "5-pocket jeans in washed stretch denim with a regular waist, zip fly and button, and skinny legs.",
+    "materialEn": "Washed stretch denim",
+    "fitEn": "Skinny",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "bottom",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "quần jean",
+        "skinny",
+        "co giãn",
+        "cạp vừa",
+        "đi chơi"
+      ],
+      "en": [
+        "jeans",
+        "skinny",
+        "stretch",
+        "regular waist",
+        "casual"
+      ]
+    }
+  },
+  "606381": {
+    "name": "Quần jean nam skinny giữ mát COOLMAX",
+    "description": "Quần jean 5 túi bằng denim wash co giãn, cài nút, ống skinny. Dùng chất liệu COOLMAX được thiết kế để giữ mát khi trời nóng. Hợp mặc hằng ngày.",
+    "material": "Denim co giãn wash, COOLMAX",
+    "fit": "Skinny",
+    "occasions": [
+      "di-choi"
+    ],
+    "nameEn": "Men's COOLMAX skinny jeans",
+    "descriptionEn": "5-pocket jeans in washed stretch denim with a button fly and skinny legs. Made of COOLMAX material designed to keep you cool in hot weather.",
+    "materialEn": "Washed stretch denim, COOLMAX",
+    "fitEn": "Skinny",
+    "seasons": [
+      "mua-he",
+      "quanh-nam"
+    ],
+    "role": "bottom",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "quần jean",
+        "skinny",
+        "COOLMAX",
+        "giữ mát",
+        "co giãn"
+      ],
+      "en": [
+        "jeans",
+        "skinny",
+        "COOLMAX",
+        "keeps cool",
+        "stretch"
+      ]
+    }
+  },
+  "607286": {
+    "name": "Quần jean nam skinny cạp thấp wash sờn",
+    "description": "Quần jean 5 túi bằng denim wash co giãn, cạp thấp, cài nút và có chi tiết sờn nhẹ. Ống skinny ôm chân. Phong cách cá tính.",
+    "material": "Denim co giãn wash",
+    "fit": "Skinny, cạp thấp",
+    "occasions": [
+      "di-choi"
+    ],
+    "nameEn": "Men's low-rise skinny jeans",
+    "descriptionEn": "5-pocket low-rise jeans in washed stretch denim with hard-worn details, a button fly and skinny legs.",
+    "materialEn": "Washed stretch denim",
+    "fitEn": "Skinny, low rise",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "bottom",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "quần jean",
+        "skinny",
+        "cạp thấp",
+        "wash sờn",
+        "co giãn"
+      ],
+      "en": [
+        "jeans",
+        "skinny",
+        "low rise",
+        "worn look",
+        "stretch"
+      ]
+    }
+  },
+  "607712": {
+    "name": "Áo blouse nữ trễ vai tay bèo chuông",
+    "description": "Áo blouse trễ vai bằng vải dệt nhăn, nhún ở phần ngực. Tay dài với hai tầng bèo hình chuông, gấu có viền bèo nhỏ và tà loe nhẹ. Không có lót.",
+    "material": "Vải dệt nhăn, không lót",
+    "fit": "Tà loe nhẹ",
+    "occasions": [
+      "di-choi"
+    ],
+    "nameEn": "Women's off-the-shoulder bell-sleeve blouse",
+    "descriptionEn": "Off-the-shoulder blouse in a crinkled weave with smocking at the top and long sleeves with two bell-shaped flounces. Seam at the hem with a narrow frill and gently flared peplum. Unlined.",
+    "materialEn": "Crinkled weave, unlined",
+    "fitEn": "Flared peplum",
+    "seasons": [
+      "mua-he",
+      "quanh-nam"
+    ],
+    "role": "top",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo blouse",
+        "trễ vai",
+        "tay chuông",
+        "nữ tính",
+        "đi chơi"
+      ],
+      "en": [
+        "blouse",
+        "off-the-shoulder",
+        "bell sleeves",
+        "feminine",
+        "casual"
+      ]
+    }
+  },
+  "608596": {
+    "name": "Đồ bơi một mảnh nữ cổ V thắt nút",
+    "description": "Đồ bơi một mảnh có lót hoàn toàn, cổ V với chi tiết thắt nút phía trước. Lưng khoét sâu, dây vai nhỏ chỉnh được bắt chéo sau lưng. Hợp đi biển, đi bơi.",
+    "material": "Vải bơi, có lót",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-choi"
+    ],
+    "nameEn": "Women's V-neck knot swimsuit",
+    "descriptionEn": "Fully lined swimsuit with a V-neck and decorative knot detail at the front, low-cut back and narrow adjustable shoulder straps that cross at the back.",
+    "materialEn": "Swimwear fabric, fully lined",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "mua-he"
+    ],
+    "role": "other",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "đồ bơi",
+        "một mảnh",
+        "cổ V",
+        "hở lưng",
+        "đi biển"
+      ],
+      "en": [
+        "swimsuit",
+        "one-piece",
+        "V-neck",
+        "low back",
+        "beach"
+      ]
+    }
+  },
+  "609511": {
+    "name": "Áo khoác vải lông nữ cổ lớn",
+    "description": "Áo khoác ngắn bằng vải lông, cổ to, khóa kéo phía trước. Có túi bên ẩn và dây rút ẩn ở gấu, có lót trong. Mềm ấm cho ngày lạnh.",
+    "material": "Vải lông, có lót",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-choi"
+    ],
+    "nameEn": "Women's short pile jacket",
+    "descriptionEn": "Short pile jacket with a large collar, zip down the front, concealed side pockets and a concealed drawstring at the hem. Lined.",
+    "materialEn": "Pile fabric, lined",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "mua-dong"
+    ],
+    "role": "outer",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo khoác lông",
+        "cổ lớn",
+        "giữ ấm",
+        "mùa đông",
+        "có lót"
+      ],
+      "en": [
+        "pile jacket",
+        "large collar",
+        "warm",
+        "winter",
+        "lined"
+      ]
+    }
+  },
+  "609813": {
+    "name": "Áo sơ mi nam tay ngắn cổ resort cupro",
+    "description": "Áo sơ mi tay ngắn dáng suông rộng bằng vải dệt cupro pha cotton, cổ resort và nẹp áo cổ điển. Cầu vai có ly, gấu thẳng xẻ nhỏ hai bên. Một phần cupro là cupro tái chế.",
+    "material": "Cupro pha cotton",
+    "fit": "Dáng rộng",
+    "occasions": [
+      "di-choi"
+    ],
+    "nameEn": "Men's short-sleeved resort shirt",
+    "descriptionEn": "Straight-cut shirt in a cupro and cotton weave in a relaxed fit with a resort collar, classic front and short sleeves. Pleated back yoke, and a straight-cut hem with short slits in the sides. Made partly from recycled cupro.",
+    "materialEn": "Cupro and cotton weave",
+    "fitEn": "Relaxed fit",
+    "seasons": [
+      "mua-he"
+    ],
+    "role": "top",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "sơ mi tay ngắn",
+        "cổ resort",
+        "cupro",
+        "mùa hè",
+        "đi chơi"
+      ],
+      "en": [
+        "short-sleeved shirt",
+        "resort collar",
+        "cupro",
+        "summer",
+        "casual"
+      ]
+    }
+  },
+  "617831": {
+    "name": "Quần yếm jean nữ ống ôm dài đến mắt cá",
+    "description": "Quần yếm bằng denim wash co giãn, có chi tiết sờn nhẹ, dây đeo chỉnh được và khóa kéo lộ một bên. Có túi ngực, túi nhỏ, túi bên và túi sau. Ống ôm dài đến mắt cá.",
+    "material": "Denim co giãn wash",
+    "fit": "Ống ôm",
+    "occasions": [
+      "di-choi"
+    ],
+    "nameEn": "Women's slim stretch denim dungarees",
+    "descriptionEn": "Dungarees in washed stretch denim with hard-worn details, adjustable straps and a visible zip at one side. Chest pocket, coin pocket, side pockets and back pockets. Slim, ankle-length legs.",
+    "materialEn": "Washed stretch denim",
+    "fitEn": "Slim legs",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "dress",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "quần yếm",
+        "jean",
+        "co giãn",
+        "ống ôm",
+        "đi chơi"
+      ],
+      "en": [
+        "dungarees",
+        "denim",
+        "stretch",
+        "slim legs",
+        "casual"
+      ]
+    }
+  },
+  "620762": {
+    "name": "Áo thun nam cổ tròn linen jersey",
+    "description": "Áo thun cổ tròn bằng vải linen jersey thoáng nhẹ, gấu thẳng. Kiểu dáng cơ bản, mặc mát ngày hè. Dễ phối với quần short hay quần dài.",
+    "material": "Linen jersey thoáng nhẹ",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-choi",
+      "o-nha"
+    ],
+    "nameEn": "Men's linen jersey crew-neck tee",
+    "descriptionEn": "T-shirt in airy linen jersey with a round neckline and straight-cut hem.",
+    "materialEn": "Airy linen jersey",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "mua-he"
+    ],
+    "role": "top",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo thun",
+        "linen",
+        "thoáng mát",
+        "cổ tròn",
+        "mùa hè"
+      ],
+      "en": [
+        "t-shirt",
+        "linen",
+        "breathable",
+        "crew neck",
+        "summer"
+      ]
+    }
+  },
+  "629925": {
+    "name": "Jumpsuit ngắn nữ crêpe tay bèo ống rộng",
+    "description": "Jumpsuit bằng vải crêpe, cổ V và tay ngắn có bèo, mở phía trước. Lưng cổ V có bèo ở trên và khóa kéo ẩn, eo có đường may, ống rộng. Hợp đi chơi, đi tiệc nhẹ.",
+    "material": "Vải dệt crêpe",
+    "fit": "Ống rộng",
+    "occasions": [
+      "di-choi",
+      "du-tiec"
+    ],
+    "nameEn": "Women's flounce-sleeve crêpe jumpsuit",
+    "descriptionEn": "Playsuit in a crêpe weave with an opening at the front and short flounced sleeves. V-neck at the back with a flounce at the top and a concealed zip. Seam at the waist and wide legs.",
+    "materialEn": "Crêpe weave",
+    "fitEn": "Wide legs",
+    "seasons": [
+      "mua-he"
+    ],
+    "role": "dress",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "jumpsuit",
+        "crêpe",
+        "tay bèo",
+        "ống rộng",
+        "đi tiệc"
+      ],
+      "en": [
+        "jumpsuit",
+        "crêpe",
+        "flounce sleeves",
+        "wide leg",
+        "party"
+      ]
+    }
+  },
+  "630084": {
+    "name": "Quần short cargo nam lưng thun dây rút",
+    "description": "Quần short cargo dài đến gối bằng vải dệt cotton co giãn, lưng thun có dây rút. Có túi bên, túi sau nắp và túi hộp nắp có ly, cài nút bấm ẩn. Hợp đi chơi, đi du lịch.",
+    "material": "Cotton dệt co giãn",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-choi"
+    ],
+    "nameEn": "Men's drawstring cargo shorts",
+    "descriptionEn": "Knee-length cargo shorts in a stretch cotton weave with an elasticated drawstring waist and fake fly. Side pockets with decorative seams, flap back pockets with concealed press-studs and flap leg pockets with a pleat and concealed press-studs.",
+    "materialEn": "Stretch cotton weave",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "mua-he"
+    ],
+    "role": "bottom",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "quần short",
+        "cargo",
+        "nhiều túi",
+        "dây rút",
+        "mùa hè"
+      ],
+      "en": [
+        "shorts",
+        "cargo",
+        "many pockets",
+        "drawstring",
+        "summer"
+      ]
+    }
+  },
+  "631441": {
+    "name": "Áo sơ mi nữ sát nách cổ bẻ",
+    "description": "Áo sơ mi sát nách bằng vải dệt thoi, cổ bẻ và cài nút phía trước. Cầu vai sau có ly, gấu bo tròn. Dễ phối cho đi làm hay đi chơi.",
+    "material": "Vải dệt thoi",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-lam",
+      "di-choi"
+    ],
+    "nameEn": "Women's sleeveless collared blouse",
+    "descriptionEn": "Sleeveless blouse in woven fabric with a collar, buttons down the front, a yoke with a pleat at the back and a rounded hem.",
+    "materialEn": "Woven fabric",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "mua-he",
+      "quanh-nam"
+    ],
+    "role": "top",
+    "formality": 2,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo sơ mi",
+        "sát nách",
+        "cổ bẻ",
+        "công sở",
+        "mùa hè"
+      ],
+      "en": [
+        "blouse",
+        "sleeveless",
+        "collared",
+        "office",
+        "summer"
+      ]
+    }
+  },
+  "634555": {
+    "name": "Áo polo nam cotton melange không cúc",
+    "description": "Áo polo tay ngắn bằng cotton jersey melange, có cổ bẻ, không cài nút và xẻ hai bên hông. Kiểu gọn gàng, dễ mặc. Hợp đi chơi hằng ngày.",
+    "material": "Cotton jersey melange",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-choi",
+      "di-lam"
+    ],
+    "nameEn": "Men's marled cotton polo",
+    "descriptionEn": "Short-sleeved polo shirt in marled cotton jersey with a collar, no buttons and slits in the sides.",
+    "materialEn": "Marled cotton jersey",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "mua-he"
+    ],
+    "role": "top",
+    "formality": 2,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo polo",
+        "tay ngắn",
+        "cotton",
+        "melange",
+        "không cúc"
+      ],
+      "en": [
+        "polo shirt",
+        "short-sleeved",
+        "cotton",
+        "marled",
+        "no buttons"
+      ]
+    }
+  },
+  "635673": {
+    "name": "Đầm nữ jersey viscose cổ rộng tay cánh tiên",
+    "description": "Đầm bằng vải jersey viscose mềm, cổ rộng và tay cánh tiên ngắn. Kiểu dáng đơn giản, dễ mặc. Hợp đi chơi hằng ngày.",
+    "material": "Jersey viscose mềm",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-choi"
+    ],
+    "nameEn": "Women's wide-neck viscose jersey dress",
+    "descriptionEn": "Dress in soft viscose jersey with a wide neckline and short cap sleeves.",
+    "materialEn": "Soft viscose jersey",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "mua-he"
+    ],
+    "role": "dress",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "đầm",
+        "jersey",
+        "cổ rộng",
+        "tay cánh tiên",
+        "đi chơi"
+      ],
+      "en": [
+        "dress",
+        "jersey",
+        "wide neck",
+        "cap sleeves",
+        "casual"
+      ]
+    }
+  },
+  "636378": {
+    "name": "Áo sơ mi nam lanh pha cotton slim fit",
+    "description": "Áo sơ mi bằng vải lanh pha cotton, cổ button-down ẩn và túi ngực. Tay dài cổ tay chỉnh được khuy, cầu vai sau, gấu bo tròn. Form slim vai hẹp, eo thon.",
+    "material": "Lanh pha cotton",
+    "fit": "Slim fit",
+    "occasions": [
+      "di-lam",
+      "di-choi"
+    ],
+    "nameEn": "Men's slim linen-blend shirt",
+    "descriptionEn": "Shirt in a linen and cotton blend with a concealed button-down collar and chest pocket. Yoke at the back, long sleeves with adjustable cuffs, and a rounded hem. Slim fit with narrow shoulders and a tapered waist.",
+    "materialEn": "Linen and cotton blend",
+    "fitEn": "Slim fit",
+    "seasons": [
+      "mua-he",
+      "quanh-nam"
+    ],
+    "role": "top",
+    "formality": 3,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "sơ mi",
+        "lanh",
+        "slim fit",
+        "thoáng mát",
+        "dài tay"
+      ],
+      "en": [
+        "shirt",
+        "linen",
+        "slim fit",
+        "breathable",
+        "long-sleeved"
+      ]
+    }
+  },
+  "637346": {
+    "name": "Áo len nam cotton cao cấp dệt kim mịn",
+    "description": "Áo len dài tay bằng cotton cao cấp dệt kim mịn, cổ bo gân. Kiểu dáng cơ bản, nhẹ. Mặc riêng hay phối cùng sơ mi bên trong đều đẹp.",
+    "material": "Cotton cao cấp dệt kim mịn",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-lam",
+      "di-choi"
+    ],
+    "nameEn": "Men's fine-knit cotton jumper",
+    "descriptionEn": "Long-sleeved jumper in fine-knit premium cotton with ribbing around the neckline.",
+    "materialEn": "Fine-knit premium cotton",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "top",
+    "formality": 2,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo len",
+        "dệt kim mịn",
+        "cotton",
+        "dài tay",
+        "đi làm"
+      ],
+      "en": [
+        "jumper",
+        "fine knit",
+        "cotton",
+        "long-sleeved",
+        "work"
+      ]
+    }
+  },
+  "637411": {
+    "name": "Áo sơ mi nam cổ trụ cotton melange",
+    "description": "Áo sơ mi bằng cotton dệt thoi, cổ trụ, nẹp áo cổ điển và túi ngực. Tay dài có măng sét, cầu vai sau, gấu bo tròn. Regular fit thoải mái.",
+    "material": "Cotton dệt thoi",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-lam",
+      "di-choi"
+    ],
+    "nameEn": "Men's grandad-collar cotton shirt",
+    "descriptionEn": "Shirt in a cotton weave with a grandad collar, classic front and yoke at the back. Open chest pocket, long sleeves with cuffs, and a rounded hem. Regular fit.",
+    "materialEn": "Cotton weave",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "top",
+    "formality": 2,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "sơ mi",
+        "cổ trụ",
+        "cotton",
+        "dài tay",
+        "đi làm"
+      ],
+      "en": [
+        "shirt",
+        "grandad collar",
+        "cotton",
+        "long-sleeved",
+        "work"
+      ]
+    }
+  },
+  "639576": {
+    "name": "Áo khoác nữ dáng dài ve tròn không lót",
+    "description": "Áo khoác dáng suông dài bằng vải dệt thoi, ve áo tròn, cài nút bấm ẩn phía trước. Có túi bên, xẻ sau, không có lót. Khoác ngoài gọn nhẹ.",
+    "material": "Vải dệt thoi, không lót",
+    "fit": "Dáng suông",
+    "occasions": [
+      "di-lam",
+      "di-choi"
+    ],
+    "nameEn": "Women's long straight-cut jacket",
+    "descriptionEn": "Long, straight-cut jacket in woven fabric with rounded lapels, a concealed press-stud at the front, side pockets and a single back vent. Unlined.",
+    "materialEn": "Woven fabric, unlined",
+    "fitEn": "Straight cut",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "outer",
+    "formality": 2,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo khoác",
+        "dáng dài",
+        "ve tròn",
+        "không lót",
+        "công sở"
+      ],
+      "en": [
+        "jacket",
+        "long",
+        "rounded lapels",
+        "unlined",
+        "office"
+      ]
+    }
+  },
+  "639896": {
+    "name": "Quần bikini nữ cạp cao dây chéo",
+    "description": "Quần bikini có lót hoàn toàn, cạp cao với dây thun chéo ở eo và hai bên hông. Dáng gọn. Hợp đi biển, đi bơi.",
+    "material": "Vải bơi, có lót",
+    "fit": "Cạp cao",
+    "occasions": [
+      "di-choi"
+    ],
+    "nameEn": "Women's high-waist crossover bikini bottoms",
+    "descriptionEn": "Fully lined bikini bottoms with a high waist and elasticated crossover straps at the waist and sides.",
+    "materialEn": "Swimwear fabric, fully lined",
+    "fitEn": "High waist",
+    "seasons": [
+      "mua-he"
+    ],
+    "role": "other",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "quần bikini",
+        "đồ bơi",
+        "cạp cao",
+        "dây chéo",
+        "đi biển"
+      ],
+      "en": [
+        "bikini bottoms",
+        "swimwear",
+        "high waist",
+        "crossover straps",
+        "beach"
+      ]
+    }
+  },
+  "640882": {
+    "name": "Áo thun nam dài tay cotton pha co giãn",
+    "description": "Áo dài tay bằng jersey cotton pha co giãn, cổ tròn và gấu bo tròn. Kiểu cơ bản, dễ phối. Mặc lót hay mặc riêng đều ổn.",
+    "material": "Jersey cotton pha co giãn",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-choi",
+      "o-nha"
+    ],
+    "nameEn": "Men's stretch long-sleeved tee",
+    "descriptionEn": "Long-sleeved top in stretch jersey made from a cotton blend with a round neck and rounded hem.",
+    "materialEn": "Stretch cotton-blend jersey",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "top",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo thun",
+        "dài tay",
+        "co giãn",
+        "cổ tròn",
+        "cơ bản"
+      ],
+      "en": [
+        "t-shirt",
+        "long-sleeved",
+        "stretchy",
+        "crew neck",
+        "basic"
+      ]
+    }
+  },
+  "642996": {
+    "name": "Áo blouse nữ lụa dâu tằm tay ngắn",
+    "description": "Áo blouse tay ngắn bằng lụa dâu tằm crêpe, cổ tròn, nút ẩn phía trước. Cầu vai sau có ly, gấu bo tròn. Thanh lịch, hợp đi làm.",
+    "material": "Lụa dâu tằm crêpe",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-lam",
+      "du-tiec"
+    ],
+    "nameEn": "Women's short-sleeved mulberry silk blouse",
+    "descriptionEn": "Short-sleeved blouse in crêped mulberry silk with a round neck, concealed buttons down the front and a yoke with a pleat at the back. Rounded hem.",
+    "materialEn": "Crêped mulberry silk",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "mua-he",
+      "quanh-nam"
+    ],
+    "role": "top",
+    "formality": 3,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo blouse",
+        "lụa",
+        "tay ngắn",
+        "công sở",
+        "thanh lịch"
+      ],
+      "en": [
+        "blouse",
+        "silk",
+        "short-sleeved",
+        "office",
+        "elegant"
+      ]
+    }
+  },
+  "645994": {
+    "name": "Quần jogger nam nỉ melange đường may phối",
+    "description": "Quần jogger bằng vải nỉ melange, đường may nổi phối màu, lưng thun có dây rút. Đáy quần hơi thấp, túi trước, một túi sau và gấu thun. Thoải mái cho ở nhà hay thể thao.",
+    "material": "Nỉ melange",
+    "fit": "Đáy thấp",
+    "occasions": [
+      "o-nha",
+      "the-thao",
+      "di-choi"
+    ],
+    "nameEn": "Men's marled sweat joggers",
+    "descriptionEn": "Joggers in marled sweatshirt fabric with flatlock seams in a contrasting colour and an elasticated drawstring waist. Fake fly, slightly lower crotch, front pockets, one back pocket and elasticated hems.",
+    "materialEn": "Marled sweatshirt fabric",
+    "fitEn": "Low crotch",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "bottom",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "quần jogger",
+        "nỉ",
+        "melange",
+        "mặc nhà",
+        "thể thao"
+      ],
+      "en": [
+        "joggers",
+        "sweat fabric",
+        "marled",
+        "loungewear",
+        "sporty"
+      ]
+    }
+  },
+  "646157": {
+    "name": "Áo ba lỗ nữ cotton gân viền bèo thêu",
+    "description": "Áo không tay bằng cotton jersey gân, viền bèo thêu ở cổ và dọc dây vai. Nét nữ tính nhẹ nhàng. Hợp mặc ngày hè.",
+    "material": "Cotton jersey gân",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-choi"
+    ],
+    "nameEn": "Women's ribbed cotton top with embroidered frill",
+    "descriptionEn": "Sleeveless top in ribbed cotton jersey with an embroidered frill trim at the top and over the shoulder straps.",
+    "materialEn": "Ribbed cotton jersey",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "mua-he"
+    ],
+    "role": "top",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo không tay",
+        "cotton gân",
+        "viền bèo thêu",
+        "nữ tính",
+        "mùa hè"
+      ],
+      "en": [
+        "sleeveless top",
+        "ribbed cotton",
+        "embroidered frill",
+        "feminine",
+        "summer"
+      ]
+    }
+  },
+  "654954": {
+    "name": "Áo khoác phao nam mũ tháo rời cổ lót lông",
+    "description": "Áo khoác độn bông bằng vải dệt bóng nhẹ, mũ độn bông tháo được có dây rút, cổ đứng lót fleece. Khóa kéo có nẹp chắn gió, túi tay và túi nắp, một túi trong. Bo gân ở cổ tay, dây rút ẩn ở gấu, có lót.",
+    "material": "Vải dệt bóng nhẹ, độn bông, có lót",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-choi"
+    ],
+    "nameEn": "Men's padded jacket with detachable hood",
+    "descriptionEn": "Padded jacket in woven fabric with a slight sheen. Padded, detachable hood with an elastic drawstring and a fleece-lined stand-up collar. Zip and wind flap, handwarmer pockets with snow flaps, flap patch pockets, one inner pocket and a concealed drawstring at the hem. Lined.",
+    "materialEn": "Woven fabric with slight sheen, padded, lined",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "mua-dong"
+    ],
+    "role": "outer",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo phao",
+        "độn bông",
+        "mũ tháo rời",
+        "giữ ấm",
+        "mùa đông"
+      ],
+      "en": [
+        "padded jacket",
+        "detachable hood",
+        "fleece collar",
+        "warm",
+        "winter"
+      ]
+    }
+  },
+  "655791": {
+    "name": "Bộ đồ ngủ nam cotton pha áo thun short piqué",
+    "description": "Bộ đồ ngủ bằng cotton pha mềm gồm áo thun jersey cổ tròn và quần short piqué, lưng thun có dây rút, túi bên. Nhẹ nhàng cho ở nhà. Hợp mặc ngủ ngày nóng.",
+    "material": "Cotton pha, jersey và piqué",
+    "fit": "Regular fit",
+    "occasions": [
+      "o-nha"
+    ],
+    "nameEn": "Men's cotton-blend pyjama set with shorts",
+    "descriptionEn": "Pyjamas in a soft cotton blend. T-shirt top in jersey with a round neck. Piqué shorts with an elasticated drawstring waist and side pockets.",
+    "materialEn": "Soft cotton blend, jersey and piqué",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "mua-he"
+    ],
+    "role": "other",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "bộ đồ ngủ",
+        "cotton",
+        "quần short",
+        "mặc nhà",
+        "mùa hè"
+      ],
+      "en": [
+        "pyjama set",
+        "cotton blend",
+        "shorts",
+        "loungewear",
+        "summer"
+      ]
+    }
+  },
+  "655792": {
+    "name": "Bộ đồ ngủ nam nỉ nhẹ tay raglan phối màu",
+    "description": "Bộ đồ ngủ bằng vải nỉ nhẹ. Áo tay raglan dài phối màu, bo gân ở cổ, cổ tay và gấu. Quần thun lưng dây rút ẩn, túi bên, ống thuôn nhẹ có sọc hông phối màu.",
+    "material": "Nỉ nhẹ",
+    "fit": "Regular fit",
+    "occasions": [
+      "o-nha"
+    ],
+    "nameEn": "Men's lightweight sweat pyjama set",
+    "descriptionEn": "Pyjamas in lightweight sweatshirt fabric. Top with long raglan sleeves with contrasting colour panels and ribbing around the neckline, cuffs and hem. Bottoms with an elasticated waist with a concealed drawstring, side pockets and gently tapered legs with contrasting colour side stripes.",
+    "materialEn": "Lightweight sweatshirt fabric",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "other",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "bộ đồ ngủ",
+        "nỉ nhẹ",
+        "tay raglan",
+        "mặc nhà",
+        "dài tay"
+      ],
+      "en": [
+        "pyjama set",
+        "lightweight sweat",
+        "raglan sleeves",
+        "loungewear",
+        "long-sleeved"
+      ]
+    }
+  },
+  "656491": {
+    "name": "Áo len nam cổ lọ gân cotton pha",
+    "description": "Áo len cổ lọ dài tay bằng len gân cotton pha mềm. Kiểu dáng gọn, dễ phối với áo khoác. Hợp mặc những ngày se lạnh.",
+    "material": "Len gân cotton pha",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-lam",
+      "di-choi"
+    ],
+    "nameEn": "Men's rib-knit polo-neck jumper",
+    "descriptionEn": "Long-sleeved, polo-neck jumper in a soft, rib-knit cotton blend.",
+    "materialEn": "Rib-knit cotton blend",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "mua-dong",
+      "quanh-nam"
+    ],
+    "role": "top",
+    "formality": 2,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo len",
+        "cổ lọ",
+        "len gân",
+        "giữ ấm",
+        "dài tay"
+      ],
+      "en": [
+        "jumper",
+        "polo neck",
+        "rib knit",
+        "warm",
+        "long-sleeved"
+      ]
+    }
+  },
+  "656609": {
+    "name": "Áo sơ mi nam super skinny cotton co giãn",
+    "description": "Áo sơ mi bằng cotton pha co giãn, cổ bẻ và nẹp áo kín. Tay dài cổ tay chỉnh được khuy, gấu bo tròn. Form super skinny ôm, hơi ngắn, tay hẹp và có ly sau lưng.",
+    "material": "Cotton pha co giãn",
+    "fit": "Super skinny",
+    "occasions": [
+      "di-lam",
+      "du-tiec"
+    ],
+    "nameEn": "Men's super skinny stretch shirt",
+    "descriptionEn": "Shirt in a stretch cotton blend with a turn-down collar and French front. Long sleeves with adjustable cuffs, and a rounded hem. Super skinny fit with narrow sleeves and darts at the back.",
+    "materialEn": "Stretch cotton blend",
+    "fitEn": "Super skinny fit",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "top",
+    "formality": 3,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "sơ mi",
+        "super skinny",
+        "co giãn",
+        "công sở",
+        "dài tay"
+      ],
+      "en": [
+        "shirt",
+        "super skinny",
+        "stretch",
+        "office",
+        "long-sleeved"
+      ]
+    }
+  },
+  "660327": {
+    "name": "Áo blouse nữ viscose thoáng ren thêu",
+    "description": "Áo blouse bằng vải dệt viscose thoáng nhẹ với họa tiết ren thêu broderie anglaise. Cổ đứng nhún, hàng nút bọc ở sau cổ, tay dài nhún ở cổ tay, gấu bo tròn nhẹ. Nữ tính, dịu dàng.",
+    "material": "Vải dệt viscose thoáng nhẹ",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-choi",
+      "di-lam"
+    ],
+    "nameEn": "Women's broderie anglaise blouse",
+    "descriptionEn": "Blouse in an airy viscose weave with broderie anglaise. Smocked stand-up collar, an opening with covered buttons at the back of the neck, long sleeves with smocking at the cuffs, and a gently rounded hem.",
+    "materialEn": "Airy viscose weave",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "mua-he",
+      "quanh-nam"
+    ],
+    "role": "top",
+    "formality": 2,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo blouse",
+        "viscose",
+        "ren thêu",
+        "thoáng mát",
+        "nữ tính"
+      ],
+      "en": [
+        "blouse",
+        "viscose",
+        "broderie anglaise",
+        "breathable",
+        "feminine"
+      ]
+    }
+  },
+  "661794": {
+    "name": "Áo khoác dạ nữ ngắn cổ đứng len pha",
+    "description": "Áo khoác ngắn bằng vải dệt len pha, cổ đứng cao có nút bấm và khóa kéo ẩn phía trước. Túi bên có khóa kéo, có lót trong. Ấm áp cho mùa lạnh.",
+    "material": "Len pha dệt thoi, có lót",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-lam",
+      "di-choi"
+    ],
+    "nameEn": "Women's short wool-blend coat",
+    "descriptionEn": "Short coat in a woven wool blend with a high stand-up collar with press-studs and a concealed zip down the front. Zipped side pockets. Lined.",
+    "materialEn": "Woven wool blend, lined",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "mua-dong"
+    ],
+    "role": "outer",
+    "formality": 2,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo khoác dạ",
+        "len pha",
+        "cổ đứng",
+        "giữ ấm",
+        "mùa đông"
+      ],
+      "en": [
+        "wool coat",
+        "wool blend",
+        "stand-up collar",
+        "warm",
+        "winter"
+      ]
+    }
+  },
+  "662644": {
+    "name": "Áo khoác dạ nữ có len cổ lông giả tháo rời",
+    "description": "Áo khoác bằng vải dệt có pha len, ve áo chữ V và cổ lông giả tháo rời. Cài nút bấm ẩn phía trước, túi bên viền, có lót trong. Ấm áp, lịch sự.",
+    "material": "Vải dệt có len, có lót",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-lam",
+      "di-choi"
+    ],
+    "nameEn": "Women's wool-blend coat with faux fur collar",
+    "descriptionEn": "Coat in woven fabric containing some wool with notch lapels and an additional, detachable faux fur collar. Concealed press-studs at the front and welt side pockets. Lined.",
+    "materialEn": "Woven fabric with some wool, lined",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "mua-dong"
+    ],
+    "role": "outer",
+    "formality": 2,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo khoác dạ",
+        "có len",
+        "cổ lông giả",
+        "giữ ấm",
+        "mùa đông"
+      ],
+      "en": [
+        "wool coat",
+        "wool blend",
+        "faux fur collar",
+        "warm",
+        "winter"
+      ]
+    }
+  },
+  "662905": {
+    "name": "Áo len nữ oversized vai rơi xẻ tà",
+    "description": "Áo len oversized bằng len mềm, vai rơi thấp, tay dài và gấu thẳng xẻ hai bên. Bo gân ở cổ, cổ tay và gấu, thân sau dài hơn. Mềm ấm, dễ mặc.",
+    "material": "Len mềm",
+    "fit": "Oversized",
+    "occasions": [
+      "di-choi",
+      "o-nha"
+    ],
+    "nameEn": "Women's oversized slit-hem jumper",
+    "descriptionEn": "Oversized jumper in a soft knit with low dropped shoulders, long sleeves and a straight hem with slits in the sides. Ribbing around the neckline, cuffs and hem. Longer at the back.",
+    "materialEn": "Soft knit",
+    "fitEn": "Oversized",
+    "seasons": [
+      "mua-dong",
+      "quanh-nam"
+    ],
+    "role": "top",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo len",
+        "oversized",
+        "vai rơi",
+        "giữ ấm",
+        "mềm mại"
+      ],
+      "en": [
+        "jumper",
+        "oversized",
+        "dropped shoulders",
+        "warm",
+        "soft"
+      ]
+    }
+  },
+  "662917": {
+    "name": "Áo len nữ dệt kim mịn cổ lọ rũ",
+    "description": "Áo len dệt kim mịn dáng rộng, cổ lọ rũ, vai rơi và tay dài. Bo gân ở cổ tay và gấu. Nhẹ nhàng, dễ phối.",
+    "material": "Len dệt kim mịn",
+    "fit": "Dáng rộng",
+    "occasions": [
+      "di-lam",
+      "di-choi"
+    ],
+    "nameEn": "Women's fine-knit draped polo-neck jumper",
+    "descriptionEn": "Fine-knit jumper in a relaxed fit with a draped polo neck, dropped shoulders, long sleeves and ribbing at the cuffs and hem.",
+    "materialEn": "Fine knit",
+    "fitEn": "Relaxed fit",
+    "seasons": [
+      "mua-dong",
+      "quanh-nam"
+    ],
+    "role": "top",
+    "formality": 2,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo len",
+        "cổ lọ rũ",
+        "dệt kim mịn",
+        "dáng rộng",
+        "giữ ấm"
+      ],
+      "en": [
+        "jumper",
+        "draped polo neck",
+        "fine knit",
+        "relaxed fit",
+        "warm"
+      ]
+    }
+  },
+  "662935": {
+    "name": "Áo len nữ cổ V tay rộng có len",
+    "description": "Áo len bằng len mềm có pha len, cổ V, vai rơi và tay dài rộng, bo gân ở cổ tay. Mềm ấm, dễ mặc. Hợp đi làm hay đi chơi.",
+    "material": "Len mềm có pha len",
+    "fit": "Vai rơi, tay rộng",
+    "occasions": [
+      "di-lam",
+      "di-choi"
+    ],
+    "nameEn": "Women's V-neck wide-sleeve jumper",
+    "descriptionEn": "Jumper in a soft knit containing some wool with a V-neck, dropped shoulders and long, wide sleeves with ribbing at the cuffs.",
+    "materialEn": "Soft knit with some wool",
+    "fitEn": "Dropped shoulders, wide sleeves",
+    "seasons": [
+      "mua-dong",
+      "quanh-nam"
+    ],
+    "role": "top",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo len",
+        "cổ V",
+        "có len",
+        "tay rộng",
+        "giữ ấm"
+      ],
+      "en": [
+        "jumper",
+        "V-neck",
+        "wool blend",
+        "wide sleeves",
+        "warm"
+      ]
+    }
+  },
+  "663679": {
+    "name": "Đầm quấn nữ tay loe có lót nút sau cổ",
+    "description": "Đầm quấn ngắn bằng vải dệt thoi, cổ đứng nhỏ, cổ V và hàng nút bọc ở sau cổ. Eo có đường thun, tay dài loe kiểu kèn, có lót trong. Hợp đi chơi, dự tiệc.",
+    "material": "Vải dệt thoi, có lót",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-choi",
+      "du-tiec"
+    ],
+    "nameEn": "Women's short wrap dress with trumpet sleeves",
+    "descriptionEn": "Short wrap dress in woven fabric with a small stand-up collar, V-neck and an opening with covered buttons at the back of the neck. Elasticated seam at the waist and long trumpet sleeves. Lined.",
+    "materialEn": "Woven fabric, lined",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "dress",
+    "formality": 2,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "đầm quấn",
+        "tay loe",
+        "cổ V",
+        "có lót",
+        "dự tiệc"
+      ],
+      "en": [
+        "wrap dress",
+        "trumpet sleeves",
+        "V-neck",
+        "lined",
+        "party"
+      ]
+    }
+  },
+  "663743": {
+    "name": "Quần legging chạy bộ nữ vải khô nhanh",
+    "description": "Quần legging chạy bộ bằng vải chức năng khô nhanh, cạp thun có dây rút ẩn, túi khóa kéo nhỏ phía sau để chìa khóa. Có các mảng lưới thoáng ở ống, khóa kéo ở gấu và chi tiết phản quang.",
+    "material": "Vải chức năng khô nhanh",
+    "fit": "Ôm sát",
+    "occasions": [
+      "the-thao"
+    ],
+    "nameEn": "Women's running tights",
+    "descriptionEn": "Running tights in fast-drying functional fabric with elastication and a concealed drawstring at the waist, zipped key pocket at the back, ventilating mesh sections on the legs and a zip at the hems. Reflective details.",
+    "materialEn": "Fast-drying functional fabric",
+    "fitEn": "Fitted",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "bottom",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "legging chạy bộ",
+        "khô nhanh",
+        "thể thao",
+        "phản quang",
+        "lưới thoáng"
+      ],
+      "en": [
+        "running tights",
+        "fast-drying",
+        "sporty",
+        "reflective",
+        "mesh panels"
+      ]
+    }
+  },
+  "665211": {
+    "name": "Áo ôm nữ dài tay jersey gân cổ nhún",
+    "description": "Áo ôm dài tay bằng jersey gân, cổ khoét sâu có nhún ở phía trên. Dáng gọn. Hợp đi chơi, phối với quần jean hay chân váy.",
+    "material": "Jersey gân",
+    "fit": "Ôm sát",
+    "occasions": [
+      "di-choi"
+    ],
+    "nameEn": "Women's fitted ribbed long-sleeved top",
+    "descriptionEn": "Fitted, long-sleeved top in ribbed jersey with a deep neckline with gathers at the top.",
+    "materialEn": "Ribbed jersey",
+    "fitEn": "Fitted",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "top",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo ôm",
+        "dài tay",
+        "jersey gân",
+        "cổ nhún",
+        "đi chơi"
+      ],
+      "en": [
+        "fitted top",
+        "long-sleeved",
+        "ribbed jersey",
+        "gathered neckline",
+        "casual"
+      ]
+    }
+  },
+  "665477": {
+    "name": "Quần jean nữ ống loe cạp cao cotton hữu cơ",
+    "description": "Quần jean 5 túi bằng denim co giãn, cạp cao, khóa kéo và nút cài. Dáng slim ống loe ở gấu. Làm một phần từ cotton hữu cơ.",
+    "material": "Denim co giãn, một phần cotton hữu cơ",
+    "fit": "Slim fit, ống loe",
+    "occasions": [
+      "di-choi"
+    ],
+    "nameEn": "Women's high-waist flared jeans",
+    "descriptionEn": "5-pocket, slim-fit jeans in stretch denim with a high waist, zip fly and button, and flared hems. Made partly from organic cotton.",
+    "materialEn": "Stretch denim, partly organic cotton",
+    "fitEn": "Slim fit, flared hems",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "bottom",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "quần jean",
+        "ống loe",
+        "cạp cao",
+        "co giãn",
+        "cotton hữu cơ"
+      ],
+      "en": [
+        "jeans",
+        "flared",
+        "high waist",
+        "stretch",
+        "organic cotton"
+      ]
+    }
+  },
+  "666508": {
+    "name": "Áo sơ mi jean nam cổ button-down",
+    "description": "Áo sơ mi bằng denim cotton, cổ button-down, nẹp áo cổ điển và túi ngực. Tay dài cổ tay chỉnh được khuy, cầu vai sau, gấu bo tròn. Regular fit thoải mái.",
+    "material": "Denim cotton",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-choi"
+    ],
+    "nameEn": "Men's denim button-down shirt",
+    "descriptionEn": "Denim shirt in cotton with a button-down collar, classic front and open chest pocket. Long sleeves and cuffs with adjustable buttoning, a yoke at the back and a rounded hem. Regular fit.",
+    "materialEn": "Cotton denim",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "quanh-nam"
+    ],
+    "role": "top",
+    "formality": 1,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "sơ mi jean",
+        "denim",
+        "button-down",
+        "dài tay",
+        "đi chơi"
+      ],
+      "en": [
+        "denim shirt",
+        "button-down",
+        "cotton",
+        "long-sleeved",
+        "casual"
+      ]
+    }
+  },
+  "669562": {
+    "name": "Áo len nam cổ lọ modal cotton dệt kim mịn",
+    "description": "Áo len dệt kim mịn bằng modal pha cotton, cổ lọ gân và tay dài. Kiểu gọn gàng, mềm nhẹ. Hợp mặc khi trời se lạnh.",
+    "material": "Modal pha cotton dệt kim mịn",
+    "fit": "Regular fit",
+    "occasions": [
+      "di-lam",
+      "di-choi"
+    ],
+    "nameEn": "Men's fine-knit turtleneck jumper",
+    "descriptionEn": "Fine-knit jumper in a modal and cotton blend with a ribbed turtle neck and long sleeves.",
+    "materialEn": "Fine-knit modal and cotton blend",
+    "fitEn": "Regular fit",
+    "seasons": [
+      "mua-dong",
+      "quanh-nam"
+    ],
+    "role": "top",
+    "formality": 2,
+    "pattern": "plain",
+    "tags": {
+      "vi": [
+        "áo len",
+        "cổ lọ",
+        "modal cotton",
+        "dệt kim mịn",
+        "giữ ấm"
+      ],
+      "en": [
+        "jumper",
+        "turtleneck",
+        "modal cotton",
+        "fine knit",
+        "warm"
+      ]
+    }
+  }
+}

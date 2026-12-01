@@ -10,9 +10,34 @@ const rows = async <T>(sql: string) => (await env.DB.prepare(sql).all<T>()).resu
 describe("seed catalog", () => {
 	beforeAll(() => resetDb(env, seedSql)); // read-only tests, so seed once
 
-	it("has at least 40 active products in 5 categories", async () => {
-		expect(await n("SELECT COUNT(*) AS n FROM products WHERE is_active = 1")).toBeGreaterThanOrEqual(40);
-		expect(await n("SELECT COUNT(*) AS n FROM categories")).toBe(5);
+	it("has at least 290 active products in 10 categories with the expected counts", async () => {
+		expect(await n("SELECT COUNT(*) AS n FROM products WHERE is_active = 1")).toBeGreaterThanOrEqual(290);
+		expect(await n("SELECT COUNT(*) AS n FROM categories")).toBe(10);
+		const counts = await rows<{ slug: string; n: number }>("SELECT c.slug, COUNT(*) AS n FROM products p JOIN categories c ON c.id = p.category_id GROUP BY c.slug");
+		// Counts after CATEGORY_FIX in seed/build.ts, not the 45/35/55/... of spec §7.9 (10 products were mis-sorted by Task 4d).
+		expect(Object.fromEntries(counts.map((r) => [r.slug, r.n]))).toEqual({
+			"ao-thun": 43, "ao-so-mi": 34, quan: 55, "vay-dam": 47, "ao-khoac": 30, "ao-len": 30, jumpsuit: 16, legging: 14, "do-boi": 15, "do-ngu": 16,
+		});
+	});
+
+	it("keeps each category's price band and sizes from spec 7.9", async () => {
+		const k = 1_000;
+		const spec: Record<string, [number, number, string]> = {
+			"ao-thun": [149 * k, 349 * k, "L,M,S,XL"], "ao-so-mi": [299 * k, 599 * k, "L,M,S,XL"], quan: [249 * k, 699 * k, "29,30,31,32,34"],
+			"vay-dam": [299 * k, 899 * k, "L,M,S,XL"], "ao-khoac": [499 * k, 1_500 * k, "L,M,S,XL"], "ao-len": [299 * k, 699 * k, "L,M,S,XL"],
+			jumpsuit: [399 * k, 799 * k, "L,M,S,XL"], legging: [149 * k, 349 * k, "L,M,S,XL"], "do-boi": [199 * k, 499 * k, "L,M,S,XL"], "do-ngu": [249 * k, 549 * k, "L,M,S,XL"],
+		};
+		const got = await rows<{ slug: string; lo: number; hi: number; sizes: string }>(`
+			SELECT c.slug, MIN(p.price) AS lo, MAX(p.price) AS hi,
+				(SELECT group_concat(size) FROM (SELECT DISTINCT v.size FROM variants v JOIN products q ON q.id = v.product_id WHERE q.category_id = c.id ORDER BY v.size)) AS sizes
+			FROM categories c JOIN products p ON p.category_id = c.id GROUP BY c.id`);
+		expect(got.length).toBe(10);
+		for (const g of got) {
+			const [lo, hi, sizes] = spec[g.slug];
+			expect(g.lo, g.slug).toBeGreaterThanOrEqual(lo);
+			expect(g.hi, g.slug).toBeLessThanOrEqual(hi);
+			expect(g.sizes, g.slug).toBe(sizes);
+		}
 	});
 
 	it("gives every product >=2 colors, a variant per color and exactly one image per color", async () => {
@@ -55,19 +80,27 @@ describe("seed catalog", () => {
 			expect(p.name_en).not.toBe("");
 			expect(p.description_en && p.material_en && p.fit_en).toBeTruthy();
 			expect(JSON.parse(p.seasons).length).toBeGreaterThanOrEqual(1);
-			expect(["top", "bottom", "dress", "outer"]).toContain(p.role);
+			expect(["top", "bottom", "dress", "outer", "other"]).toContain(p.role);
 			expect([1, 2, 3]).toContain(p.formality);
 			expect(["plain", "pattern"]).toContain(p.pattern);
 			for (const l of ["vi", "en"]) expect(t[l].length >= 3 && t[l].length <= 6).toBe(true);
 		}
+		expect(await n("SELECT COUNT(*) AS n FROM products WHERE json_array_length(tags, '$.vi') != json_array_length(tags, '$.en')")).toBe(0);
 		expect(await n("SELECT COUNT(*) AS n FROM categories WHERE name_en IS NULL OR name_en = ''")).toBe(0);
 		expect(await n("SELECT COUNT(*) AS n FROM variants WHERE color_en IS NULL OR color_en = ''")).toBe(0);
 	});
 
-	it("has >=3 winter products, all jackets and coats", async () => {
-		const w = await rows<{ slug: string }>("SELECT c.slug FROM products p JOIN categories c ON c.id = p.category_id WHERE p.seasons LIKE '%mua-dong%'");
-		expect(w.length).toBeGreaterThanOrEqual(3);
-		expect(w.every((r) => r.slug === "ao-khoac")).toBe(true);
+	it("has >=20 winter products, all jackets, coats and knitwear (one wool knit dress excepted)", async () => {
+		const w = await rows<{ id: number; slug: string }>("SELECT p.id, c.slug FROM products p JOIN categories c ON c.id = p.category_id WHERE p.seasons LIKE '%mua-dong%'");
+		expect(w.length).toBeGreaterThanOrEqual(20);
+		// 828912 is a calf-length wool-blend knit dress (category vay-dam after CATEGORY_FIX), winter by its content.
+		expect(w.filter((r) => !["ao-khoac", "ao-len"].includes(r.slug)).map((r) => r.id)).toEqual([828912]);
+	});
+
+	it("uses role other for swimwear and sleepwear and keeps it out of outfit_pairs", async () => {
+		expect(await n("SELECT COUNT(*) AS n FROM products WHERE role = 'other'")).toBe(31);
+		expect(await n("SELECT COUNT(*) AS n FROM products p JOIN categories c ON c.id = p.category_id WHERE (p.role = 'other') != (c.slug IN ('do-boi', 'do-ngu'))")).toBe(0);
+		expect(await n("SELECT COUNT(*) AS n FROM outfit_pairs o JOIN products p ON p.id IN (o.product_id, o.partner_id) WHERE p.role = 'other'")).toBe(0);
 	});
 
 	it("finds a winter coat by 'giu am' and 'warm' in search_text", async () => {
@@ -88,7 +121,7 @@ describe("seed catalog", () => {
 
 	it("gives each seeded color the same isNeutral result in Vietnamese and English", async () => {
 		const pairs = await rows<{ color: string; color_en: string }>("SELECT DISTINCT color, color_en FROM variants");
-		expect(pairs.length).toBeGreaterThan(20);
+		expect(pairs.length).toBeGreaterThan(60);
 		expect(pairs.filter((p) => isNeutral(p.color) !== isNeutral(p.color_en))).toEqual([]);
 	});
 

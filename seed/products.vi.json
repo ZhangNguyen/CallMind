@@ -1,23 +1,4 @@
 {
-  "118458": {
-    "name": "Quần jogger nỉ nam bo gấu",
-    "description": "Quần jogger bằng vải nỉ, lưng thun có dây rút, túi hai bên và một túi sau, gấu bo gân. Mặt trong nỉ mềm, ấm. Thoải mái cho ở nhà, tập nhẹ hay đi dạo.",
-    "material": "Nỉ bông",
-    "fit": "Regular fit",
-    "occasions": ["the-thao", "o-nha", "di-choi"],
-    "nameEn": "Men's brushed sweat joggers",
-    "descriptionEn": "Trousers in sweatshirt fabric with an elasticated drawstring waist, side and back pockets and ribbed hems. Soft brushed inside.",
-    "materialEn": "Sweatshirt fabric, brushed inside",
-    "fitEn": "Regular fit",
-    "seasons": ["quanh-nam"],
-    "role": "bottom",
-    "formality": 1,
-    "pattern": "plain",
-    "tags": {
-      "vi": ["quần jogger", "mặc nhà", "thể thao", "mềm mại"],
-      "en": ["joggers", "loungewear", "sporty", "soft"]
-    }
-  },
   "189654": {
     "name": "Chân váy ngắn thun jersey",
     "description": "Chân váy ngắn bằng vải jersey, lưng thun ôm dáng. Chất vải co giãn mềm, dễ mặc. Phối cùng áo thun hoặc áo sơ mi đều xinh.",
@@ -39,7 +20,7 @@
   },
   "203027": {
     "name": "Áo thun nữ tay lật jersey",
-    "description": "Áo thun tay ngắn bằng vải jersey mềm, tay áo được lật gấu may sẵn. Dáng thoải mái, dễ phối cùng quần jean hoặc chân váy. Mặc hằng ngày rất nhẹ và thoáng.",
+    "description": "Áo thun tay ngắn bằng vải jersey mềm, tay áo được lật gấu may sẵn. Dáng thoải mái, dễ phối cùng quần jean hoặc chân váy. Mặc hằng ngày rất nhẹ.",
     "material": "Jersey",
     "fit": "Dáng suông",
     "occasions": ["di-choi", "o-nha"],
@@ -52,13 +33,13 @@
     "formality": 1,
     "pattern": "plain",
     "tags": {
-      "vi": ["áo thun", "tay ngắn", "thoáng mát", "mặc nhà"],
-      "en": ["t-shirt", "short-sleeved", "breathable", "loungewear"]
+      "vi": ["áo thun", "tay ngắn", "mùa hè", "mặc nhà"],
+      "en": ["t-shirt", "short-sleeved", "summer", "loungewear"]
     }
   },
   "212629": {
     "name": "Đầm maxi hai dây jersey",
-    "description": "Đầm dài không tay bằng vải jersey, quai mảnh và đường nối thun ở eo. Không có lớp lót. Nhẹ nhàng, thoáng mát cho ngày hè hoặc đi biển.",
+    "description": "Đầm dài không tay bằng vải jersey, quai mảnh và đường nối thun ở eo. Không có lớp lót. Nhẹ nhàng cho ngày hè hoặc đi biển.",
     "material": "Jersey, không lót",
     "fit": "Dáng suông, thun eo",
     "occasions": ["di-choi"],
@@ -71,8 +52,8 @@
     "formality": 1,
     "pattern": "plain",
     "tags": {
-      "vi": ["đầm maxi", "hai dây", "thoáng mát", "đi biển"],
-      "en": ["maxi dress", "strappy", "breathable", "summer"]
+      "vi": ["đầm maxi", "hai dây", "không tay", "đi biển"],
+      "en": ["maxi dress", "strappy", "sleeveless", "summer"]
     }
   },
   "212766": {
@@ -109,8 +90,8 @@
     "formality": 1,
     "pattern": "plain",
     "tags": {
-      "vi": ["áo thun", "tay ngắn", "thoáng mát", "mặc nhà"],
-      "en": ["t-shirt", "short-sleeved", "breathable", "loungewear"]
+      "vi": ["áo thun", "tay ngắn", "mùa hè", "mặc nhà"],
+      "en": ["t-shirt", "short-sleeved", "summer", "loungewear"]
     }
   },
   "219075": {
@@ -147,8 +128,8 @@
     "formality": 1,
     "pattern": "plain",
     "tags": {
-      "vi": ["đầm maxi", "đầm quây", "thoáng mát", "dạ tiệc"],
-      "en": ["maxi dress", "strapless", "breathable", "party"]
+      "vi": ["đầm maxi", "đầm quây", "mùa hè", "dạ tiệc"],
+      "en": ["maxi dress", "strapless", "summer", "party"]
     }
   },
   "240670": {
@@ -166,8 +147,8 @@
     "formality": 1,
     "pattern": "plain",
     "tags": {
-      "vi": ["áo thun dài", "tay ngắn", "thoáng mát", "mặc nhà"],
-      "en": ["long t-shirt", "short-sleeved", "breathable", "loungewear"]
+      "vi": ["áo thun dài", "tay ngắn", "mùa hè", "mặc nhà"],
+      "en": ["long t-shirt", "short-sleeved", "summer", "loungewear"]
     }
   },
   "241602": {
@@ -229,7 +210,7 @@
   },
   "272591": {
     "name": "Đầm body sát nách vải thun gân",
-    "description": "Đầm ôm sát nách bằng vải thun gân co giãn tốt. Dáng ôm tôn đường cong, dễ phối cùng áo khoác ngoài. Phù hợp đi chơi và đi làm.",
+    "description": "Đầm ôm sát nách bằng vải thun gân. Dáng ôm, dễ phối cùng áo khoác ngoài. Phù hợp đi chơi và đi làm.",
     "material": "Thun gân",
     "fit": "Ôm body",
     "occasions": ["di-lam", "di-choi", "du-tiec"],
@@ -242,8 +223,8 @@
     "formality": 2,
     "pattern": "plain",
     "tags": {
-      "vi": ["đầm body", "sát nách", "thoáng mát", "dạ tiệc"],
-      "en": ["bodycon dress", "sleeveless", "breathable", "party"]
+      "vi": ["đầm body", "sát nách", "mùa hè", "dạ tiệc"],
+      "en": ["bodycon dress", "sleeveless", "summer", "party"]
     }
   },
   "275362": {
@@ -261,8 +242,8 @@
     "formality": 1,
     "pattern": "plain",
     "tags": {
-      "vi": ["quần short", "mặc nhà", "thể thao", "thoáng mát"],
-      "en": ["shorts", "loungewear", "sporty", "breathable"]
+      "vi": ["quần short", "mặc nhà", "thể thao", "mùa hè"],
+      "en": ["shorts", "loungewear", "sporty", "summer"]
     }
   },
   "299668": {
@@ -299,8 +280,8 @@
     "formality": 1,
     "pattern": "plain",
     "tags": {
-      "vi": ["đầm quây", "thoáng mát", "đi chơi", "dạ tiệc"],
-      "en": ["strapless dress", "breathable", "casual", "party"]
+      "vi": ["đầm quây", "mùa hè", "đi chơi", "dạ tiệc"],
+      "en": ["strapless dress", "summer", "casual", "party"]
     }
   },
   "300908": {
@@ -324,7 +305,7 @@
   },
   "301656": {
     "name": "Đầm sơ mi dài denim Tencel",
-    "description": "Đầm dáng sơ mi suông dài bằng vải Tencel lyocell denim mềm, cổ bẻ và cài khuy phía trước. Hai túi ngực có ly và tay dài cổ tay cài khuy. Mặc như áo khoác mỏng hoặc đầm đều được.",
+    "description": "Đầm dáng sơ mi suông dài bằng vải Tencel lyocell denim mềm, cổ bẻ và cài khuy phía trước. Hai túi ngực có ly và tay dài cổ tay cài khuy.",
     "material": "Tencel lyocell denim",
     "fit": "Dáng suông",
     "occasions": ["di-choi", "di-lam"],
@@ -356,8 +337,8 @@
     "formality": 1,
     "pattern": "plain",
     "tags": {
-      "vi": ["quần short jean", "đi chơi", "thoáng mát", "lưng thấp"],
-      "en": ["denim shorts", "casual", "breathable", "low rise"]
+      "vi": ["quần short jean", "đi chơi", "mùa hè", "lưng thấp"],
+      "en": ["denim shorts", "casual", "summer", "low rise"]
     }
   },
   "307656": {
@@ -375,13 +356,13 @@
     "formality": 1,
     "pattern": "plain",
     "tags": {
-      "vi": ["quần short", "mặc nhà", "thể thao", "thoáng mát"],
-      "en": ["shorts", "loungewear", "sporty", "breathable"]
+      "vi": ["quần short", "mặc nhà", "thể thao", "mùa hè"],
+      "en": ["shorts", "loungewear", "sporty", "summer"]
     }
   },
   "312878": {
     "name": "Áo măng tô len nữ có mũ thắt eo",
-    "description": "Áo măng tô len pha có mũ trùm, nút bấm ẩn phía trước và dây thắt eo để tôn dáng. Hai túi bên hông, xẻ sau và có lót trong, giữ ấm tốt. Phần len trong áo là len tái chế.",
+    "description": "Áo măng tô len pha có mũ trùm, nút bấm ẩn phía trước và dây thắt eo. Hai túi bên hông, xẻ sau và có lót trong, giữ ấm tốt. Phần len trong áo là len tái chế.",
     "material": "Len pha tái chế, có lót",
     "fit": "Dáng suông, thắt eo",
     "occasions": ["di-lam", "di-choi"],
@@ -413,8 +394,8 @@
     "formality": 1,
     "pattern": "plain",
     "tags": {
-      "vi": ["đầm ngắn", "hai dây", "thoáng mát", "đi chơi"],
-      "en": ["short dress", "strappy", "breathable", "casual"]
+      "vi": ["đầm ngắn", "hai dây", "mùa hè", "đi chơi"],
+      "en": ["short dress", "strappy", "summer", "casual"]
     }
   },
   "316657": {
@@ -470,8 +451,8 @@
     "formality": 2,
     "pattern": "plain",
     "tags": {
-      "vi": ["jumpsuit", "sát nách", "thoáng mát", "dạ tiệc"],
-      "en": ["jumpsuit", "sleeveless", "breathable", "party"]
+      "vi": ["jumpsuit", "sát nách", "mùa hè", "dạ tiệc"],
+      "en": ["jumpsuit", "sleeveless", "summer", "party"]
     }
   },
   "366686": {
@@ -489,8 +470,8 @@
     "formality": 1,
     "pattern": "plain",
     "tags": {
-      "vi": ["áo thun dài", "tay ngắn", "thoáng mát", "streetwear"],
-      "en": ["long t-shirt", "short-sleeved", "breathable", "streetwear"]
+      "vi": ["áo thun dài", "tay ngắn", "mùa hè", "streetwear"],
+      "en": ["long t-shirt", "short-sleeved", "summer", "streetwear"]
     }
   },
   "366859": {
@@ -508,8 +489,8 @@
     "formality": 1,
     "pattern": "plain",
     "tags": {
-      "vi": ["quần short", "chino", "đi chơi", "thoáng mát"],
-      "en": ["shorts", "chino", "casual", "breathable"]
+      "vi": ["quần short", "chino", "đi chơi", "mùa hè"],
+      "en": ["shorts", "chino", "casual", "summer"]
     }
   },
   "386859": {
@@ -527,8 +508,8 @@
     "formality": 1,
     "pattern": "plain",
     "tags": {
-      "vi": ["áo thun", "cổ tròn", "thoáng mát", "basic"],
-      "en": ["t-shirt", "crew neck", "breathable", "basic"]
+      "vi": ["áo thun", "cổ tròn", "mùa hè", "basic"],
+      "en": ["t-shirt", "crew neck", "summer", "basic"]
     }
   },
   "392938": {
@@ -590,7 +571,7 @@
   },
   "394798": {
     "name": "Áo sơ mi nam tay ngắn slim fit",
-    "description": "Áo sơ mi tay ngắn bằng cotton pha co giãn, cổ bẻ nhỏ gọn. Thân áo có đường ly sau lưng giúp ôm dáng. Thoáng mát, phù hợp đi làm ngày nóng hoặc đi chơi cuối tuần.",
+    "description": "Áo sơ mi tay ngắn bằng cotton pha co giãn, cổ bẻ nhỏ gọn. Thân áo có đường ly sau lưng giúp ôm dáng. Phù hợp đi làm ngày nóng hoặc đi chơi cuối tuần.",
     "material": "Cotton pha co giãn",
     "fit": "Slim fit",
     "occasions": ["di-lam", "di-choi"],
@@ -603,8 +584,8 @@
     "formality": 2,
     "pattern": "plain",
     "tags": {
-      "vi": ["công sở", "tay ngắn", "thoáng mát", "co giãn"],
-      "en": ["office", "short-sleeved", "breathable", "stretch"]
+      "vi": ["công sở", "tay ngắn", "mùa hè", "co giãn"],
+      "en": ["office", "short-sleeved", "summer", "stretch"]
     }
   },
   "395127": {
@@ -736,13 +717,13 @@
     "formality": 1,
     "pattern": "plain",
     "tags": {
-      "vi": ["áo thun", "tay ngắn", "thoáng mát", "streetwear"],
-      "en": ["t-shirt", "short-sleeved", "breathable", "streetwear"]
+      "vi": ["áo thun", "tay ngắn", "mùa hè", "streetwear"],
+      "en": ["t-shirt", "short-sleeved", "summer", "streetwear"]
     }
   },
   "479294": {
     "name": "Áo thun nam cổ V cotton cao cấp",
-    "description": "Áo thun cổ chữ V bằng vải cotton jersey cao cấp. Chất vải mềm mịn, thoáng khí. Đơn giản, hợp mặc lót trong hoặc mặc riêng hằng ngày.",
+    "description": "Áo thun cổ chữ V bằng vải cotton jersey cao cấp. Chất vải mềm mịn. Đơn giản, hợp mặc lót trong hoặc mặc riêng hằng ngày.",
     "material": "Cotton jersey cao cấp",
     "fit": "Regular fit",
     "occasions": ["di-choi", "o-nha"],
@@ -755,8 +736,8 @@
     "formality": 1,
     "pattern": "plain",
     "tags": {
-      "vi": ["áo thun", "cổ V", "thoáng mát", "basic"],
-      "en": ["t-shirt", "V-neck", "breathable", "basic"]
+      "vi": ["áo thun", "cổ V", "mùa hè", "basic"],
+      "en": ["t-shirt", "V-neck", "summer", "basic"]
     }
   },
   "495733": {
@@ -812,8 +793,8 @@
     "formality": 2,
     "pattern": "plain",
     "tags": {
-      "vi": ["áo kiểu", "tay ngắn", "thoáng mát", "đi làm"],
-      "en": ["blouse", "short-sleeved", "breathable", "work"]
+      "vi": ["áo kiểu", "tay ngắn", "mùa hè", "đi làm"],
+      "en": ["blouse", "short-sleeved", "summer", "work"]
     }
   },
   "507909": {

@@ -1,24 +1,39 @@
 // Joins catalog.json (H&M data) with products.vi.json (Vietnamese copy) into seed.sql.
 // Run with plain Node: `npm run seed:build`. Deterministic: same input, same bytes out.
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { pairRule, type OutfitItem } from "../shared/outfit.ts";
 import { normalizeVi } from "../shared/rules.ts";
 
 type Colour = { nameEn: string; image: string };
-type CatalogItem = { productCode: number; category: string; gender: string; colors: Colour[] };
+type CatalogItem = { productCode: number; descEn: string; category: string; gender: string; colors: Colour[] };
 type Copy = {
 	name: string; description: string; material: string; fit: string; occasions: string[];
 	nameEn: string; descriptionEn: string; materialEn: string; fitEn: string;
 	seasons: string[]; role: OutfitItem["role"]; formality: number; pattern: OutfitItem["pattern"]; tags: { vi: string[]; en: string[] };
 };
 
+// Spec §7.9, in table order (id and sort follow it). Price bands and sizes are the table's.
+const S = ["S", "M", "L", "XL"];
 const CATEGORIES: Record<string, { name: string; nameEn: string; price: [number, number]; sizes: string[] }> = {
-	"ao-so-mi": { name: "Áo sơ mi", nameEn: "Shirts", price: [299_000, 549_000], sizes: ["S", "M", "L", "XL"] },
-	"ao-thun": { name: "Áo thun", nameEn: "T-shirts", price: [149_000, 299_000], sizes: ["S", "M", "L", "XL"] },
-	quan: { name: "Quần", nameEn: "Trousers & shorts", price: [299_000, 699_000], sizes: ["29", "30", "31", "32", "34"] },
-	"vay-dam": { name: "Váy & đầm", nameEn: "Dresses & skirts", price: [349_000, 899_000], sizes: ["S", "M", "L", "XL"] },
-	"ao-khoac": { name: "Áo khoác", nameEn: "Jackets & coats", price: [599_000, 1_200_000], sizes: ["S", "M", "L", "XL"] },
+	"ao-thun": { name: "Áo thun", nameEn: "T-shirts & tops", price: [149_000, 349_000], sizes: S },
+	"ao-so-mi": { name: "Áo sơ mi", nameEn: "Shirts & blouses", price: [299_000, 599_000], sizes: S },
+	quan: { name: "Quần", nameEn: "Trousers & shorts", price: [249_000, 699_000], sizes: ["29", "30", "31", "32", "34"] },
+	"vay-dam": { name: "Váy & đầm", nameEn: "Dresses & skirts", price: [299_000, 899_000], sizes: S },
+	"ao-khoac": { name: "Áo khoác", nameEn: "Jackets & coats", price: [499_000, 1_500_000], sizes: S },
+	"ao-len": { name: "Áo len & hoodie", nameEn: "Knitwear & hoodies", price: [299_000, 699_000], sizes: S },
+	jumpsuit: { name: "Jumpsuit & yếm", nameEn: "Jumpsuits & dungarees", price: [399_000, 799_000], sizes: S },
+	legging: { name: "Legging", nameEn: "Leggings", price: [149_000, 349_000], sizes: S },
+	"do-boi": { name: "Đồ bơi", nameEn: "Swimwear", price: [199_000, 499_000], sizes: S },
+	"do-ngu": { name: "Đồ ngủ", nameEn: "Sleepwear", price: [249_000, 549_000], sizes: S },
 };
+// Task 4d mis-sorted these (checked against H&M description and photo); the real category wins.
+const CATEGORY_FIX: Record<number, string> = {
+	606022: "quan", 596472: "quan", 892896: "legging", 595124: "vay-dam",
+	828912: "vay-dam", 880018: "vay-dam", 830874: "vay-dam", 903063: "vay-dam", 828982: "ao-thun", 717065: "do-ngu",
+	331093: "jumpsuit", 617831: "jumpsuit", 824360: "ao-so-mi",
+};
+// A "breathable" claim needs an airy fabric in the H&M description (spec 7.8: nothing invented).
+const AIRY = /airy|linen|mesh|chiffon|ventilat/i;
 const OCCASIONS = ["di-lam", "di-choi", "du-tiec", "the-thao", "o-nha"];
 const SEASONS = ["mua-he", "mua-dong", "quanh-nam"];
 
@@ -67,6 +82,85 @@ const COLOURS: Record<string, [string, string, string]> = {
 	"316657 Beige": ["nâu be", "taupe", "#A58F7B"], // taupe suede
 	"327310 Beige": ["hồng nude", "nude pink", "#F0C3A8"],
 	"393447 Greenish Khaki": ["kaki", "khaki", "#8F8466"], // sand khaki parka
+	"Dark Turquoise": ["xanh cổ vịt", "teal", "#1F7F7A"],
+	"498029 Yellowish Brown": ["nâu gạch", "rust brown", "#8E4A3A"],
+	"637346 Yellowish Brown": ["nâu caramel", "caramel", "#B8742A"],
+	"Light Green": ["xanh bạc hà", "mint green", "#B9DDC6"],
+	"Light Turquoise": ["xanh bạc hà", "mint", "#B5D3D1"],
+	"600791 Other Pink": ["hồng fuchsia", "bright pink", "#E05AB5"],
+	"645994 Turquoise": ["xám xanh", "blue-grey marl", "#A9B0BD"],
+	"788170 Dark Turquoise": ["xanh cổ vịt đậm", "dark teal", "#143A4F"],
+	"674250 Dark Turquoise": ["xanh ngọc xám", "grey teal", "#6C95A6"],
+	"Yellowish Brown": ["nâu đất", "terracotta brown", "#A8613F"],
+	"Dark Yellow": ["vàng đất", "ochre", "#C97A12"],
+	"Greyish Beige": ["be đá", "oatmeal", "#C8BBA8"],
+	"762913 Greyish Beige": ["nâu mận", "mauve brown", "#7E5F5A"],
+	"Other Purple": ["tím", "purple", "#A63FB5"],
+	"Light Purple": ["tím oải hương", "lilac", "#BFA6BD"],
+	"Light Red": ["hồng san hô", "coral", "#F4756B"],
+	"685602 Dark Green": ["xanh lục", "emerald green", "#1FC37A"],
+	"683147 Dark Red": ["nâu mận", "plum brown", "#3E1F26"],
+	"790820 Dark Beige": ["nâu caramel", "caramel brown", "#8A5524"],
+	"763711 Dark Beige": ["nâu caramel", "caramel brown", "#8A5524"],
+	"794969 Dark Beige": ["nâu caramel", "caramel brown", "#9A6129"],
+	"765169 Dark Beige": ["xanh olive", "olive green", "#8A9050"],
+	"763617 Dark Orange": ["đỏ gạch", "brick red", "#A63A2E"],
+	"764994 Dark Orange": ["đỏ gạch", "brick red", "#B5524A"],
+	"785402 Dark Orange": ["đất nung", "terracotta", "#B8573F"],
+	"692653 Yellow": ["vàng cát", "sand yellow", "#E3B565"],
+	"761968 Greenish Khaki": ["xanh xám", "sage grey-green", "#8E9A92"],
+	"715665 Greenish Khaki": ["xanh xô thơm", "sage green", "#8A9A7E"],
+	"715665 Dark Pink": ["hồng tro", "dusty rose", "#B9788A"],
+	"734663 Dark Pink": ["đỏ cherry", "cherry red", "#C0143C"],
+	"785090 Pink": ["xám tím", "mauve taupe", "#C2B2B0"],
+	"796794 Pink": ["hồng đất", "dusty rose", "#D9A398"],
+	"737924 Light Orange": ["kem", "cream", "#EFE8D6"],
+	"710387 Dark Pink": ["đỏ mận", "maroon", "#5A1F30"],
+	"710387 Dark Red": ["xanh navy phối đỏ đô", "navy with burgundy", "#2B2A4A"],
+	"724626 Dark Green": ["xanh đen", "black-green", "#1F2B24"],
+	"766951 Dark Green": ["xanh olive", "olive green", "#6F7A3A"],
+	"Other Orange": ["cam đào","salmon","#F9B49A"],
+	"Turquoise": ["xanh ngọc","aqua","#8FC1C3"],
+	"884174 Dark Turquoise": ["xanh than","ink teal","#213B47"],
+	"892663 Light Turquoise": ["xám xanh nhạt","pale blue-grey","#CDD3DC"],
+	"913088 Light Turquoise": ["xám xanh nhạt","pale blue-grey","#C3CED8"],
+	"809757 Orange": ["cam","orange","#F7931E"],
+	"817285 Light Orange": ["be hồng","blush beige","#E3BFAE"],
+	"815072 Light Orange": ["xám kem","oatmeal","#DAD6CB"],
+	"868060 Light Orange": ["hồng nude","nude pink","#E3BDB3"],
+	"865624 Light Orange": ["cam san hô","coral","#FF9E85"],
+	"883041 Dark Orange": ["đỏ","red","#E5262F"],
+	"808578 Dark Red": ["đỏ đô","burgundy","#8A1C2B"],
+	"871517 Dark Red": ["đỏ đô","burgundy","#7A1B26"],
+	"892896 Dark Red": ["nâu đậm","dark brown","#3E2A28"],
+	"903647 Dark Red": ["nâu mận","plum brown","#47232B"],
+	"926277 Dark Red": ["đỏ mận","plum","#5A2230"],
+	"826197 Pink": ["hồng","pink","#EE7FB0"],
+	"828982 Pink": ["hồng","pink","#F28FA8"],
+	"843738 Pink": ["hồng cánh sen","hot pink","#F060B0"],
+	"809350 Pink": ["hồng tro","dusty rose","#D6A3A0"],
+	"924623 Dark Pink": ["hồng tro","dusty mauve","#B9808A"],
+	"816597 Dark Pink": ["hồng đất","dusty rose","#B57A82"],
+	"800423 Dark Green": ["xanh lá thông","forest green","#1F3B33"],
+	"809757 Dark Green": ["nâu olive","olive brown","#7A5F26"],
+	"855471 Dark Green": ["xanh rêu đậm","dark khaki","#4A5240"],
+	"871517 Green": ["xanh bạc hà","mint","#A8D3BE"],
+	"812658 Light Yellow": ["vàng chanh","lemon yellow","#F3E84A"],
+	"823168 Dark Green": ["xanh sage","sage green","#5F8570"],
+	"853391 Light Yellow": ["vàng chanh","lime yellow","#CFD62E"],
+	"924606 Dark Green": ["xanh xám","grey-green","#7F8E83"],
+	"913875 Dark Purple": ["tím xám","grey purple","#7D6A9C"],
+	"926015 Dark Purple": ["nâu xám","mauve brown","#8A7468"],
+	"865624 Green": ["xanh sage nhạt","pale sage","#A5BCA2"],
+	"816597 Dark Green": ["xanh cổ vịt","teal","#136F63"],
+	"890845 Green": ["xanh bạc hà","mint","#A9D3CB"],
+	"933316 Light Yellow": ["vàng kem","cream yellow","#EAD6A6"],
+	"607712 Light Turquoise": ["xanh bạc hà nhạt", "pale mint", "#D4EEDD"],
+	"767893 Light Turquoise": ["xanh bạc hà", "sage mint", "#B5C8BD"],
+	"717849 Light Turquoise": ["xanh bạc hà", "sage mint", "#B5C8BD"],
+	"744259 Yellowish Brown": ["nâu caramel", "caramel brown", "#8A4B1F"],
+	"776738 Dark Yellow": ["vàng đậm", "deep ochre", "#B8701E"],
+	"718321 Other Purple": ["tím xanh", "periwinkle", "#7F6FE0"],
 };
 
 // FNV-1a: cheap, stable integer hash so price/stock look random but never change between builds.
@@ -91,16 +185,27 @@ const insert = (table: string, cols: string, rows: (string | number)[][]) => {
 
 const dir = import.meta.dirname;
 const catalog: CatalogItem[] = JSON.parse(readFileSync(`${dir}/catalog.json`, "utf8"));
-const copy: Record<string, Copy> = JSON.parse(readFileSync(`${dir}/products.vi.json`, "utf8"));
+// Copy lives in products.vi.json plus seed/content/part-*.json; a code in two files, in none, or not in the catalog fails.
+const copy: Record<string, Copy> = {};
+const known = new Set(catalog.map((p) => String(p.productCode)));
+for (const code of Object.keys(CATEGORY_FIX)) if (!known.has(code)) throw new Error(`CATEGORY_FIX: ${code} is not in catalog.json`);
+for (const f of ["products.vi.json", ...readdirSync(`${dir}/content`).filter((n) => /^part-\d+\.json$/.test(n)).sort().map((n) => `content/${n}`)]) {
+	for (const [code, c] of Object.entries<Copy>(JSON.parse(readFileSync(`${dir}/${f}`, "utf8")))) {
+		if (code in copy) throw new Error(`${code}: in two content files (second: ${f})`);
+		if (!known.has(code)) throw new Error(`${code}: ${f} entry is not in catalog.json`);
+		copy[code] = c;
+	}
+}
 
 const used = new Set<string>();
 const items = new Map<number, OutfitItem>();
 let out = insert("categories", "id, slug, name, name_en, sort", Object.entries(CATEGORIES).map(([slug, c], i) => [i + 1, slug, c.name, c.nameEn, i + 1]));
 for (const p of catalog) {
-	const cat = CATEGORIES[p.category];
+	const category = CATEGORY_FIX[p.productCode] ?? p.category;
+	const cat = CATEGORIES[category];
 	const vi = copy[p.productCode];
-	if (!cat) throw new Error(`${p.productCode}: unknown category ${p.category}`);
-	if (!vi) throw new Error(`${p.productCode}: missing in products.vi.json`);
+	if (!cat) throw new Error(`${p.productCode}: unknown category ${category}`);
+	if (!vi) throw new Error(`${p.productCode}: missing in the content files`);
 	if (!vi.occasions.length || vi.occasions.some((o) => !OCCASIONS.includes(o))) throw new Error(`${p.productCode}: bad occasions`);
 
 	// Same rules as the DB CHECKs (role, formality, pattern) plus what SQLite cannot check: seasons and tag counts.
@@ -110,6 +215,7 @@ for (const p of catalog) {
 		(["vi", "en"] as const).some((l) => !(vi.tags?.[l]?.length >= 3 && vi.tags[l].length <= 6)) ||
 		!(vi.nameEn && vi.descriptionEn && vi.materialEn && vi.fitEn);
 	if (bad) throw new Error(`${p.productCode}: incomplete English/tag/role fields`);
+	if ((vi.tags.vi.includes("thoáng mát") || vi.tags.en.includes("breathable")) && !AIRY.test(p.descEn)) throw new Error(`${p.productCode}: breathable tag without an airy fabric in descEn`);
 	items.set(p.productCode, { gender: p.gender as OutfitItem["gender"], role: vi.role, occasions: vi.occasions, seasons: vi.seasons, formality: vi.formality, pattern: vi.pattern });
 
 	const colours = p.colors.map((c) => {
@@ -121,7 +227,7 @@ for (const p of catalog) {
 	});
 	if (new Set(colours.map((c) => c.name)).size !== colours.length) throw new Error(`${p.productCode}: two colours map to the same name`);
 
-	const categoryIndex = Object.keys(CATEGORIES).indexOf(p.category) + 1;
+	const categoryIndex = Object.keys(CATEGORIES).indexOf(category) + 1;
 	const slug = `${normalizeVi(vi.name).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-${p.productCode}`;
 	const searchText = normalizeVi([
 		vi.name, vi.nameEn, vi.description, vi.descriptionEn, vi.material, vi.materialEn, cat.name, cat.nameEn,

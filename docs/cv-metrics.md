@@ -24,6 +24,10 @@ Only numbers that were actually measured, with date and how. Update after every 
 | 2026-12-01 | 4d Catalog 300 | Photos | 751 WebP total (614 added, 4 deleted vs the original 141), 33.1 MB, 0 replaced for bad photos | `npm run seed:pick` |
 | 2026-12-01 | 4d Catalog 300 | Pick + download run time / check | ~8 min first run (435 s, 6 parallel range readers) + ~1 min fix-round rerun / 300 products checked, 0 errors | `npm run seed:pick`, `npm run seed:check` |
 | 2026-12-01 | 4d Catalog 300 | Test suite | 45/45 pass, 2.1 s | `npx vitest run` |
+| 2026-12-01 | 4e Content 300 | Products written | 256 new entries by 3 Sonnet writers in parallel (86/86/84, ~5 min wall clock), merged with 44 existing; 300/300 have VI+EN names, descriptions, tags | `npm run seed:build` |
+| 2026-12-01 | 4e Content 300 | Category fixes | 13 of 300 products (4.3%) re-sorted from description + photo (e.g. dresses picked as T-shirts); final ao-thun 43, ao-so-mi 34, quan 55, vay-dam 47, ao-khoac 30, ao-len 30, jumpsuit 16, legging 14, do-boi 15, do-ngu 16 | local D1 query |
+| 2026-12-01 | 4e Content 300 | Review | 30-entry sample review: 20 unsupported "breathable" tags, body claims in 11 products and 21 "thick" (weight) wordings found and removed; build now fails on a breathable tag without an airy fabric in the source | task review + `npm run seed:build` |
+| 2026-12-01 | 4e Content 300 | Seed / tests | 1068 SQL statements, 16,644 outfit pairs; 26 winter products; 47/47 tests pass in 2.2 s | `npx vitest run` |
 
 ## Demo metrics (to measure on the deployed site, spec §10)
 
