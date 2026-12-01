@@ -1,5 +1,6 @@
 import { env } from "cloudflare:test";
 import { beforeAll, describe, expect, it } from "vitest";
+import cobuyJson from "../../seed/cobuy.json?raw";
 import seedSql from "../../seed/seed.sql?raw";
 import { isNeutral } from "../../shared/rules";
 import { resetDb } from "./helpers/db";
@@ -116,7 +117,18 @@ describe("seed catalog", () => {
 				WHERE o.product_id = p.id AND b.role = 'bottom' AND (b.gender = p.gender OR b.gender = 'unisex' OR p.gender = 'unisex'))`);
 		expect(bad).toEqual([]);
 		expect(await n("SELECT COUNT(*) AS n FROM outfit_pairs o JOIN products a ON a.id = o.product_id JOIN products b ON b.id = o.partner_id WHERE a.pattern = 'pattern' AND b.pattern = 'pattern'")).toBe(0);
-		expect(await n("SELECT COUNT(*) AS n FROM outfit_pairs WHERE cobuy_lift IS NOT NULL OR rule_score < 0 OR rule_score > 1")).toBe(0);
+		expect(await n("SELECT COUNT(*) AS n FROM outfit_pairs WHERE rule_score < 0 OR rule_score > 1")).toBe(0);
+	});
+
+	it("loads co-purchase lift only onto cross-role, same-gender pairs, with lift > 0", async () => {
+		const { pairs } = JSON.parse(cobuyJson) as { pairs: { a: number; b: number; lift: number }[] };
+		expect(pairs.length).toBeGreaterThanOrEqual(1);
+		expect(await n("SELECT COUNT(*) AS n FROM outfit_pairs WHERE cobuy_lift IS NOT NULL")).toBe(2 * pairs.length);
+		expect(await n("SELECT COUNT(*) AS n FROM outfit_pairs x JOIN outfit_pairs y ON y.product_id = x.partner_id AND y.partner_id = x.product_id WHERE x.cobuy_lift IS NOT y.cobuy_lift")).toBe(0);
+		expect(await rows(`
+			SELECT o.product_id, o.partner_id FROM outfit_pairs o JOIN products a ON a.id = o.product_id JOIN products b ON b.id = o.partner_id
+			WHERE o.cobuy_lift IS NOT NULL AND (o.cobuy_lift <= 0 OR a.role = b.role OR a.role = 'other' OR b.role = 'other'
+				OR (a.gender != b.gender AND a.gender != 'unisex' AND b.gender != 'unisex'))`)).toEqual([]);
 	});
 
 	it("gives each seeded color the same isNeutral result in Vietnamese and English", async () => {

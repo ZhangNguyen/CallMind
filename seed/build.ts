@@ -176,9 +176,9 @@ const stock = (key: string) => {
 	return r < 3 ? 0 : r < 6 ? 1 : 2 + ((r - 6) % 19);
 };
 
-const sql = (v: string | number) => (typeof v === "number" ? String(v) : `'${v.replaceAll("'", "''")}'`);
+const sql = (v: string | number | null) => (v === null ? "NULL" : typeof v === "number" ? String(v) : `'${v.replaceAll("'", "''")}'`);
 // One statement per line: resetDb splits on ";\n", so no literal may contain a newline.
-const insert = (table: string, cols: string, rows: (string | number)[][]) => {
+const insert = (table: string, cols: string, rows: (string | number | null)[][]) => {
 	for (const v of rows.flat()) if (typeof v === "string" && v.includes("\n")) throw new Error(`newline in ${table} value: ${v}`);
 	return `INSERT INTO ${table} (${cols}) VALUES ${rows.map((r) => `(${r.map(sql).join(", ")})`).join(", ")};\n`;
 };
@@ -245,14 +245,19 @@ for (const p of catalog) {
 	));
 	out += insert("product_images", "product_id, color, url, sort", colours.map((c, i) => [p.productCode, c.name, c.image, i]));
 }
-// Static outfit pairs (spec §7.8 part 1), one row per direction; cobuy_lift stays NULL until the co-purchase task.
-const pairs: (string | number)[][] = [];
+// Static outfit pairs (spec §7.8 part 1), one row per direction; cobuy_lift comes from cobuy.json (Task 4c), NULL when a pair has none.
+const lift = new Map<string, number>();
+for (const p of JSON.parse(readFileSync(`${dir}/cobuy.json`, "utf8")).pairs as { a: number; b: number; lift: number }[]) {
+	lift.set(`${p.a}-${p.b}`, p.lift);
+	lift.set(`${p.b}-${p.a}`, p.lift);
+}
+const pairs: (string | number | null)[][] = [];
 for (const [a, ia] of items) for (const [b, ib] of items) {
 	const score = a === b ? null : pairRule(ia, ib);
-	if (score !== null) pairs.push([a, b, score]);
+	if (score !== null) pairs.push([a, b, score, lift.get(`${a}-${b}`) ?? null]);
 }
 // Chunked: SQLite caps a multi-row VALUES at 500 rows and D1 caps statement size.
-for (let i = 0; i < pairs.length; i += 100) out += insert("outfit_pairs", "product_id, partner_id, rule_score", pairs.slice(i, i + 100));
+for (let i = 0; i < pairs.length; i += 100) out += insert("outfit_pairs", "product_id, partner_id, rule_score, cobuy_lift", pairs.slice(i, i + 100));
 const stale = Object.keys(COLOURS).filter((k) => !used.has(k));
 if (stale.length) throw new Error(`unused colour mappings: ${stale.join(", ")}`);
 writeFileSync(`${dir}/seed.sql`, out);

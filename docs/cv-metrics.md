@@ -28,6 +28,10 @@ Only numbers that were actually measured, with date and how. Update after every 
 | 2026-12-01 | 4e Content 300 | Category fixes | 13 of 300 products (4.3%) re-sorted from description + photo (e.g. dresses picked as T-shirts); final ao-thun 43, ao-so-mi 34, quan 55, vay-dam 47, ao-khoac 30, ao-len 30, jumpsuit 16, legging 14, do-boi 15, do-ngu 16 | local D1 query |
 | 2026-12-01 | 4e Content 300 | Review | 30-entry sample review: 20 unsupported "breathable" tags, body claims in 11 products and 21 "thick" (weight) wordings found and removed; build now fails on a breathable tag without an airy fabric in the source | task review + `npm run seed:build` |
 | 2026-12-01 | 4e Content 300 | Seed / tests | 1068 SQL statements, 16,644 outfit pairs; 26 winter products; 47/47 tests pass in 2.2 s | `npx vitest run` |
+| 2026-12-01 | 4c Co-purchase | Transactions scanned | 31,788,324 H&M transactions (7 parquet files, 0.88 GB downloaded over HTTPS in 131 s) scanned in 1.5 s with DuckDB; lift denominator = all 9,080,179 (customer, day) baskets (2,882,373 in Nov-Feb) | `npm run seed:cobuy` |
+| 2026-12-01 | 4c Co-purchase | Minimum support N | N = 3 baskets: 304 pairs kept of 1,024 candidates (N=1: 72% of products covered but single-basket lifts are noise; N=5 would cover only 32%) | `npm run seed:cobuy` |
+| 2026-12-01 | 4c Co-purchase | Lift distribution (304 pairs) | min 0.31, median 6.11, max 62,300; 32 pairs (11%) below 1 | `npm run seed:cobuy` |
+| 2026-12-01 | 4c Co-purchase | Products with >=1 partner | 134 of 300 (45%) | `npm run seed:cobuy` |
 
 ## Demo metrics (to measure on the deployed site, spec §10)
 
