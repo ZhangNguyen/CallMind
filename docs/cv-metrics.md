@@ -38,6 +38,8 @@ Only numbers that were actually measured, with date and how. Update after every 
 | 2026-12-02 | 6b Outfit API | Reason mix (790 suggested items) | neutral colour 85%, shared occasion 9%, co-purchase 4%, tone-on-tone 2% | local D1 sweep |
 | 2026-12-02 | 6b Outfit API | Hand check of top pick, 10 products / 8 categories | 9/10 sensible, 1 weak (pink cardigan + dark-red ripped jeans); 0 gender mixes, 0 same-role repeats in 30 items | manual review of endpoint output |
 | 2026-12-02 | 6b Outfit API | Tests | 89/89 pass in 5.5 s (18 new) | `npx vitest run` |
+| 2026-12-02 | 7 Orders API | Oversell (local) | 0: two concurrent orders for the last unit → `[201, 409]`, stock ends at 0, loser leaves no rows; stable over 8 runs; race path also forced deterministically (stock drained between read and write) | `npx vitest run worker/test/orders.create.test.ts` |
+| 2026-12-02 | 7 Orders API | D1 calls / tests | order = 2 D1 round trips (read batch: variants + call; write batch: order + items + stock updates, one transaction); 105/105 tests pass in 6.2 s (16 new) | `npx vitest run` |
 
 ## Demo metrics (to measure on the deployed site, spec §10)
 
