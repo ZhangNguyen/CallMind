@@ -3,6 +3,7 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { pairRule, type OutfitItem } from "../shared/outfit.ts";
 import { normalizeVi } from "../shared/rules.ts";
+import { ftsTitle, searchText as searchTextOf } from "../shared/search.ts";
 
 type Colour = { nameEn: string; image: string };
 type CatalogItem = { productCode: number; descEn: string; category: string; gender: string; colors: Colour[] };
@@ -229,16 +230,14 @@ for (const p of catalog) {
 
 	const categoryIndex = Object.keys(CATEGORIES).indexOf(category) + 1;
 	const slug = `${normalizeVi(vi.name).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-${p.productCode}`;
-	const searchText = normalizeVi([
-		vi.name, vi.nameEn, vi.description, vi.descriptionEn, vi.material, vi.materialEn, cat.name, cat.nameEn,
-		...colours.flatMap((c) => [c.name, c.nameEn]), ...vi.tags.vi, ...vi.tags.en,
-	].join(" "));
+	const input = { name: vi.name, nameEn: vi.nameEn, description: vi.description, descriptionEn: vi.descriptionEn, material: vi.material, materialEn: vi.materialEn, category: cat.name, categoryEn: cat.nameEn, colors: colours, tags: vi.tags };
+	const searchText = searchTextOf(input);
 	out += insert("products", "id, slug, name, description, category_id, gender, price, material, fit, occasions, search_text, name_en, description_en, material_en, fit_en, seasons, role, formality, pattern, tags", [
 		[p.productCode, slug, vi.name, vi.description, categoryIndex, p.gender, price(p.productCode, cat.price), vi.material, vi.fit, JSON.stringify(vi.occasions), searchText,
 			vi.nameEn, vi.descriptionEn, vi.materialEn, vi.fitEn, JSON.stringify(vi.seasons), vi.role, vi.formality, vi.pattern, JSON.stringify(vi.tags)],
 	]);
 	// BM25 index (migration 0003): title = names + category, body = the full search text.
-	out += insert("products_fts", "rowid, title, body", [[p.productCode, normalizeVi([vi.name, vi.nameEn, cat.name, cat.nameEn].join(" ")), searchText]]);
+	out += insert("products_fts", "rowid, title, body", [[p.productCode, ftsTitle(input), searchText]]);
 	out += insert("variants", "product_id, color, color_en, color_hex, size, sku, stock", colours.flatMap((c) =>
 		cat.sizes.map((size) => {
 			const sku = `${p.productCode}-${c.slug}-${size}`;

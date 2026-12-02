@@ -137,5 +137,49 @@ export const CallEndInput = z.object({
 });
 export type CallEndInput = z.infer<typeof CallEndInput>;
 
+// Admin product write payloads (Task 19). Unknown keys are stripped; copy fields default to empty so a draft can be saved.
+const Copy = (max: number) => z.string().max(max).default("");
+const TagList = z.array(z.string().min(1).max(40)).max(6).default([]);
+
+export const AdminImage = z.object({ url: z.string().regex(/^\/[\w./-]+$/).max(200), color: z.string().max(60).nullable().default(null) });
+
+export const AdminVariantInput = z.object({
+	color: z.string().min(1).max(60),
+	colorEn: Copy(60),
+	colorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+	size: z.string().min(1).max(10),
+	sku: z.string().regex(/^[\w.-]{1,80}$/),
+	stock: z.number().int().min(0).max(100_000),
+});
+export const AdminVariants = z
+	.array(AdminVariantInput)
+	.max(80)
+	.refine((v) => new Set(v.map((x) => x.sku)).size === v.length, "duplicate sku");
+export type AdminVariantInput = z.infer<typeof AdminVariantInput>;
+
+export const AdminProductInput = z.object({
+	name: z.string().min(1).max(120),
+	nameEn: Copy(120),
+	description: Copy(2000),
+	descriptionEn: Copy(2000),
+	material: Copy(300),
+	materialEn: Copy(300),
+	fit: Copy(300),
+	fitEn: Copy(300),
+	category: z.string().min(1), // categories.slug
+	gender: Gender,
+	price: z.number().int().min(0).max(1_000_000_000),
+	occasions: z.array(z.enum(["di-lam", "di-choi", "du-tiec", "the-thao", "o-nha"])).default([]),
+	seasons: z.array(z.enum(["mua-he", "mua-dong", "quanh-nam"])).default([]),
+	role: z.enum(["top", "bottom", "dress", "outer", "other"]),
+	formality: z.number().int().min(1).max(3),
+	pattern: z.enum(["plain", "pattern"]),
+	tags: z.object({ vi: TagList, en: TagList }).default({ vi: [], en: [] }),
+	images: z.array(AdminImage).max(30).optional(), // on update: replaces the product's images when present
+});
+export type AdminProductInput = z.infer<typeof AdminProductInput>;
+export const AdminProductCreate = AdminProductInput.extend({ variants: AdminVariants.default([]) });
+export const AdminProductUpdate = AdminProductInput.extend({ isActive: z.boolean().optional() });
+
 // Shape of every JSON error body the API returns.
 export type ApiError = { error: string; details?: unknown };

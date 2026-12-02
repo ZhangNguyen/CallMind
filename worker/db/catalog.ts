@@ -41,7 +41,7 @@ export function summarize(r: Row, vv: VariantRow[], images: ImageRow[]): Product
 const CANDIDATES = 30;
 
 // tags is JSON {vi, en}; a null or malformed row (admin-created) must not break search.
-function parseTags(raw: string | null): { vi: string[]; en: string[] } {
+export function parseTags(raw: string | null): { vi: string[]; en: string[] } {
 	try {
 		const t = JSON.parse(raw ?? "null");
 		return { vi: Array.isArray(t?.vi) ? t.vi : [], en: Array.isArray(t?.en) ? t.en : [] };
