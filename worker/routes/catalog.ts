@@ -1,6 +1,7 @@
 import { Hono, type Context, type MiddlewareHandler } from "hono";
 import { ProductQuery, type ApiError } from "../../shared/contracts";
 import { getProduct, listCategories, listProducts } from "../db/catalog";
+import { OCCASIONS, suggestOutfit } from "../db/outfit";
 import type { Env } from "../env";
 
 export const catalog = new Hono<{ Bindings: Env }>();
@@ -22,6 +23,7 @@ const validLang: MiddlewareHandler = async (c, next) => {
 catalog.use("/categories", validLang);
 catalog.use("/products/by-id/:id", validLang);
 catalog.use("/products/:slug", validLang);
+catalog.use("/products/:id/outfit", validLang);
 
 catalog.get("/categories", async (c) => c.json(await listCategories(c.env.DB, lang(c))));
 
@@ -36,6 +38,15 @@ catalog.get("/products/by-id/:id", async (c) => {
 catalog.get("/products/:slug", async (c) => {
 	const p = await getProduct(c.env.DB, "slug", c.req.param("slug"), lang(c));
 	return p ? c.json(p) : notFound(c);
+});
+
+catalog.get("/products/:id/outfit", async (c) => {
+	const id = c.req.param("id");
+	const { color, occasion } = c.req.query();
+	if (occasion !== undefined && !OCCASIONS.includes(occasion)) return c.json<ApiError>({ error: "VALIDATION", details: [{ path: ["occasion"], message: `one of ${OCCASIONS.join(", ")}` }] }, 400);
+	const r = /^\d+$/.test(id) ? await suggestOutfit(c.env.DB, Number(id), { color, occasion, lang: lang(c) }) : null;
+	if (!r) return notFound(c);
+	return "invalid" in r ? c.json<ApiError>({ error: "VALIDATION", details: [{ path: ["color"], message: `one of ${r.invalid.join(", ")}` }] }, 400) : c.json(r);
 });
 
 catalog.get("/images/:key", async (c) => {

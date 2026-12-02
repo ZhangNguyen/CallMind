@@ -40,6 +40,12 @@ export const ProductDetail = ProductSummary.extend({
 });
 export type ProductDetail = z.infer<typeof ProductDetail>;
 
+export const Outfit = z.object({
+	base: ProductSummary,
+	items: z.array(z.object({ product: ProductSummary, color: z.string(), reason: z.string() })).max(3),
+});
+export type Outfit = z.infer<typeof Outfit>;
+
 // Query-string values arrive as strings, hence z.coerce.
 export const ProductQuery = z.object({
 	q: z.string().optional(),

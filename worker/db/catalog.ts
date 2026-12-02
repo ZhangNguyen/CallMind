@@ -13,16 +13,16 @@ const sizeRank = (s: string) => (LETTERS.includes(s) ? LETTERS.indexOf(s) : Numb
 const bySize = (a: string, b: string) => sizeRank(a) - sizeRank(b) || a.localeCompare(b);
 
 // English text falls back to Vietnamese when the _en column is NULL or empty.
-const loc = (en: boolean, col: string) => (en ? `COALESCE(NULLIF(${col}_en, ''), ${col})` : col);
+export const loc = (en: boolean, col: string) => (en ? `COALESCE(NULLIF(${col}_en, ''), ${col})` : col);
 
 const marks = (n: number) => Array(n).fill("?").join(",");
 
-type Row = { id: number; slug: string; name: string; category: string; gender: ProductSummary["gender"]; price: number };
-type VariantRow = { product_id: number; vi: string; color: string; color_hex: string; size: string; stock: number };
-type ImageRow = { product_id: number; color: string | null; url: string };
+export type Row = { id: number; slug: string; name: string; category: string; gender: ProductSummary["gender"]; price: number };
+export type VariantRow = { product_id: number; vi: string; color: string; color_hex: string; size: string; stock: number };
+export type ImageRow = { product_id: number; color: string | null; url: string };
 
 // Summary fields from one product's own variants and images (list and detail share this).
-function summarize(r: Row, vv: VariantRow[], images: ImageRow[]): ProductSummary {
+export function summarize(r: Row, vv: VariantRow[], images: ImageRow[]): ProductSummary {
 	const imgOf = (vi: string) => (images.find((i) => i.color === vi) ?? images.find((i) => i.color === null) ?? images[0])?.url ?? "";
 	const colors = new Map<string, { name: string; hex: string; image: string }>();
 	for (const v of vv) if (!colors.has(v.vi)) colors.set(v.vi, { name: v.color, hex: v.color_hex, image: imgOf(v.vi) });
