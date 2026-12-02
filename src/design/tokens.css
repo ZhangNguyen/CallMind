@@ -1,0 +1,135 @@
+/* CallMind design tokens, "Sợi chỉ" (spec §7.10). Rationale and contrast ratios: docs/design-system.md */
+@theme {
+	/* One calm background for the whole visit; it never changes or animates */
+	--color-mist: #ece9f2; /* page background */
+	--color-mist-floor: #f3f1f8; /* bottom of the page gradient */
+	--color-mist-word: #e2ddec; /* giant set word, hover fills (decorative) */
+	--color-paper: #ffffff; /* sheets: bag, checkout tag, inputs, print frames */
+	--color-ink: #1d1b1a; /* text, primary buttons, focus ring */
+	--color-ink-hover: #3a3633;
+	--color-muted: #5e5a57;
+	--color-line: #d9d4e3; /* decorative dividers only */
+	--color-line-strong: #76716d; /* control borders, 3:1 on mist and paper */
+	--color-neutral-soft: #e2ddec; /* neutral badge, secondary/ghost hover */
+
+	/* Accent belongs to the AI stylist: subtitles, "Stylist gợi ý", the asked size, the order code */
+	--color-accent: #002fa7;
+	--color-accent-hover: #002590;
+	--color-accent-soft: #e4e8f8;
+	--color-on-accent: #ffffff;
+
+	/* Brand dyes: the orb's threads and the number tags. Decorative unless paired below. */
+	--color-dye-coral: #ff5a4e;
+	--color-dye-saffron: #ffb321;
+	--color-dye-pink: #ff4fa3;
+	--color-dye-teal: #00b3a4;
+	--color-dye-cobalt: #2f5bff;
+	--color-dye-violet: #7b4dff;
+	/* Number tags (card positions 1, 2, 3, then repeat): fill + text, all AA */
+	--color-tag-1: #ff5a4e;
+	--color-on-tag-1: #1d1b1a;
+	--color-tag-2: #2f5bff;
+	--color-on-tag-2: #ffffff;
+	--color-tag-3: #ffb321;
+	--color-on-tag-3: #1d1b1a;
+	--color-reading: #fff0b8; /* checkout section being read back (with an accent bar) */
+
+	--color-focus: #1d1b1a;
+	--color-success: #18703d;
+	--color-success-soft: #e4f4ea;
+	--color-success-ink: #14612f;
+	--color-warning: #8a5a00;
+	--color-warning-soft: #fff3d4;
+	--color-warning-ink: #6e4700;
+	--color-danger: #b42318;
+	--color-danger-soft: #fde8e6;
+	--color-danger-ink: #9a1c12;
+
+	/* Fonts: both ship a Vietnamese subset on Google Fonts. Archivo is the variable font
+	   (wdth 62-125, wght 100-900): display text sets font-stretch per role (see design-system.md). */
+	--font-display: "Archivo", "Arial Narrow", ui-sans-serif, sans-serif;
+	--font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+	--font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace; /* tool-call code in the admin only */
+
+	/* Type scale (classic 12-72) plus the two display sizes of the stage.
+	   Display sizes keep >= 1.04 leading for stacked tone marks. */
+	--text-xs: 0.75rem;
+	--text-sm: 0.875rem;
+	--text-base: 1rem;
+	--text-lg: 1.125rem;
+	--text-xl: 1.3125rem;
+	--text-xl--line-height: 1.2;
+	--text-2xl: 1.5rem;
+	--text-2xl--line-height: 1.2;
+	--text-3xl: 2.25rem;
+	--text-3xl--line-height: 1.1;
+	--text-4xl: 3rem;
+	--text-4xl--line-height: 1.08;
+	--text-5xl: 4.5rem;
+	--text-5xl--line-height: 1.04;
+
+	/* Spacing: 4px base, use multiples (p-2 = 8px) */
+	--spacing: 0.25rem;
+
+	--radius-sm: 0.25rem; /* badges (tag shape) */
+	--radius-md: 0.375rem; /* buttons, inputs */
+	--radius-lg: 0.875rem; /* paper sheets, panels */
+
+	--shadow-sheet: 0 1px 0 rgb(40 12 60 / 0.06), 0 8px 24px -12px rgb(40 12 60 / 0.2);
+	--shadow-pop: 0 6px 16px rgb(40 12 60 / 0.14), 0 24px 48px -12px rgb(40 12 60 / 0.3);
+	--shadow-print: 0 24px 40px -20px rgb(40 12 60 / 0.5), 0 2px 6px rgb(40 12 60 / 0.14);
+
+	--duration-fast: 120ms;
+	--duration-base: 200ms;
+	--duration-slow: 320ms;
+	/* Stage motion (Task 11 helpers): orb flight, things out of / back into the orb, layout swaps */
+	--duration-travel: 700ms;
+	--duration-materialise: 900ms;
+	--duration-vanish: 480ms;
+	--duration-flip: 560ms;
+	--duration-zoom: 680ms;
+	--duration-word: 700ms;
+	--ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+	--ease-in: cubic-bezier(0.4, 0, 1, 1);
+}
+
+@layer base {
+	body {
+		background: linear-gradient(180deg, var(--color-mist) 0%, var(--color-mist-floor) 85%) fixed var(--color-mist);
+		color: var(--color-ink);
+	}
+}
+
+/* Every interactive control uses this; the offset keeps the ring readable on filled buttons */
+@utility focus-ring {
+	&:focus-visible {
+		outline: 2px solid var(--color-focus);
+		outline-offset: 2px;
+	}
+}
+
+/* Product photo as a white-bordered print (use with aspect-[2/3]). Photos are never tinted or blended.
+   Grey-sweep photos are exactly 2:3 and fill the frame; white-backdrop ones sit on the white border. */
+@utility print-frame {
+	position: relative;
+	background-color: var(--color-paper);
+	box-shadow: var(--shadow-print);
+	& > img {
+		position: absolute;
+		inset: 6px;
+		width: calc(100% - 12px);
+		height: calc(100% - 12px);
+		object-fit: contain;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}

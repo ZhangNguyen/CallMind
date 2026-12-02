@@ -41,6 +41,7 @@ Only numbers that were actually measured, with date and how. Update after every 
 | 2026-12-02 | 7 Orders API | Oversell (local) | 0: two concurrent orders for the last unit → `[201, 409]`, stock ends at 0, loser leaves no rows; stable over 8 runs; race path also forced deterministically (stock drained between read and write) | `npx vitest run worker/test/orders.create.test.ts` |
 | 2026-12-02 | 7 Orders API | D1 calls / tests | order = 2 D1 round trips (read batch: variants + call; write batch: order + items + stock updates, one transaction); 105/105 tests pass in 6.2 s (16 new) | `npx vitest run` |
 | 2026-12-02 | 8 Order lookup | Tests / D1 calls | 113/113 tests pass in 7.1 s (8 new); lookup = 1 D1 round trip (order + items batch); unknown code, wrong phone and missing phone return a byte-identical 404, so order existence does not leak | `npx vitest run` |
+| 2026-12-02 | 9 Design system | Accessibility / tests / photos | revised to the voice-first "Sợi chỉ" palette (owner decision 2026-12-02): every text pair meets WCAG AA on the lilac-mist background and on paper (body 5.69–17.16:1, stylist blue 8.91:1, number tags 5.17–9.58:1, control borders 4.02–4.82:1); focus ring on every control; global reduced-motion rule; photo backdrops sampled on all 751 images (88 pure white, rest #E5E4E3–#EDEAE9, all 663 grey ones 2:3) | node WCAG script, Pillow corner sampling, `npx vitest run`, `npx vite build` |
 
 ## Demo metrics (to measure on the deployed site, spec §10)
 
