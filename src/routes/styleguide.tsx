@@ -1,10 +1,13 @@
-// Dev/showcase route. Vietnamese literals are allowed here until Task 11b moves them to t().
+// Dev/showcase route. UI copy goes through t(); product fixtures stand in for catalog data (localized by the API later).
 import { AnimatePresence } from "motion/react";
 import { useEffect, useState, type ReactNode } from "react";
 import type { ProductSummary } from "../../shared/contracts";
 import { Badge, Button, ColorChips, Input, NumberTag, Price, ProductCard, Select, SizeStock } from "../design";
 import { useOrbAnchor } from "../stage/anchor";
+import { OrbStandIn } from "../stage/OrbStandIn";
 import { Materialise, Stage } from "../stage/Stage";
+import { useT } from "../i18n";
+import { LangToggle } from "../i18n/LangToggle";
 
 const product = (id: number, name: string, price: number, colors: [string, string, string][]): ProductSummary => ({
 	id,
@@ -25,8 +28,6 @@ const PRODUCTS = [
 ];
 // The spool and every demo thread share the ink token.
 const THREAD = "var(--color-ink)";
-const cardCopy = { label: (n: number, name: string, price: string) => `Mẫu ${n}: ${name}, ${price}` };
-const sizeCopy = { out: "hết", low: "chỉ còn 1", left: (n: number) => `còn ${n}`, asked: "Stylist đang hỏi size này" };
 const SIZES = [
 	{ size: "S", stock: 0 },
 	{ size: "M", stock: 1 },
@@ -43,43 +44,10 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 	);
 }
 
-/** Static stand-in for the yarn-ball orb (the canvas orb is Task 28). */
-function OrbStandIn() {
-	return (
-		<svg viewBox="0 0 120 120" className="size-24 overflow-visible md:size-28" aria-hidden="true">
-			<defs>
-				<radialGradient id="sg-orb-body" cx="38%" cy="32%" r="75%">
-					<stop offset="0" stopColor="#4a4643" />
-					<stop offset="0.55" stopColor={THREAD} />
-					<stop offset="1" stopColor="#000" />
-				</radialGradient>
-				<radialGradient id="sg-orb-shine" cx="36%" cy="30%" r="30%">
-					<stop offset="0" stopColor="#fff" stopOpacity="0.35" />
-					<stop offset="1" stopColor="#fff" stopOpacity="0" />
-				</radialGradient>
-				<clipPath id="sg-orb-clip">
-					<circle cx="60" cy="60" r="42" />
-				</clipPath>
-			</defs>
-			{/* soft floor shadow so the ball sits on the page */}
-			<ellipse cx="60" cy="110" rx="30" ry="5" fill={THREAD} opacity="0.12" />
-			<circle cx="60" cy="60" r="42" fill="url(#sg-orb-body)" />
-			{/* wound strands: thin, many angles, clipped to the ball so they read as wrapping */}
-			<g clipPath="url(#sg-orb-clip)" fill="none" stroke="#fff" strokeLinecap="round">
-				{[-62, -38, -14, 10, 34, 58, 82, 106, 130, 154].map((a, k) => (
-					<ellipse key={a} cx="60" cy="60" rx="42" ry={8 + (k % 4) * 7} transform={`rotate(${a} 60 60)`} strokeWidth={k % 3 ? 0.8 : 1.3} strokeOpacity={0.1 + (k % 3) * 0.06} />
-				))}
-			</g>
-			<circle cx="60" cy="60" r="42" fill="url(#sg-orb-shine)" />
-			<circle cx="60" cy="60" r="42" fill="none" stroke="#fff" strokeOpacity="0.08" />
-			{/* loose end of the yarn */}
-			<path d="M94 78 C104 86 104 98 96 104" fill="none" stroke={THREAD} strokeWidth="1.6" strokeLinecap="round" />
-		</svg>
-	);
-}
-
 /** Stage demo: cards out of the orb on threads, back into it, then a FLIP to a new order. */
 function StageDemo() {
+	const t = useT();
+	const cardCopy = { label: (n: number, name: string, price: string) => t("card.label", { n, name, price }) };
 	const setAnchor = useOrbAnchor.getState().set;
 	const [shown, setShown] = useState(true);
 	const [order, setOrder] = useState([0, 1, 2]);
@@ -101,7 +69,7 @@ function StageDemo() {
 				<div ref={setAnchor}>
 					<OrbStandIn />
 				</div>
-				<p className="text-sm text-muted">Stylist đang nói (quả cầu tĩnh, bản thật ở Task 28)</p>
+				<p className="text-sm text-muted">{t("sg.orbCaption")}</p>
 			</div>
 			<div className="mx-auto mt-8 grid max-w-3xl grid-cols-3 gap-4 md:gap-10">
 				<AnimatePresence
@@ -117,8 +85,8 @@ function StageDemo() {
 									product={PRODUCTS[p]}
 									position={slot + 1}
 									highlighted={pick === p}
-									badge={p === 1 ? "Stylist gợi ý" : undefined}
-									reason={p === 1 ? "Dáng ôm, hợp đi làm" : undefined}
+									badge={p === 1 ? t("badge.stylistPick") : undefined}
+									reason={p === 1 ? t("sg.reason") : undefined}
 									onPick={() => setPick(p)}
 									copy={cardCopy}
 								/>
@@ -137,10 +105,10 @@ function StageDemo() {
 						setShown(false);
 					}}
 				>
-					Phát lại hiệu ứng
+					{t("sg.replay")}
 				</Button>
 				<p className="text-sm text-muted" role="status">
-					{playing ? "Thẻ bay về quả cầu rồi bay ra lại" : ""}
+					{playing ? t("sg.replaying") : ""}
 				</p>
 			</div>
 		</div>
@@ -150,17 +118,23 @@ function StageDemo() {
 export default function Styleguide() {
 	const [color, setColor] = useState("xanh");
 	const [size, setSize] = useState<string>();
+	const t = useT();
+	const cardCopy = { label: (n: number, name: string, price: string) => t("card.label", { n, name, price }) };
+	const sizeCopy = { out: t("size.out"), low: t("size.low"), left: (n: number) => t("size.left", { n }), asked: t("size.asked") };
 	return (
 		<Stage>
 			<main className="mx-auto max-w-5xl px-4 pt-8 pb-20 md:px-10">
-				<h1 className="font-display text-4xl font-extrabold [font-stretch:62%]">Styleguide “Sợi chỉ”</h1>
-				<p className="mt-2 max-w-prose text-muted">Mọi thành phần giao diện ở mọi trạng thái, cùng hiệu ứng sân khấu. Thử thêm <code className="whitespace-nowrap">?motion=reduce</code>.</p>
+				<div className="flex flex-wrap items-start justify-between gap-4">
+					<h1 className="font-display text-4xl font-extrabold [font-stretch:62%]">{t("sg.title")}</h1>
+					<LangToggle />
+				</div>
+				<p className="mt-2 max-w-prose text-muted">{t("sg.lede")} <code className="whitespace-nowrap">?motion=reduce</code>.</p>
 
-				<Section title="Sân khấu">
+				<Section title={t("sg.stage")}>
 					<StageDemo />
 				</Section>
 
-				<Section title="Dải thẻ thu nhỏ">
+				<Section title={t("sg.strip")}>
 					<div className="flex gap-4">
 						{PRODUCTS.map((p, i) => (
 							<div key={p.id} className="w-16 md:w-20">
@@ -170,38 +144,38 @@ export default function Styleguide() {
 					</div>
 				</Section>
 
-				<Section title="Nút">
+				<Section title={t("sg.buttons")}>
 					<div className="flex flex-col gap-4">
 						{(["primary", "secondary", "ghost"] as const).map((v) => (
 							<div key={v} className="flex flex-wrap items-center gap-3">
-								<Button variant={v} size="sm">Nhỏ</Button>
-								<Button variant={v}>Vừa</Button>
-								<Button variant={v} size="lg">Lớn</Button>
-								<Button variant={v} loading>Đang xử lý</Button>
-								<Button variant={v} disabled>Tắt</Button>
+								<Button variant={v} size="sm">{t("sg.small")}</Button>
+								<Button variant={v}>{t("sg.medium")}</Button>
+								<Button variant={v} size="lg">{t("sg.large")}</Button>
+								<Button variant={v} loading>{t("sg.loading")}</Button>
+								<Button variant={v} disabled>{t("sg.off")}</Button>
 							</div>
 						))}
 					</div>
 				</Section>
 
-				<Section title="Ô nhập">
+				<Section title={t("sg.inputs")}>
 					<div className="grid gap-6 md:grid-cols-2">
-						<Input label="Họ tên" placeholder="Nguyễn Văn A" />
-						<Input label="Số điện thoại" hint="10 số, bắt đầu bằng 0" inputMode="tel" />
-						<Input label="Địa chỉ" error="Vui lòng nhập địa chỉ" />
-						<Input label="Mã đơn" value="CM-2412" disabled readOnly />
-						<Select label="Tỉnh/thành" options={[{ value: "hcm", label: "TP. Hồ Chí Minh" }, { value: "hn", label: "Hà Nội" }]} />
-						<Select label="Giao hàng" hint="Miễn phí từ 500.000 ₫" error="Chọn cách giao" options={[{ value: "std", label: "Tiêu chuẩn" }]} />
+						<Input label={t("sg.name")} placeholder={t("sg.namePlaceholder")} />
+						<Input label={t("sg.phone")} hint={t("sg.phoneHint")} inputMode="tel" />
+						<Input label={t("sg.address")} error={t("sg.addressError")} />
+						<Input label={t("sg.orderCode")} value="CM-2412" disabled readOnly />
+						<Select label={t("sg.province")} options={[{ value: "hcm", label: t("sg.hcm") }, { value: "hn", label: t("sg.hanoi") }]} />
+						<Select label={t("sg.delivery")} hint={t("sg.deliveryHint")} error={t("sg.deliveryError")} options={[{ value: "std", label: t("sg.standard") }]} />
 					</div>
 				</Section>
 
-				<Section title="Nhãn, giá, số thứ tự">
+				<Section title={t("sg.tags")}>
 					<div className="flex flex-wrap items-center gap-3">
-						<Badge>Mới</Badge>
-						<Badge tone="accent">Stylist gợi ý</Badge>
-						<Badge tone="success">Còn hàng</Badge>
-						<Badge tone="warning">Sắp hết</Badge>
-						<Badge tone="danger">Hết hàng</Badge>
+						<Badge>{t("badge.new")}</Badge>
+						<Badge tone="accent">{t("badge.stylistPick")}</Badge>
+						<Badge tone="success">{t("badge.inStock")}</Badge>
+						<Badge tone="warning">{t("badge.low")}</Badge>
+						<Badge tone="danger">{t("badge.out")}</Badge>
 					</div>
 					<div className="mt-4 flex flex-wrap items-center gap-6">
 						<Price value={479000} />
@@ -215,9 +189,9 @@ export default function Styleguide() {
 					</div>
 				</Section>
 
-				<Section title="Màu và size">
-					<ColorChips aria-label="Màu" colors={PRODUCTS[0].colors} value={color} onPick={setColor} />
-					<SizeStock aria-label="Size" className="mt-4" sizes={SIZES} value={size} asked="L" onPick={setSize} copy={sizeCopy} />
+				<Section title={t("sg.colorSize")}>
+					<ColorChips aria-label={t("color.label")} colors={PRODUCTS[0].colors} value={color} onPick={setColor} />
+					<SizeStock aria-label={t("size.label")} className="mt-4" sizes={SIZES} value={size} asked="L" onPick={setSize} copy={sizeCopy} />
 				</Section>
 			</main>
 		</Stage>
