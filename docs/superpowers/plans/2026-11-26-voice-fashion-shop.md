@@ -71,7 +71,8 @@
 | 13 | Stage shell (top bar, dock, bag, typed line) + welcome | shop | 11, 12 |
 | 14 | ~~Listing + search page~~ dropped 2026-12-02 | — | — |
 | 15 | Results + focus views | shop | 13 |
-| 16 | Outfit + bag + checkout card | shop | 15 |
+| 15b | Search ranking: BM25 (FTS5) + Jev rerank, stage paging by 3 | API + shop | 15 |
+| 16 | Outfit + bag + checkout card | shop | 15b |
 | 17 | Order success + order lookup | shop | 16 |
 | 18 | Admin API: auth + stats | admin | 8 |
 | 19 | Admin API: products + image upload | admin | 18 |
@@ -414,6 +415,25 @@ Dropped by owner decision 2026-12-02 (spec §7.10): the voice-first stage has no
 - [ ] **Step 2:** Implement. Tests PASS. Commit `feat(shop): results and focus views`.
 
 **Bạn kiểm tra:** gõ "so mi trang" ở ô Gõ → 3 thẻ bay ra; chạm thẻ 2, đổi màu đen, chọn size L, bấm "Thêm vào túi" → ảnh bay vào túi.
+
+### Task 15b: Search ranking: BM25 (FTS5) + Jev rerank, stage paging by 3
+
+Spec §7.11. Owner decision 2026-12-02 after "sơ mi trắng" / "quần jean" returned unrelated products.
+
+**Files:** Create `migrations/0003_search_fts.sql`, `worker/lib/rerank.ts`, `worker/test/catalog.rank.test.ts`, `worker/test/rerank.test.ts`; Modify `seed/build.ts` (fill `title`/FTS rows), `worker/db/catalog.ts`, `worker/env.ts`, `wrangler.jsonc` (`vars`), `.dev.vars.example`, `src/shop/stage/{store,actions}.ts` + `stage.test.ts`, `src/shop/views/Results.tsx` (+ test if the "more" line changes)
+
+**Interfaces:**
+- `products_fts` (FTS5, columns `title`, `body`, rowid = `products.id`), filled by the seed; `title` = `normalizeVi(name + name_en + category vi/en)`, `body` = `search_text`. **VERIFY** FTS5 + `bm25()` on local D1 first (a 3-line spike), before writing the rest.
+- `listProducts` with `q`: SQL = filters + `products_fts MATCH ?` (OR-ed accent-stripped words, quoted so user text cannot inject FTS syntax) `ORDER BY bm25(products_fts, 10, 1) LIMIT 30`, then `rerank(env, q, candidates)`; `total` = items kept. Without `q`: unchanged.
+- `rerank(env, query, candidates) → { items, path: 'jev'|'bm25' }` in `worker/lib/rerank.ts`: one OpenRouter Decisions request (`POST https://openrouter.ai/api/alpha/decisions`, model `env.JEV_MODEL`) with one yes/no question per candidate over its text **and one photo** (the matched colour's image, else the first; when `JEV_IMAGES="1"`). Photo as the public absolute URL in prod; when the request origin is localhost, read the file through the static assets and send a base64 data URL. Keep `p ≥ Number(env.JEV_MIN_SCORE)`, sort by `p` desc. Request/response JSON shape, including how an image part is passed, is **VERIFY** (docs + one owner call with the real key); keep the shape in one function so a doc change is one edit. Fallback (no key, non-2xx, bad JSON, `AbortSignal.timeout(Number(env.JEV_TIMEOUT_MS))`) → BM25 order, first 12, `path: 'bm25'`. Log `path`, ms and `usage.cost`.
+- `Env`: `OPENROUTER_API_KEY` (secret, optional locally), `JEV_MODEL="typesafe/jev-1.14"`, `JEV_MIN_SCORE="0.5"`, `JEV_IMAGES="1"`, `JEV_TIMEOUT_MS="6000"`.
+- Stage: `results.page` becomes a number (0, 1, 2, …); `showMore()` moves to the next 3 while any are left; `results.items` keeps everything the API returned. The "Còn N mẫu nữa" line counts what is left after the current page.
+
+- [ ] **Step 1:** FTS5 spike on local D1 (create table, insert 2 rows, `MATCH` + `bm25`). Record the result in the report.
+- [ ] **Step 2:** Failing tests: `bm25 ranks a name match above a description-only match` ("so mi trang": a white shirt before a skirt whose description says "áo sơ mi"); `quan jean puts jeans first`; `filters still apply with q`; `user text with FTS syntax (quotes, *, OR) does not error`; `rerank keeps only candidates above the threshold, best first` (mock fetch); `rerank falls back to bm25 order on timeout / error / no key`; `rerank sends one photo per candidate (matched colour) and none when JEV_IMAGES=0`; `showMore pages by 3 until none are left`.
+- [ ] **Step 3:** Implement. Rebuild the seed (`npm run seed:build`), apply `migrations/0003` and the seed to local D1. Tests PASS. Commit `feat(api): bm25 search with jev rerank`.
+
+**Bạn kiểm tra:** điền `OPENROUTER_API_KEY` vào `.dev.vars`, chạy lại dev, gõ "sơ mi trắng", "quần jean" và một câu hỏi về hình dáng ("áo thun cổ tròn kẻ sọc"): 3 thẻ đầu đúng loại đồ. Xem thời gian mỗi lần tìm trong log. Xoá key đi: tìm kiếm vẫn chạy (thứ tự BM25).
 
 ### Task 16: Outfit + bag + checkout card
 

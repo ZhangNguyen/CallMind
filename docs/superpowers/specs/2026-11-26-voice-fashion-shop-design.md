@@ -81,8 +81,8 @@ Vite + React + TypeScript, `@cloudflare/vite-plugin`, `wrangler.jsonc`, Hono, D1
 
 | Tool | Kind | Effect |
 |---|---|---|
-| `search_products(query?, category?, gender?, color?, size?, min_price?, max_price?, occasion?, season?)` | data+UI | API search; returns up to 6 with positions; shows positions 1–3 on the stage plus the count of the rest; each card shows the image of the colour that matched the `color` filter (the API's `image` is the first colour). Need-based questions map to filters/tags ("mùa đông" → `season: "mua-dong"`) |
-| `show_more()` | UI | replaces cards 1–3 with positions 4–6 of the last search (never more than 3 cards on screen); error text if there are none |
+| `search_products(query?, category?, gender?, color?, size?, min_price?, max_price?, occasion?, season?)` | data+UI | API search (BM25 + Jev rerank, §7.11); returns every match above the threshold with positions; shows positions 1–3 on the stage plus the count of the rest; each card shows the image of the colour that matched the `color` filter (the API's `image` is the first colour). Need-based questions map to filters/tags ("mùa đông" → `season: "mua-dong"`) |
+| `show_more()` | UI | replaces the 3 cards on screen with the next 3 of the last search (never more than 3 cards on screen); error text if there are none |
 | `suggest_outfit(product_id, color?, occasion?)` | data+UI | outfit endpoint (§7.8); shows the base item plus up to 3 partners on the stage with positions; returns compact list with a short reason per partner |
 | `get_product(product_id)` | data+UI | focuses that product on the stage; returns colors, sizes, stock per variant |
 | `check_stock(product_id, color, size)` | data | returns stock for one variant |
@@ -166,6 +166,17 @@ Owner decision 2026-12-02: voice-first "Sợi chỉ" UI, chosen after three prot
 - **Tool log:** not shown to shoppers; stored with the call and shown in the admin call detail (feature 5).
 - **Quality floor:** native controls; a polite live region for what appears and each full sentence (subtitles are `aria-hidden`); reduced motion = fades only and a still orb; 375–1440 px; 60 fps target; no new npm dependencies.
 - The admin stays a conventional UI.
+
+### 7.11 Search ranking: BM25 + Jev rerank (owner decision 2026-12-02)
+The first search (substring `LIKE` per word, newest first) returned products that only mention a word in their description or colour list ("sơ mi trắng" → skirts whose description says "phối với áo sơ mi"). Replaced by two stages, used by the typed search, the voice `search_products` tool and the replay alike:
+1. **BM25 (D1 FTS5).** A `products_fts` table over two accent-stripped columns: `title` (VI + EN names and category) and `body` (the existing `search_text`). Query words are accent-stripped with `normalizeVi` and OR-ed; rank with `bm25(products_fts, 10, 1)` (title weighs 10× body). The structured filters (category, gender, price, colour, size, occasion, season) apply in the same SQL. Keep the **top 30** candidates.
+2. **Jev rerank (OpenRouter).** Model `typesafe/jev-1.14` (var `JEV_MODEL`) through OpenRouter's Decisions API. One yes/no question per candidate ("does this product match what the shopper asked for?") over the candidate's text (name, category, colours, material, fit, tags, short description) **and its photo** (owner decision 2026-12-02: shoppers may ask about looks — "cổ tròn", "kẻ sọc", "dáng rộng" — that only the photo shows). One photo per candidate: the colour the shopper asked for, else the first (`public/products/*.webp`, ~800×1200, ~44 kB). In prod the photo goes as its public URL; on localhost (not reachable from OpenRouter) as a base64 data URL. Var `JEV_IMAGES` (`"1"`/`"0"`) turns photos off without a code change. OpenRouter notes that requests with images run in Jev's long-context mode (slower), so the timeout is a var (`JEV_TIMEOUT_MS`, start 6000) and latency is measured in `docs/cv-metrics.md`. Owner: Jev handles Vietnamese well. Keep candidates whose probability ≥ `JEV_MIN_SCORE` (var, start 0.5, tuned on a small VI query set), sorted by probability. The API returns all of them.
+- **Fallback:** no `OPENROUTER_API_KEY`, an error, or no answer within `JEV_TIMEOUT_MS` → the BM25 order (top 12), so search never breaks; the worker logs which path ran.
+- **No text query** (filters only) → no BM25, no Jev; filters + newest as before.
+- **Stage paging:** the stage still shows 3 cards at a time; "xem thêm" / `show_more()` moves to the next 3 until none are left (replaces the old "≤ 6, two pages").
+- **Secrets/vars:** `OPENROUTER_API_KEY` is a secret (`.dev.vars` locally, `wrangler secret put` in prod; the owner sets it). `JEV_MODEL`, `JEV_MIN_SCORE` are `vars`.
+- The Decisions API is marked alpha by OpenRouter: the exact request and response JSON are **VERIFY** items, checked against the OpenRouter Jev docs and one real call by the owner before the client is finalised.
+- Admin product edit (Task 19) keeps `products_fts` in sync, like `search_text`.
 
 ## 8. Left to the builder
 Visual style follows §7.10 and `docs/design-system.md`; component breakdown inside views, seed product names and descriptions (300 products across 10 categories per §7.9, Vietnamese and English, realistic VND prices, tags per §7.8; source data and photos per §9.1), copy text outside the persona prompt.
