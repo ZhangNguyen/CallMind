@@ -1,10 +1,13 @@
+import { AnimatePresence } from "motion/react";
 import { useRef } from "react";
 import { useCart } from "../../cart/store";
 import { translate } from "../../i18n";
 import { api } from "../../lib/api";
 import { Stage } from "../../stage/Stage";
 import { actions } from "../stage/actions";
-import { useStage } from "../stage/store";
+import { useStage, type StageState } from "../stage/store";
+import { Focus } from "../views/Focus";
+import { onStage, Results } from "../views/Results";
 import { Welcome } from "../views/Welcome";
 import { Announcer, announce } from "./Announcer";
 import { BagSheet } from "./BagSheet";
@@ -23,9 +26,42 @@ async function typedSearch(text: string) {
 	}
 }
 
+/** Which cards are on stage. A focus on one of them keeps them (they FLIP to the contact strip); any other change is a new scene. */
+function sceneOf(s: StageState): string {
+	const ids = onStage(s.results).map((p) => p.id);
+	if (s.view === "results" || (s.view === "focus" && s.focus && ids.includes(s.focus.product.id))) return `cards:${ids}`;
+	return s.view === "focus" ? `focus:${s.focus?.product.id}` : s.view;
+}
+
+/**
+ * The only place the stage choreography is built: a new scene waits until every card of the leaving one
+ * has gone back into the orb (Materialise exit), then its own cards come out.
+ */
+function Scenes() {
+	// state goes down as props, so a leaving scene keeps showing what it showed while it flies back
+	const stage = useStage();
+	const { view, results, highlighted, focus } = stage;
+	const key = sceneOf(stage);
+	const cards = key.startsWith("cards:");
+	return (
+		<AnimatePresence mode="wait">
+			<div key={key} className="flex min-h-full flex-col justify-center gap-5.5 py-4">
+				{view === "welcome" ? (
+					<Welcome />
+				) : (
+					<>
+						{cards && results && <Results results={results} highlighted={highlighted} focusId={focus?.product.id} />}
+						{view === "focus" && focus && <Focus key={focus.product.id} focus={focus} fromCard={cards} />}
+						{!cards && view !== "focus" && <div data-view={view} /* views arrive in Tasks 16-17 */ />}
+					</>
+				)}
+			</div>
+		</AnimatePresence>
+	);
+}
+
 /** The one stage for the whole visit: mist background (body, never changes), set word, top bar, the current view, dock. */
 export function StageShell() {
-	const view = useStage((s) => s.view);
 	const bagOpen = useCart((s) => s.open);
 	const bagRef = useRef<HTMLButtonElement>(null);
 	return (
@@ -35,7 +71,7 @@ export function StageShell() {
 			<div className="relative flex h-dvh flex-col">
 				<TopBar bagRef={bagRef} />
 				<main className="relative min-h-0 flex-1 overflow-auto px-4 md:px-10">
-					{view === "welcome" ? <Welcome /> : <div data-view={view} /* views arrive in Tasks 15-17 */ />}
+					<Scenes />
 				</main>
 				<Dock onType={typedSearch} />
 			</div>

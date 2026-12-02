@@ -1,13 +1,61 @@
-import type { Ref } from "react";
+import { animate, m, useReducedMotionConfig } from "motion/react";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import { formatVnd } from "../../../shared/rules";
 import { useCart } from "../../cart/store";
 import { useT } from "../../i18n";
 import { LangToggle } from "../../i18n/LangToggle";
+import { orbAnchor } from "../../stage/anchor";
 import { pill } from "./TypeLine";
 
+type Flight = { at: number; src: string; from: DOMRect; dx: number; dy: number };
+
+/**
+ * Every cart add (tap, voice, replay) flies the photo from the focus photo, or from the orb when none is on
+ * stage, into the bag, which then bumps. Reduced motion: no flight, the count just updates.
+ */
+function useFlight(bag: RefObject<HTMLButtonElement | null>) {
+	const at = useCart((s) => s.lastAddedAt);
+	const seen = useRef(at);
+	const reduce = useReducedMotionConfig() ?? false;
+	const [flight, setFlight] = useState<Flight>();
+	useEffect(() => {
+		const line = useCart.getState().lastAdded;
+		if (at === seen.current) return;
+		seen.current = at;
+		if (!line || !bag.current || reduce) return;
+		const { x, y } = orbAnchor();
+		const from = document.querySelector("[data-focus-photo]")?.getBoundingClientRect() ?? new DOMRect(x - 40, y - 60, 80, 120);
+		const to = bag.current.getBoundingClientRect();
+		setFlight({ at, src: line.image, from, dx: to.left + to.width / 2 - (from.left + from.width / 2), dy: to.top + to.height / 2 - (from.top + from.height / 2) });
+	}, [at, bag, reduce]);
+	if (!flight) return null;
+	const { from, dx, dy } = flight;
+	// arc up, then down into the pill (prototype values: 720 ms, shrink to ~32 px tall)
+	return createPortal(
+		<m.img
+			key={flight.at}
+			data-flight
+			src={flight.src}
+			alt=""
+			className="pointer-events-none fixed z-35 bg-paper object-contain p-1 shadow-print"
+			style={{ left: from.left, top: from.top, width: from.width, height: from.height }}
+			initial={{ x: 0, y: 0, scale: 1, rotate: 0, opacity: 1 }}
+			animate={{ x: [0, dx * 0.4, dx], y: [0, dy * 0.4 - 60, dy], scale: [1, 0.6, 32 / (from.height || 120)], rotate: [0, -10, -20], opacity: [1, 1, 0.4] }}
+			transition={{ duration: 0.72, ease: [0.5, 0, 0.2, 1], times: [0, 0.45, 1] }}
+			onAnimationComplete={() => {
+				setFlight(undefined);
+				if (bag.current) animate(bag.current, { scale: [1, 1.14, 1], rotate: [0, -4, 0] }, { duration: 0.42 });
+			}}
+		/>,
+		document.body,
+	);
+}
+
 /** Wordmark, VI/EN and the bag pill (count tag + subtotal) that opens the bag sheet. */
-export function TopBar({ bagRef }: { bagRef: Ref<HTMLButtonElement> }) {
+export function TopBar({ bagRef }: { bagRef: RefObject<HTMLButtonElement | null> }) {
 	const t = useT();
+	const flight = useFlight(bagRef);
 	const n = useCart((s) => s.lines.reduce((sum, l) => sum + l.qty, 0));
 	const total = formatVnd(useCart((s) => s.subtotal()));
 	const open = useCart((s) => s.open);
@@ -31,6 +79,7 @@ export function TopBar({ bagRef }: { bagRef: Ref<HTMLButtonElement> }) {
 					<span className="inline-grid h-7 min-w-7 place-items-center rounded-full bg-tag-1 px-1.5 font-display text-base leading-none font-extrabold text-on-tag-1 [font-stretch:75%]">{n}</span>
 				</button>
 			</div>
+			{flight}
 		</header>
 	);
 }
