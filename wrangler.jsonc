@@ -28,6 +28,10 @@
 	"vars": {
 		"VOICE_MODEL": "gpt-realtime-2.1",
 		"VOICE_NAME": "marin",
-		"SUMMARY_MODEL": "gpt-4o-mini"
+		"SUMMARY_MODEL": "gpt-4o-mini",
+		"JEV_MODEL": "typesafe/jev-1.14",
+		"JEV_MIN_SCORE": "0.5",
+		"JEV_IMAGES": "1",
+		"JEV_TIMEOUT_MS": "6000"
 	}
 }

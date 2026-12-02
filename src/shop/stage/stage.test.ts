@@ -18,22 +18,25 @@ beforeEach(() => {
 });
 
 describe("stage actions", () => {
-	it("showResults keeps 6, shows 3 and uses the image of the matched colour", () => {
+	it("showResults keeps everything, shows 3 and uses the image of the matched colour", () => {
 		actions.showResults(items(9), { color: "den", word: "áo" });
 		const s = useStage.getState();
 		expect(s.view).toBe("results");
-		expect(s.results?.items).toHaveLength(6);
+		expect(s.results?.items).toHaveLength(9);
 		expect(s.results?.page).toBe(0);
 		expect(s.results?.images[1]).toBe("black1.webp");
 		actions.showResults(items(2), { color: "Hồng", word: "x" });
 		expect(useStage.getState().results?.images[1]).toBe("default1.webp");
 	});
 
-	it("showMore replaces 1–3 with 4–6 once and then returns false", () => {
-		actions.showResults(items(6), { word: "x" });
+	it("showMore pages by 3 until none are left", () => {
+		actions.showResults(items(8), { word: "x" });
 		expect(actions.showMore()).toBe(true);
 		expect(useStage.getState().results?.page).toBe(1);
+		expect(actions.showMore()).toBe(true);
+		expect(useStage.getState().results?.page).toBe(2);
 		expect(actions.showMore()).toBe(false);
+		expect(useStage.getState().results?.page).toBe(2);
 		actions.showResults(items(3), { word: "x" });
 		expect(actions.showMore()).toBe(false);
 	});

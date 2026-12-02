@@ -17,17 +17,16 @@ function visibleCount() {
 
 export const actions = {
 	showResults(items: ProductSummary[], opts: { color?: string; word: string }) {
-		const kept = items.slice(0, 6);
 		const images = Object.fromEntries(
-			kept.map((p) => [p.id, (opts.color ? p.colors.find((c) => sameName(c.name, opts.color!))?.image : undefined) ?? p.image]),
+			items.map((p) => [p.id, (opts.color ? p.colors.find((c) => sameName(c.name, opts.color!))?.image : undefined) ?? p.image]),
 		);
-		set({ view: "results", results: { items: kept, page: 0, images }, highlighted: null, focus: null, word: opts.word.slice(0, 24), bloomAt: Date.now() });
+		set({ view: "results", results: { items, page: 0, images }, highlighted: null, focus: null, word: opts.word.slice(0, 24), bloomAt: Date.now() });
 	},
 
 	showMore(): boolean {
 		const { results } = get();
-		if (!results || results.page === 1 || results.items.length <= PAGE) return false;
-		set({ results: { ...results, page: 1 }, highlighted: null });
+		if (!results || (results.page + 1) * PAGE >= results.items.length) return false;
+		set({ results: { ...results, page: results.page + 1 }, highlighted: null });
 		return true;
 	},
 

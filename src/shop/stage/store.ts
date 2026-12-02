@@ -15,7 +15,7 @@ export interface CheckoutCard {
 
 export interface StageState {
 	view: View;
-	results: { items: ProductSummary[]; page: 0 | 1; images: Record<number, string> } | null;
+	results: { items: ProductSummary[]; page: number; images: Record<number, string> } | null;
 	highlighted: number | null;
 	focus: { product: ProductDetail; color: string; askedSize?: string } | null;
 	outfit: Outfit | null;

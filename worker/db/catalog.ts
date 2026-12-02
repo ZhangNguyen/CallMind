@@ -1,5 +1,7 @@
 import type { ProductDetail, ProductQuery, ProductSummary } from "../../shared/contracts";
 import { normalizeVi } from "../../shared/rules";
+import type { Env } from "../env";
+import { rerank, type Candidate } from "../lib/rerank";
 
 const ORDER_BY = {
 	newest: "p.created_at DESC, p.id DESC",
@@ -36,17 +38,28 @@ export function summarize(r: Row, vv: VariantRow[], images: ImageRow[]): Product
 	};
 }
 
-export async function listProducts(db: D1Database, q: ProductQuery): Promise<{ items: ProductSummary[]; total: number }> {
+const CANDIDATES = 30;
+
+// tags is JSON {vi, en}; a null or malformed row (admin-created) must not break search.
+function parseTags(raw: string | null): { vi: string[]; en: string[] } {
+	try {
+		const t = JSON.parse(raw ?? "null");
+		return { vi: Array.isArray(t?.vi) ? t.vi : [], en: Array.isArray(t?.en) ? t.en : [] };
+	} catch {
+		return { vi: [], en: [] };
+	}
+}
+
+export async function listProducts(env: Env, q: ProductQuery, origin = ""): Promise<{ items: ProductSummary[]; total: number }> {
+	const db = env.DB;
 	const en = q.lang === "en";
 	const where = ["p.is_active = 1"];
 	const args: (string | number)[] = [];
 	const variantExists = (cond: string) => `EXISTS (SELECT 1 FROM variants v WHERE v.product_id = p.id AND ${cond})`;
 
-	// Each word costs one bound param and D1 allows 100 per query, so cap the words.
-	for (const w of normalizeVi(q.q ?? "").split(" ").filter(Boolean).slice(0, 8)) {
-		where.push("p.search_text LIKE ? ESCAPE '!'");
-		args.push(`%${w.replace(/[!%_]/g, "!$&")}%`);
-	}
+	// Words become quoted FTS5 phrases (embedded quotes doubled) so user text cannot inject FTS syntax; a word with no letter or digit is dropped.
+	const words = normalizeVi(q.q ?? "").split(" ").filter((w) => /[a-z0-9]/.test(w)).slice(0, 8);
+	const match = words.map((w) => `"${w.replaceAll('"', '""')}"`).join(" OR ");
 	if (q.category) (where.push("c.slug = ?"), args.push(q.category));
 	if (q.gender) (where.push("p.gender = ?"), args.push(q.gender));
 	if (q.min_price !== undefined) (where.push("p.price >= ?"), args.push(q.min_price));
@@ -63,17 +76,27 @@ export async function listProducts(db: D1Database, q: ProductQuery): Promise<{ i
 		args.push(...names);
 	}
 
-	const from = `FROM products p JOIN categories c ON c.id = p.category_id WHERE ${where.join(" AND ")}`;
-	const [page, count] = await db.batch<Row & { total?: number }>([
-		db
-			.prepare(
-				`SELECT p.id, p.slug, ${loc(en, "p.name")} AS name, ${loc(en, "c.name")} AS category, p.gender, p.price ${from} ORDER BY ${ORDER_BY[q.sort ?? "newest"]} LIMIT ? OFFSET ?`,
-			)
-			.bind(...args, q.limit, (q.page - 1) * q.limit),
-		db.prepare(`SELECT COUNT(*) AS total ${from}`).bind(...args),
-	]);
-	const rows = page.results as Row[];
-	const total = (count.results[0] as { total: number }).total;
+	const cols = `p.id, p.slug, ${loc(en, "p.name")} AS name, ${loc(en, "c.name")} AS category, p.gender, p.price`;
+	const join = `JOIN categories c ON c.id = p.category_id`;
+	let rows: Row[];
+	let total: number;
+	if (match) {
+		// BM25 candidates (title weighs 10x body); sort/page/limit apply after the rerank. shortcut: ignores q.sort, ranking is the order.
+		const found = await db
+			.prepare(`SELECT ${cols} FROM products_fts JOIN products p ON p.id = products_fts.rowid ${join} WHERE products_fts MATCH ? AND ${where.join(" AND ")} ORDER BY bm25(products_fts, 10, 1) LIMIT ${CANDIDATES}`)
+			.bind(match, ...args)
+			.all<Row>();
+		rows = found.results;
+		total = rows.length;
+	} else {
+		const from = `FROM products p ${join} WHERE ${where.join(" AND ")}`;
+		const [page, count] = await db.batch<Row & { total?: number }>([
+			db.prepare(`SELECT ${cols} ${from} ORDER BY ${ORDER_BY[q.sort ?? "newest"]} LIMIT ? OFFSET ?`).bind(...args, q.limit, (q.page - 1) * q.limit),
+			db.prepare(`SELECT COUNT(*) AS total ${from}`).bind(...args),
+		]);
+		rows = page.results as Row[];
+		total = (count.results[0] as { total: number }).total;
+	}
 	if (!rows.length) return { items: [], total };
 
 	const ids = rows.map((r) => r.id);
@@ -87,7 +110,24 @@ export async function listProducts(db: D1Database, q: ProductQuery): Promise<{ i
 	const images = imgs.results as ImageRow[];
 
 	const items = rows.map((r) => summarize(r, variants.filter((v) => v.product_id === r.id), images.filter((i) => i.product_id === r.id)));
-	return { items, total };
+	if (!match) return { items, total };
+
+	// Jev reads Vietnamese and English text, so send both languages of the fields that describe the product.
+	const { results: extra } = await db
+		.prepare(`SELECT id, name, name_en, description, material, fit, tags FROM products WHERE id IN (${marks(ids.length)})`)
+		.bind(...ids)
+		.all<{ id: number; name: string; name_en: string; description: string | null; material: string | null; fit: string | null; tags: string | null }>();
+	const wantColor = q.color ? normalizeVi(q.color) : "";
+	const candidates = items.map((it): Candidate & { it: ProductSummary } => {
+		const x = extra.find((e) => e.id === it.id)!;
+		const tags = parseTags(x.tags);
+		const colors = variants.filter((v) => v.product_id === it.id);
+		const text = [x.name, x.name_en, `category: ${it.category}`, `colours: ${[...new Set(colors.map((v) => v.color))].join(", ")}`, x.material, x.fit, [...tags.vi, ...tags.en].join(", "), x.description?.slice(0, 200)].filter(Boolean).join(" | ");
+		const image = it.colors.find((c) => wantColor && normalizeVi(c.name) === wantColor)?.image ?? it.image;
+		return { id: it.id, text, image: image || undefined, it };
+	});
+	const kept = (await rerank(env, q.q!, candidates, origin)).items.map((c) => c.it);
+	return { items: kept.slice((q.page - 1) * q.limit, q.page * q.limit), total: kept.length };
 }
 
 type DetailRow = Row & { description: string | null; material: string | null; fit: string | null; occasions: string; seasons: string; formality: number; pattern: ProductDetail["pattern"] };

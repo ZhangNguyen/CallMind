@@ -18,7 +18,7 @@ import { TopBar } from "./TopBar";
 /** Until voice exists (and when voice is paused, spec §7.5) a typed line runs the same search. */
 async function typedSearch(text: string) {
 	try {
-		const { items } = await api.listProducts({ q: text, page: 1, limit: 6 });
+		const { items } = await api.listProducts({ q: text, page: 1, limit: 48 });
 		actions.showResults(items, { word: text });
 		announce(translate("search.found", { n: items.length, q: text }));
 	} catch {

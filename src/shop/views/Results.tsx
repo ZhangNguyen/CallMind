@@ -41,7 +41,7 @@ export function Results({ results, highlighted, focusId }: Props) {
 	const t = useT();
 	const strip = focusId !== undefined;
 	const cards = onStage(results);
-	const more = results.page === 0 ? results.items.length - PAGE : 0;
+	const more = Math.max(0, results.items.length - (results.page + 1) * PAGE);
 	const copy = { label: (n: number, name: string, price: string) => t("card.label", { n, name, price }) };
 	return (
 		<>

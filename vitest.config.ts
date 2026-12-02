@@ -10,7 +10,8 @@ export default defineConfig({
 				plugins: [
 					cloudflareTest({
 						wrangler: { configPath: "./wrangler.jsonc" },
-						miniflare: { bindings: { TEST_MIGRATIONS: migrations } },
+						// The real key in .dev.vars must never reach tests: they would call paid Jev and break the BM25-path tests.
+						miniflare: { bindings: { TEST_MIGRATIONS: migrations, OPENROUTER_API_KEY: "" } },
 					}),
 				],
 				test: { name: "worker", include: ["worker/**/*.test.ts"] },

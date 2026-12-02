@@ -6,8 +6,13 @@ export interface Env {
 	OPENAI_API_KEY: string;
 	ADMIN_PASSWORD: string;
 	ADMIN_SESSION_SECRET: string;
+	OPENROUTER_API_KEY?: string; // optional: without it search ranks by BM25 only
 	// Plain vars from wrangler.jsonc
 	VOICE_MODEL: string;
 	VOICE_NAME: string;
 	SUMMARY_MODEL: string;
+	JEV_MODEL: string;
+	JEV_MIN_SCORE: string;
+	JEV_IMAGES: string; // "1" sends one photo per candidate
+	JEV_TIMEOUT_MS: string;
 }

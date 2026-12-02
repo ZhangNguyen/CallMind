@@ -9,7 +9,7 @@ export const catalog = new Hono<{ Bindings: Env }>();
 catalog.get("/products", async (c) => {
 	const parsed = ProductQuery.safeParse(c.req.query());
 	if (!parsed.success) return c.json<ApiError>({ error: "VALIDATION", details: parsed.error.issues }, 400);
-	return c.json(await listProducts(c.env.DB, parsed.data));
+	return c.json(await listProducts(c.env, parsed.data, new URL(c.req.url).origin));
 });
 
 const lang = (c: { req: { query(k: string): string | undefined } }) => (c.req.query("lang") === "en" ? "en" : "vi");

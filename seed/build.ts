@@ -237,6 +237,8 @@ for (const p of catalog) {
 		[p.productCode, slug, vi.name, vi.description, categoryIndex, p.gender, price(p.productCode, cat.price), vi.material, vi.fit, JSON.stringify(vi.occasions), searchText,
 			vi.nameEn, vi.descriptionEn, vi.materialEn, vi.fitEn, JSON.stringify(vi.seasons), vi.role, vi.formality, vi.pattern, JSON.stringify(vi.tags)],
 	]);
+	// BM25 index (migration 0003): title = names + category, body = the full search text.
+	out += insert("products_fts", "rowid, title, body", [[p.productCode, normalizeVi([vi.name, vi.nameEn, cat.name, cat.nameEn].join(" ")), searchText]]);
 	out += insert("variants", "product_id, color, color_en, color_hex, size, sku, stock", colours.flatMap((c) =>
 		cat.sizes.map((size) => {
 			const sku = `${p.productCode}-${c.slug}-${size}`;
