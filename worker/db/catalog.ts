@@ -1,4 +1,4 @@
-import type { ProductQuery, ProductSummary } from "../../shared/contracts";
+import type { ProductDetail, ProductQuery, ProductSummary } from "../../shared/contracts";
 import { normalizeVi } from "../../shared/rules";
 
 const ORDER_BY = {
@@ -12,11 +12,29 @@ const LETTERS = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL"];
 const sizeRank = (s: string) => (LETTERS.includes(s) ? LETTERS.indexOf(s) : Number.isFinite(Number(s)) ? 100 + Number(s) : 1e6);
 const bySize = (a: string, b: string) => sizeRank(a) - sizeRank(b) || a.localeCompare(b);
 
+// English text falls back to Vietnamese when the _en column is NULL or empty.
+const loc = (en: boolean, col: string) => (en ? `COALESCE(NULLIF(${col}_en, ''), ${col})` : col);
+
 const marks = (n: number) => Array(n).fill("?").join(",");
 
 type Row = { id: number; slug: string; name: string; category: string; gender: ProductSummary["gender"]; price: number };
 type VariantRow = { product_id: number; vi: string; color: string; color_hex: string; size: string; stock: number };
 type ImageRow = { product_id: number; color: string | null; url: string };
+
+// Summary fields from one product's own variants and images (list and detail share this).
+function summarize(r: Row, vv: VariantRow[], images: ImageRow[]): ProductSummary {
+	const imgOf = (vi: string) => (images.find((i) => i.color === vi) ?? images.find((i) => i.color === null) ?? images[0])?.url ?? "";
+	const colors = new Map<string, { name: string; hex: string; image: string }>();
+	for (const v of vv) if (!colors.has(v.vi)) colors.set(v.vi, { name: v.color, hex: v.color_hex, image: imgOf(v.vi) });
+	const list = [...colors.values()];
+	return {
+		...r,
+		image: list[0]?.image ?? "",
+		colors: list,
+		sizes: [...new Set(vv.map((v) => v.size))].sort(bySize),
+		inStock: vv.some((v) => v.stock > 0),
+	};
+}
 
 export async function listProducts(db: D1Database, q: ProductQuery): Promise<{ items: ProductSummary[]; total: number }> {
 	const en = q.lang === "en";
@@ -24,7 +42,8 @@ export async function listProducts(db: D1Database, q: ProductQuery): Promise<{ i
 	const args: (string | number)[] = [];
 	const variantExists = (cond: string) => `EXISTS (SELECT 1 FROM variants v WHERE v.product_id = p.id AND ${cond})`;
 
-	for (const w of normalizeVi(q.q ?? "").split(" ").filter(Boolean)) {
+	// Each word costs one bound param and D1 allows 100 per query, so cap the words.
+	for (const w of normalizeVi(q.q ?? "").split(" ").filter(Boolean).slice(0, 8)) {
 		where.push("p.search_text LIKE ? ESCAPE '!'");
 		args.push(`%${w.replace(/[!%_]/g, "!$&")}%`);
 	}
@@ -48,7 +67,7 @@ export async function listProducts(db: D1Database, q: ProductQuery): Promise<{ i
 	const [page, count] = await db.batch<Row & { total?: number }>([
 		db
 			.prepare(
-				`SELECT p.id, p.slug, ${en ? "p.name_en" : "p.name"} AS name, ${en ? "c.name_en" : "c.name"} AS category, p.gender, p.price ${from} ORDER BY ${ORDER_BY[q.sort ?? "newest"]} LIMIT ? OFFSET ?`,
+				`SELECT p.id, p.slug, ${loc(en, "p.name")} AS name, ${loc(en, "c.name")} AS category, p.gender, p.price ${from} ORDER BY ${ORDER_BY[q.sort ?? "newest"]} LIMIT ? OFFSET ?`,
 			)
 			.bind(...args, q.limit, (q.page - 1) * q.limit),
 		db.prepare(`SELECT COUNT(*) AS total ${from}`).bind(...args),
@@ -60,26 +79,52 @@ export async function listProducts(db: D1Database, q: ProductQuery): Promise<{ i
 	const ids = rows.map((r) => r.id);
 	const [vs, imgs] = await db.batch([
 		db
-			.prepare(`SELECT product_id, color AS vi, ${en ? "color_en" : "color"} AS color, color_hex, size, stock FROM variants WHERE product_id IN (${marks(ids.length)}) ORDER BY id`)
+			.prepare(`SELECT product_id, color AS vi, ${loc(en, "color")} AS color, color_hex, size, stock FROM variants WHERE product_id IN (${marks(ids.length)}) ORDER BY id`)
 			.bind(...ids),
 		db.prepare(`SELECT product_id, color, url FROM product_images WHERE product_id IN (${marks(ids.length)}) ORDER BY sort, id`).bind(...ids),
 	]);
 	const variants = vs.results as VariantRow[];
 	const images = imgs.results as ImageRow[];
 
-	const items = rows.map((r): ProductSummary => {
-		const vv = variants.filter((v) => v.product_id === r.id);
-		const imgOf = (vi: string) => (images.find((i) => i.product_id === r.id && i.color === vi) ?? images.find((i) => i.product_id === r.id && i.color === null) ?? images.find((i) => i.product_id === r.id))?.url ?? "";
-		const colors = new Map<string, { name: string; hex: string; image: string }>();
-		for (const v of vv) if (!colors.has(v.vi)) colors.set(v.vi, { name: v.color, hex: v.color_hex, image: imgOf(v.vi) });
-		const list = [...colors.values()];
-		return {
-			...r,
-			image: list[0]?.image ?? "",
-			colors: list,
-			sizes: [...new Set(vv.map((v) => v.size))].sort(bySize),
-			inStock: vv.some((v) => v.stock > 0),
-		};
-	});
+	const items = rows.map((r) => summarize(r, variants.filter((v) => v.product_id === r.id), images.filter((i) => i.product_id === r.id)));
 	return { items, total };
+}
+
+type DetailRow = Row & { description: string | null; material: string | null; fit: string | null; occasions: string; seasons: string; formality: number; pattern: ProductDetail["pattern"] };
+
+export async function getProduct(db: D1Database, by: "slug" | "id", key: string | number, lang?: "vi" | "en"): Promise<ProductDetail | null> {
+	const en = lang === "en";
+		const mine = `product_id = (SELECT id FROM products WHERE is_active = 1 AND ${by} = ?)`;
+	const [prod, vs, imgs] = await db.batch([
+		db
+			.prepare(
+				`SELECT p.id, p.slug, ${loc(en, "p.name")} AS name, ${loc(en, "c.name")} AS category, p.gender, p.price, ${loc(en, "p.description")} AS description, ${loc(en, "p.material")} AS material, ${loc(en, "p.fit")} AS fit, p.occasions, p.seasons, p.formality, p.pattern FROM products p JOIN categories c ON c.id = p.category_id WHERE p.is_active = 1 AND p.${by} = ?`,
+			)
+			.bind(key),
+		db.prepare(`SELECT id, product_id, color AS vi, ${loc(en, "color")} AS color, color_hex, size, sku, stock FROM variants WHERE ${mine} ORDER BY id`).bind(key),
+		db.prepare(`SELECT product_id, color, url FROM product_images WHERE ${mine} ORDER BY sort, id`).bind(key),
+	]);
+	const r = prod.results[0] as DetailRow | undefined;
+	if (!r) return null;
+	const variants = vs.results as (VariantRow & { id: number; sku: string })[];
+	const images = imgs.results as ImageRow[];
+	const { description, material, fit, occasions, seasons, formality, pattern, ...row } = r;
+	const name = new Map(variants.map((v) => [v.vi, v.color])); // image colours are stored in Vietnamese
+	return {
+		...summarize(row, variants, images),
+		formality,
+		pattern,
+		description: description ?? "",
+		material: material ?? "",
+		fit: fit ?? "",
+		occasions: JSON.parse(occasions),
+		seasons: JSON.parse(seasons),
+		images: images.map((i) => ({ url: i.url, color: i.color === null ? null : (name.get(i.color) ?? i.color) })),
+		variants: variants.map((v) => ({ id: v.id, color: v.color, colorHex: v.color_hex, size: v.size, sku: v.sku, stock: v.stock })),
+	};
+}
+
+export async function listCategories(db: D1Database, lang?: "vi" | "en"): Promise<{ slug: string; name: string }[]> {
+	const { results } = await db.prepare(`SELECT slug, ${loc(lang === "en", "name")} AS name FROM categories ORDER BY sort, id`).all<{ slug: string; name: string }>();
+	return results;
 }

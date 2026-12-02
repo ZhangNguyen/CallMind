@@ -33,6 +33,7 @@ Only numbers that were actually measured, with date and how. Update after every 
 | 2026-12-01 | 4c Co-purchase | Lift distribution (304 pairs) | min 0.31, median 6.11, max 62,300; 32 pairs (11%) below 1 | `npm run seed:cobuy` |
 | 2026-12-01 | 4c Co-purchase | Products with >=1 partner | 134 of 300 (45%) | `npm run seed:cobuy` |
 | 2026-12-02 | 5 Catalog list API | Tests / D1 calls | 62/62 tests pass in 3.5 s (15 new); a list request makes 2 D1 round trips (batch of page+count, batch of variants+images), +1 small query only when `color` is set | `npx vitest run` |
+| 2026-12-02 | 6 Catalog detail API | Tests / D1 calls | 73/73 tests pass in 3.9 s (11 new; 10 deliberate code breaks each turned exactly one test red); product detail = 1 D1 batch (product + variants + images); R2 images served with 1-year immutable cache | `npx vitest run` |
 
 ## Demo metrics (to measure on the deployed site, spec §10)
 
