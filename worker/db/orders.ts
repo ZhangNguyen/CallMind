@@ -1,4 +1,5 @@
 import { shippingFee } from "../../shared/rules";
+import type { Order } from "../../shared/contracts";
 import { OrderInput } from "../../shared/contracts";
 import type { Env } from "../env";
 import { newOrderCode } from "../lib/orderCode";
@@ -72,4 +73,39 @@ export async function createOrder(env: Env, input: OrderInput): Promise<CreateOr
 			throw e;
 		}
 	}
+}
+
+type OrderRow = {
+	id: number; code: string; status: Order["status"]; customer_name: string; phone: string; address: string; note: string | null;
+	subtotal: number; shipping_fee: number; total: number; channel: Order["channel"]; call_id: string | null; created_at: string;
+};
+type ItemRow = { variant_id: number; product_name: string; color: string; size: string; unit_price: number; qty: number };
+
+// Does not check the phone: the caller (route) does.
+export async function getOrder(env: Env, code: string): Promise<Order | null> {
+	const [o, i] = await env.DB.batch([
+		env.DB.prepare("SELECT * FROM orders WHERE code = ?").bind(code),
+		env.DB.prepare("SELECT i.* FROM order_items i JOIN orders o ON o.id = i.order_id WHERE o.code = ? ORDER BY i.id").bind(code),
+	]);
+	const r = (o.results as OrderRow[])[0];
+	if (!r) return null;
+	return {
+		code: r.code,
+		status: r.status,
+		customer: { name: r.customer_name, phone: r.phone, address: r.address },
+		note: r.note,
+		items: (i.results as ItemRow[]).map((x) => ({ variantId: x.variant_id, productName: x.product_name, color: x.color, size: x.size, unitPrice: x.unit_price, qty: x.qty })),
+		subtotal: r.subtotal,
+		shippingFee: r.shipping_fee,
+		total: r.total,
+		channel: r.channel,
+		callId: r.call_id,
+		createdAt: r.created_at,
+	};
+}
+
+// Adds each item's qty back to its variant. Does not touch the order status: the caller must guard against a double restock.
+export async function restockOrder(env: Env, orderId: number): Promise<void> {
+	const { results } = await env.DB.prepare("SELECT variant_id, qty FROM order_items WHERE order_id = ?").bind(orderId).all<{ variant_id: number; qty: number }>();
+	if (results.length) await env.DB.batch(results.map((x) => env.DB.prepare("UPDATE variants SET stock = stock + ? WHERE id = ?").bind(x.qty, x.variant_id)));
 }

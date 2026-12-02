@@ -40,6 +40,7 @@ Only numbers that were actually measured, with date and how. Update after every 
 | 2026-12-02 | 6b Outfit API | Tests | 89/89 pass in 5.5 s (18 new) | `npx vitest run` |
 | 2026-12-02 | 7 Orders API | Oversell (local) | 0: two concurrent orders for the last unit → `[201, 409]`, stock ends at 0, loser leaves no rows; stable over 8 runs; race path also forced deterministically (stock drained between read and write) | `npx vitest run worker/test/orders.create.test.ts` |
 | 2026-12-02 | 7 Orders API | D1 calls / tests | order = 2 D1 round trips (read batch: variants + call; write batch: order + items + stock updates, one transaction); 105/105 tests pass in 6.2 s (16 new) | `npx vitest run` |
+| 2026-12-02 | 8 Order lookup | Tests / D1 calls | 113/113 tests pass in 7.1 s (8 new); lookup = 1 D1 round trip (order + items batch); unknown code, wrong phone and missing phone return a byte-identical 404, so order existence does not leak | `npx vitest run` |
 
 ## Demo metrics (to measure on the deployed site, spec §10)
 
