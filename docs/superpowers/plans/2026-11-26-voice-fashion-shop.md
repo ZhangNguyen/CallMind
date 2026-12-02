@@ -333,9 +333,11 @@ Detail also returns `seasons`, `formality`, `pattern` and honours `lang`.
 
 ### Task 11: Stage motion + /styleguide
 
-**Files:** Create `src/stage/motion.ts`, `src/stage/anchor.ts`, `src/stage/motion.test.ts`, `src/routes/styleguide.tsx`; Modify `src/App.tsx` (route `/styleguide`)
+**Owner decision 2026-12-02:** animation uses the Motion library (`motion`, `motion/react`: `AnimatePresence`, `layout`, `pathLength`, `useReducedMotion`) instead of hand-written Web Animations API helpers. The durations and behaviour below still apply; later tasks (15, 28, 29) use the same Motion presets.
 
-**Interfaces** (Web Animations API, transform/opacity only; jsdom has no `element.animate`, so tests stub `Element.prototype.animate`):
+**Files:** Create `src/stage/motion.ts` (Motion variants/transition presets + `prefersReducedMotion`), `src/stage/Stage.tsx`, `src/stage/anchor.ts`, `src/stage/motion.test.tsx`, `src/routes/styleguide.tsx`; Modify `src/App.tsx` (route `/styleguide`), `package.json` (`motion`)
+
+**Interfaces** (transform/opacity only):
 - `prefersReducedMotion(): boolean` → `matchMedia('(prefers-reduced-motion: reduce)')` or URL `?motion=reduce`.
 - `useOrbAnchor` (Zustand) `{ x: number; y: number; set(x, y) }` → where things come out of / go back into. Default: bottom centre of the viewport; the Orb sets it from Task 28.
 - `appear(els: HTMLElement[], opts?: { stagger?: number /*150*/; colors?: string[]; threads?: SVGSVGElement | null })` → each element flies out of the anchor in a 3D arc (900 ms, `--duration-materialise`), lands with its tilt; draws a thread in `colors[i]` when `threads` is given.

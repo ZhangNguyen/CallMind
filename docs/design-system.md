@@ -60,7 +60,8 @@ Canvas 2D, no library: 72 great-circle strands in 4 depth buckets (back threads,
 - Radius by role: `sm` 4px (badges), `md` 6px (buttons, inputs in the admin and forms), `lg` 14px (sheets), pills (`rounded-full`) for stage controls (language, bag, type, suggestion chip). The orb is the one round object that moves.
 - Shadow: `sheet` (paper on mist), `pop` (menus, typed line, bag sheet), `print` (product prints). Tinted with the background's violet, not grey.
 - Motion: `fast` 120ms (hover, press), `base` 200ms, `slow` 320ms; stage: `travel` 700 (orb flight), `materialise` 900 + 150 ms stagger (cards out of the orb in a 3D arc), `vanish` 480 (back into the orb, ease-in), `flip` 560 (cards to the contact strip), `zoom` 680 (photo into focus), `word` 700 (set word fade), threads draw 520 and fade 460. Animate opacity and transform only. The orb is the one ambient animation. The background never animates.
-- Reduced motion: `tokens.css` sets CSS animation and transition durations to ~0 under `prefers-reduced-motion: reduce`; the stage helpers then use 200 ms opacity fades only, draw no threads, and the orb stops turning (redraws ~8 fps, voice shown as glow). Same steps, same information.
+- Stage helpers are Motion (motion.dev) presets in `src/stage/motion.ts` (durations mirror the tokens above) used through `Stage` / `Materialise` in `src/stage/Stage.tsx`: `materialise` variants (out of the orb anchor, back into it on exit), `layout` for FLIP, `pathLength` threads drawn once per appearance.
+- Reduced motion (OS setting or `?motion=reduce`): `tokens.css` sets CSS animation and transition durations to ~0 under `prefers-reduced-motion: reduce`; the stage presets then use 200 ms opacity fades only, draw no threads, layout changes snap into place with no movement, and the orb stops turning (redraws ~8 fps, voice shown as glow). Same steps, same information.
 
 ## Product prints
 
@@ -75,6 +76,6 @@ Every interactive control has the `focus-ring` utility: 2px ink outline, 2px off
 - `Button`: `primary` (ink) | `secondary` (outlined) | `ghost` (underlined text), `sm | md | lg`, `loading` (disabled, `aria-busy`, spinner). No variant uses the accent.
 - `Input`, `Select`: required `label` (htmlFor + `useId`), optional `hint` and `error`, both linked by `aria-describedby`; `aria-invalid` only when there is an error. `Select` takes `options: {value, label}[]`.
 - `Badge`: `neutral | accent | success | warning | danger`; `accent` only for stylist marks.
-- Task 10 adds `Price`, `NumberTag`, `ColorChips`, `SizeStock`, `ProductCard`; Task 11 the stage motion helpers; Task 28 the orb. The voice-first prototype that fixed these numbers is described in `docs/superpowers/specs/2026-12-02-voice-first-proposal.md` (prototype: `docs/prototypes/voice-first/index.html`).
+- Task 10 adds `Price`, `NumberTag`, `ColorChips`, `SizeStock`, `ProductCard`; Task 11 the stage motion presets (`src/stage`); Task 28 the orb. The voice-first prototype that fixed these numbers is described in `docs/superpowers/specs/2026-12-02-voice-first-proposal.md` (prototype: `docs/prototypes/voice-first/index.html`).
 
 Props extend the native element props; `ref` is an ordinary prop (React 19). Tests: `src/design/components/base.test.tsx`.
