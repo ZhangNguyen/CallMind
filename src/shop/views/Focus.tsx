@@ -4,6 +4,7 @@ import { useCart } from "../../cart/store";
 import { Button, ColorChips, Price, SizeStock } from "../../design";
 import { useT } from "../../i18n";
 import { api } from "../../lib/api";
+import { tap } from "../../voice/tap";
 import { DURATION, layoutTransition } from "../../stage/motion";
 import { Materialise } from "../../stage/Stage";
 import { announce } from "../layout/Announcer";
@@ -43,29 +44,37 @@ export function Focus({ focus, fromCard }: { focus: NonNullable<StageState["focu
 
 	function add() {
 		if (!chosen) return;
-		useCart.getState().add({
-			variantId: chosen.id,
-			productId: product.id,
-			slug: product.slug,
-			name: product.name,
-			color,
-			colorHex: chosen.colorHex,
-			size: chosen.size,
-			unitPrice: product.price,
-			qty: 1,
-			image: src,
-		});
 		announce(t("focus.added", { name: product.name, color, size: chosen.size }));
-		// during a call the stylist suggests the outfit itself
-		if (useStage.getState().callLive) return;
-		api
-			.getOutfit(product.id, color)
-			.then((o) => {
-				const s = useStage.getState();
-				if (o.items.length && s.view === "focus" && s.focus?.product.id === product.id) actions.showOutfit(o);
-			})
-			.catch(() => {}); // the outfit is a bonus; the bag already has the item
+		void tap("add_to_cart", { product_id: product.id, color, size: chosen.size, qty: 1 }, `thêm vào giỏ ${product.name}, màu ${color}, size ${chosen.size}`, () => {
+			useCart.getState().add({
+				variantId: chosen.id,
+				productId: product.id,
+				slug: product.slug,
+				name: product.name,
+				color,
+				colorHex: chosen.colorHex,
+				size: chosen.size,
+				unitPrice: product.price,
+				qty: 1,
+				image: src,
+			});
+			// during a call the stylist suggests the outfit itself
+			if (useStage.getState().callLive) return;
+			api
+				.getOutfit(product.id, color)
+				.then((o) => {
+					const s = useStage.getState();
+					if (o.items.length && s.view === "focus" && s.focus?.product.id === product.id) actions.showOutfit(o);
+				})
+				.catch(() => {}); // the outfit is a bonus; the bag already has the item
+		});
 	}
+
+	const pickColor = (c: string) => void tap("show_color", { product_id: product.id, color: c }, `màu ${c}`, () => actions.setColor(c));
+	const pickSize = (s: string) => {
+		setSize(s);
+		void tap("check_stock", { product_id: product.id, color, size: s }, `size ${s}`, () => {});
+	};
 
 	const photo = (
 		<div ref={photoRef} data-focus-photo className="print-frame aspect-[2/3] origin-top-left">
@@ -104,7 +113,7 @@ export function Focus({ focus, fromCard }: { focus: NonNullable<StageState["focu
 				<p id={ids.color} className="mt-5 mb-2 text-sm font-medium">
 					{t("color.label")}
 				</p>
-				<ColorChips aria-labelledby={ids.color} colors={product.colors} value={color} onPick={(c) => actions.setColor(c)} />
+				<ColorChips aria-labelledby={ids.color} colors={product.colors} value={color} onPick={pickColor} />
 			</m.div>
 			<m.div
 				initial={{ opacity: 0, y: 12 }}
@@ -119,7 +128,7 @@ export function Focus({ focus, fromCard }: { focus: NonNullable<StageState["focu
 					sizes={variants.map((v) => ({ size: v.size, stock: v.stock }))}
 					value={chosen?.size}
 					asked={askedSize}
-					onPick={setSize}
+					onPick={pickSize}
 					copy={{ out: t("size.out"), low: t("size.low"), left: (n) => t("size.left", { n }), asked: t("size.asked") }}
 				/>
 				<Button size="lg" className="mt-5 w-full rounded-full md:w-auto" disabled={!chosen} onClick={add}>

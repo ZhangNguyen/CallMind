@@ -3,6 +3,7 @@ import type { ProductSummary } from "../../../shared/contracts";
 import { ProductCard } from "../../design";
 import { translate, useT } from "../../i18n";
 import { api } from "../../lib/api";
+import { tap } from "../../voice/tap";
 import { cx } from "../../design/cx";
 import { Materialise } from "../../stage/Stage";
 import { announce } from "../layout/Announcer";
@@ -24,14 +25,19 @@ async function pick(n: number, p: ProductSummary, image: string) {
 	// only the latest tap counts, and only while the same cards are still on stage
 	const current = () => mine === pickSeq && useStage.getState().results === results;
 	actions.highlight(n);
-	try {
-		const detail = await api.getProductById(p.id);
-		if (current()) actions.focusProduct(detail, p.colors.find((c) => c.image === image)?.name);
-	} catch {
-		if (!current()) return;
-		useStage.setState({ highlighted: null });
-		announce(translate("focus.error"));
-	}
+	const color = p.colors.find((c) => c.image === image)?.name;
+	await tap("get_product", { product_id: p.id }, `số ${n}, ${p.name}`, async () => {
+		try {
+			const detail = await api.getProductById(p.id);
+			if (current()) actions.focusProduct(detail, color);
+		} catch {
+			if (!current()) return;
+			useStage.setState({ highlighted: null });
+			announce(translate("focus.error"));
+		}
+	});
+	// during a call the tool focuses the product; keep the colour the card showed
+	if (color && current() && useStage.getState().focus?.product.id === p.id) actions.setColor(color);
 }
 
 type Props = { results: NonNullable<StageState["results"]>; highlighted: number | null; focusId?: number };

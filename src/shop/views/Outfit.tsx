@@ -4,6 +4,7 @@ import { useCart } from "../../cart/store";
 import { ProductCard } from "../../design";
 import { translate, useT } from "../../i18n";
 import { api } from "../../lib/api";
+import { tap } from "../../voice/tap";
 import { Materialise } from "../../stage/Stage";
 import { announce } from "../layout/Announcer";
 import { actions } from "../stage/actions";
@@ -17,14 +18,18 @@ async function pick(n: number, outfit: OutfitData) {
 	const { product, color } = outfit.items[n - 1];
 	const current = () => mine === pickSeq && useStage.getState().outfit === outfit;
 	actions.highlight(n);
-	try {
-		const detail = await api.getProductById(product.id);
-		if (current()) actions.focusProduct(detail, color);
-	} catch {
-		if (!current()) return;
-		useStage.setState({ highlighted: null });
-		announce(translate("focus.error"));
-	}
+	await tap("get_product", { product_id: product.id }, `số ${n}, ${product.name}`, async () => {
+		try {
+			const detail = await api.getProductById(product.id);
+			if (current()) actions.focusProduct(detail, color);
+		} catch {
+			if (!current()) return;
+			useStage.setState({ highlighted: null });
+			announce(translate("focus.error"));
+		}
+	});
+	// during a call the tool focuses the product; keep the colour the stylist chose
+	if (color && current() && useStage.getState().focus?.product.id === product.id) actions.setColor(color);
 }
 
 /** What went into the bag, and up to three partners the stylist picked for it. */

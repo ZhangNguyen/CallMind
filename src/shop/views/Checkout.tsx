@@ -6,6 +6,7 @@ import { Button, Input, Price } from "../../design";
 import { useT } from "../../i18n";
 import { api, ApiRequestError } from "../../lib/api";
 import { DURATION } from "../../stage/motion";
+import { tap } from "../../voice/tap";
 import { actions } from "../stage/actions";
 import type { CheckoutCard, Reading } from "../stage/store";
 
@@ -61,26 +62,33 @@ export function Checkout({ card }: { card: CheckoutCard }) {
 		setFailed(undefined);
 		if (next.name || next.phone || next.address || lines.length === 0) return;
 		setBusy(true);
-		let code: string;
-		try {
-			({ code } = await api.createOrder({ customer, items: lines.map((l) => ({ variantId: l.variantId, qty: l.qty })), channel: "web" }));
-		} catch (e) {
+		const res = await tap("place_order", {}, "nút Đúng rồi, đặt hàng", async () => {
+			let code: string;
+			try {
+				({ code } = await api.createOrder({ customer, items: lines.map((l) => ({ variantId: l.variantId, qty: l.qty })), channel: "web" }));
+			} catch (e) {
+				setBusy(false);
+				const d = e instanceof ApiRequestError && e.error === "OUT_OF_STOCK" ? (e.details as { variantId: number; available: number } | undefined) : undefined;
+				if (d) setStock(d);
+				else setFailed(t("checkout.error"));
+				return;
+			}
+			// the order exists now: never let the buyer submit it twice
+			useCart.getState().clear();
+			try {
+				sessionStorage.setItem("cm_phone", customer.phone);
+			} catch {}
+			try {
+				actions.showOrder(await api.getOrder(code, customer.phone), "success");
+			} catch {
+				setBusy(false);
+				setFailed(t("checkout.placedNoDetail", { code }));
+			}
+		});
+		// during a call the tool places the order and shows the success view; a refusal comes back as { error }
+		if (res && typeof res === "object" && "error" in res) {
 			setBusy(false);
-			const d = e instanceof ApiRequestError && e.error === "OUT_OF_STOCK" ? (e.details as { variantId: number; available: number } | undefined) : undefined;
-			if (d) setStock(d);
-			else setFailed(t("checkout.error"));
-			return;
-		}
-		// the order exists now: never let the buyer submit it twice
-		useCart.getState().clear();
-		try {
-			sessionStorage.setItem("cm_phone", customer.phone);
-		} catch {}
-		try {
-			actions.showOrder(await api.getOrder(code, customer.phone), "success");
-		} catch {
-			setBusy(false);
-			setFailed(t("checkout.placedNoDetail", { code }));
+			setFailed(String(res.error));
 		}
 	}
 

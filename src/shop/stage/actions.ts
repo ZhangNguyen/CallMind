@@ -9,7 +9,7 @@ const PAGE = 3;
 const sameName = (a: string, b: string) => normalizeVi(a) === normalizeVi(b);
 
 /** Number of cards on screen that `highlight(n)` can point at. */
-function visibleCount() {
+export function visibleCount() {
 	const { view, results, outfit } = get();
 	if (view === "results" && results) return Math.min(PAGE, results.items.length - results.page * PAGE);
 	return view === "outfit" && outfit ? outfit.items.length : 0;
