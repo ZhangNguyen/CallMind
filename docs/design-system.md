@@ -64,7 +64,7 @@ Canvas 2D, no library: 72 great-circle strands in 4 depth buckets (back threads,
 
 ## Product prints
 
-Photos come in two backdrops, measured on all 751 files: 663 on a grey sweep (corners roughly `#E5E4E3` to `#EDEAE9`), every one exactly 800x1201 (2:3); 88 on pure white, tightly cropped, 83 of them not 2:3. A card is an `aspect-[2/3]` box with the `print-frame` utility: white 6px border (`paper`), `print` shadow, `<img>` with `object-fit: contain`, `loading="lazy"`, width/height set. Cards land with a small tilt by position and straighten on hover/focus. No `mix-blend-mode`: an earlier `darken` version made photos render blank in Chromium/Electron, and a product photo must never disappear.
+Photos come in two backdrops, measured on all 751 files: 663 on a grey sweep (corners roughly `#E5E4E3` to `#EDEAE9`), every one exactly 800x1201 (2:3); 88 on pure white, tightly cropped, 83 of them not 2:3. A card is an `aspect-[2/3]` box with the `print-frame` utility: white 6px border (`paper`), `print` shadow, `<img>` with `object-fit: contain`, `loading="lazy"`, width/height set. Cards land with a small tilt by position and straighten on hover/focus. The highlighted card (`aria-current`) gets a 2px ink ring with a 4px ring in its tag colour outside it: coral and saffron alone are under 3:1 on mist, the ink ring carries the state and the tag colour stays. A new photo (another colour) fades in over the old one once it has loaded (opacity only). No `mix-blend-mode`: an earlier `darken` version made photos render blank in Chromium/Electron, and a product photo must never disappear.
 
 ## Focus and touch
 

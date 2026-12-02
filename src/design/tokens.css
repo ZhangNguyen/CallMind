@@ -91,6 +91,13 @@
 	--duration-word: 700ms;
 	--ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
 	--ease-in: cubic-bezier(0.4, 0, 1, 1);
+	/* Photo crossfade (opacity only): the new photo fades in over the old one */
+	--animate-fade-in: fade-in var(--duration-slow) var(--ease-out) both;
+	@keyframes fade-in {
+		from {
+			opacity: 0;
+		}
+	}
 }
 
 @layer base {
