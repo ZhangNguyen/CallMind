@@ -6,7 +6,9 @@ import { api } from "../../lib/api";
 import { Stage } from "../../stage/Stage";
 import { actions } from "../stage/actions";
 import { useStage, type StageState } from "../stage/store";
+import { Checkout } from "../views/Checkout";
 import { Focus } from "../views/Focus";
+import { Outfit } from "../views/Outfit";
 import { onStage, Results } from "../views/Results";
 import { Welcome } from "../views/Welcome";
 import { Announcer, announce } from "./Announcer";
@@ -40,7 +42,7 @@ function sceneOf(s: StageState): string {
 function Scenes() {
 	// state goes down as props, so a leaving scene keeps showing what it showed while it flies back
 	const stage = useStage();
-	const { view, results, highlighted, focus } = stage;
+	const { view, results, highlighted, focus, outfit, checkoutCard } = stage;
 	const key = sceneOf(stage);
 	const cards = key.startsWith("cards:");
 	return (
@@ -52,7 +54,9 @@ function Scenes() {
 					<>
 						{cards && results && <Results results={results} highlighted={highlighted} focusId={focus?.product.id} />}
 						{view === "focus" && focus && <Focus key={focus.product.id} focus={focus} fromCard={cards} />}
-						{!cards && view !== "focus" && <div data-view={view} /* views arrive in Tasks 16-17 */ />}
+						{view === "outfit" && outfit && <Outfit outfit={outfit} highlighted={highlighted} />}
+						{view === "checkout" && <Checkout card={checkoutCard} />}
+						{!cards && !["focus", "outfit", "checkout"].includes(view) && <div data-view={view} /* views arrive in Task 17 */ />}
 					</>
 				)}
 			</div>

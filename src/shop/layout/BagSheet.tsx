@@ -1,8 +1,11 @@
 import { useEffect, useRef, type KeyboardEvent, type RefObject } from "react";
 import { formatVnd } from "../../../shared/rules";
 import { useCart } from "../../cart/store";
+import { Button } from "../../design";
 import { useT } from "../../i18n";
+import { actions } from "../stage/actions";
 
+const STEP = "focus-ring grid size-11 cursor-pointer place-items-center rounded-full text-lg hover:bg-neutral-soft";
 const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 /** Modal bag sheet: focus moves in, Tab is trapped, Esc or the close button closes it and focus returns to the bag pill. */
@@ -66,6 +69,14 @@ export function BagSheet({ returnTo }: { returnTo: RefObject<HTMLButtonElement |
 										{l.name}
 										<span className="block text-muted">{t("bag.line", { color: l.color, size: l.size, qty: l.qty })}</span>
 									</span>
+									<span className="flex flex-none items-center">
+										<button type="button" aria-label={t("bag.dec", { name: l.name })} onClick={() => useCart.getState().setQty(l.variantId, l.qty - 1)} className={STEP}>
+											−
+										</button>
+										<button type="button" aria-label={t("bag.inc", { name: l.name })} onClick={() => useCart.getState().setQty(l.variantId, l.qty + 1)} className={STEP}>
+											+
+										</button>
+									</span>
 									<span className="tabular-nums">{formatVnd(l.unitPrice * l.qty)}</span>
 								</li>
 							))}
@@ -73,6 +84,16 @@ export function BagSheet({ returnTo }: { returnTo: RefObject<HTMLButtonElement |
 						<p className="mt-3 flex justify-between font-medium">
 							{t("bag.subtotal")} <span className="tabular-nums">{formatVnd(subtotal)}</span>
 						</p>
+						<Button
+							size="lg"
+							className="mt-3 w-full rounded-full"
+							onClick={() => {
+								close();
+								actions.openCheckout({});
+							}}
+						>
+							{t("bag.checkout")}
+						</Button>
 					</>
 				)}
 			</div>

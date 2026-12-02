@@ -7,7 +7,7 @@ import { StageShell } from "../layout/StageShell";
 import { actions } from "../stage/actions";
 import { initialStage, useStage } from "../stage/store";
 
-vi.mock("../../lib/api", () => ({ api: { listProducts: vi.fn(), getProductById: vi.fn() } }));
+vi.mock("../../lib/api", () => ({ api: { listProducts: vi.fn(), getProductById: vi.fn(), getOutfit: vi.fn().mockRejectedValue(new Error("offline")) } }));
 
 const shirt = (id: number): ProductSummary => ({
 	id,

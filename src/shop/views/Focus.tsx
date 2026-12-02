@@ -3,6 +3,7 @@ import { useId, useLayoutEffect, useRef, useState } from "react";
 import { useCart } from "../../cart/store";
 import { Button, ColorChips, Price, SizeStock } from "../../design";
 import { useT } from "../../i18n";
+import { api } from "../../lib/api";
 import { DURATION, layoutTransition } from "../../stage/motion";
 import { Materialise } from "../../stage/Stage";
 import { announce } from "../layout/Announcer";
@@ -55,6 +56,15 @@ export function Focus({ focus, fromCard }: { focus: NonNullable<StageState["focu
 			image: src,
 		});
 		announce(t("focus.added", { name: product.name, color, size: chosen.size }));
+		// during a call the stylist suggests the outfit itself
+		if (useStage.getState().callLive) return;
+		api
+			.getOutfit(product.id, color)
+			.then((o) => {
+				const s = useStage.getState();
+				if (o.items.length && s.view === "focus" && s.focus?.product.id === product.id) actions.showOutfit(o);
+			})
+			.catch(() => {}); // the outfit is a bonus; the bag already has the item
 	}
 
 	const photo = (
