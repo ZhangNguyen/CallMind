@@ -46,4 +46,11 @@ export const vi = {
 	"sg.deliveryHint": "Miễn phí từ 500.000 ₫",
 	"sg.deliveryError": "Chọn cách giao",
 	"sg.standard": "Tiêu chuẩn",
+
+	"word.size": "Size {size}?",
+	"word.color": "Màu {color}",
+	"word.outfit": "Phối đồ",
+	"word.checkout": "Đặt hàng",
+	"word.success": "Cảm ơn!",
+	"word.lookup": "Đơn {code}",
 };

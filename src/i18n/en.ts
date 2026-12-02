@@ -48,4 +48,11 @@ export const en: Record<keyof typeof vi, string> = {
 	"sg.deliveryHint": "Free from 500,000 ₫",
 	"sg.deliveryError": "Choose a delivery option",
 	"sg.standard": "Standard",
+
+	"word.size": "Size {size}?",
+	"word.color": "{color}",
+	"word.outfit": "Outfit",
+	"word.checkout": "Checkout",
+	"word.success": "Thank you!",
+	"word.lookup": "Order {code}",
 };
