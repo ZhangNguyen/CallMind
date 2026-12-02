@@ -79,11 +79,13 @@ export const materialise = {
 	},
 } satisfies Variants;
 
-/** Quadratic thread from the anchor to the top centre of a rect, bowed like the prototype's. */
+/** Quadratic thread from the anchor to the rect's top centre, in page pixels. */
 export function threadPath(r: DOMRect): string {
-	const { x: x1, y: y1 } = orbAnchor();
-	const x2 = r.left + r.width / 2;
-	const y2 = r.top;
+	const { x, y } = orbAnchor();
+	const x1 = x + window.scrollX;
+	const y1 = y + window.scrollY;
+	const x2 = r.left + r.width / 2 + window.scrollX;
+	const y2 = r.top + window.scrollY;
 	const mx = (x1 + x2) / 2 + (y2 - y1) * 0.22;
 	const my = (y1 + y2) / 2 - Math.abs(x2 - x1) * 0.2;
 	return `M${x1},${y1} Q${mx},${my} ${x2},${y2}`;

@@ -4,9 +4,9 @@ Owner decision 2026-12-02 (spec §7.10). Tokens live in `src/design/tokens.css` 
 
 ## Direction: a voice-first stage with one calm background
 
-The shop is a single stage controlled by the conversation. At rest there is only a yarn-ball orb and one sentence ("Bạn muốn mặc gì hôm nay?"). The conversation is the ball: the customer's thread is warm white, the stylist's threads are dyed in the colours of the garments on stage (`variants.color_hex`) plus brand dyes. Everything the stylist shows comes out of the ball on a thread (at most 3 cards per turn) and goes back into it when it is no longer needed.
+The shop is a single stage controlled by the conversation. At rest there is only a yarn-ball orb and one sentence ("Bạn muốn mặc gì hôm nay?"). The orb is monochrome. Everything the stylist shows comes out of its centre on an ink thread (at most 3 cards per turn) and goes back into it when it is no longer needed.
 
-**One background for the whole visit:** lilac mist `#ECE9F2` fading to `#F3F1F8` at the bottom. It never changes or animates, so a long session stays easy on the eyes and nothing flashes. It is light but not white (no glare, and the white-bordered prints still read as objects), low in saturation and slightly cool, so the warm dyes and the Klein blue stand out. The colour lives in the ball, the numbered tags, the giant type and the success moment; the background stays quiet.
+**One background for the whole visit:** lilac mist `#ECE9F2` fading to `#F3F1F8` at the bottom. It never changes or animates, so a long session stays easy on the eyes and nothing flashes. It is light but not white (no glare, and the white-bordered prints still read as objects), low in saturation and slightly cool, so the numbered tags and Klein blue stand out.
 
 **Klein blue `#002FA7` is the stylist's colour:** its subtitles, the "Stylist gợi ý" badge, the size it pointed at, the order code. Primary buttons are ink, not blue. Status colours (success, warning, danger) carry text, never colour alone.
 
@@ -23,7 +23,7 @@ Contrast ratios are WCAG 2.x, relative-luminance formula (node script, 2026-12-0
 | `mist` / `mist-floor` | `#ECE9F2` / `#F3F1F8` | page background (top / bottom) | ink 14.30 / 15.32 |
 | `mist-word` | `#E2DDEC` | giant set word, hover fill (decorative) | ink 12.90, muted 5.13, accent 8.04 |
 | `paper` | `#FFFFFF` | sheets, inputs, print frames | ink 17.16, muted 6.83 |
-| `ink` | `#1D1B1A` | text, primary button fill, focus ring | paper on ink 17.16 |
+| `ink` | `#1D1B1A` | text, primary button fill, focus ring, card threads | paper on ink 17.16 |
 | `ink-hover` | `#3A3633` | primary hover | paper on it 11.96 |
 | `muted` | `#5E5A57` | secondary text, hints | 5.69 mist, 5.13 word, 6.83 paper |
 | `line` | `#D9D4E3` | decorative dividers | n/a |
@@ -34,7 +34,7 @@ Contrast ratios are WCAG 2.x, relative-luminance formula (node script, 2026-12-0
 | `tag-1` / `on-tag-1` | `#FF5A4E` / ink | number tag 1 | 5.58 |
 | `tag-2` / `on-tag-2` | `#2F5BFF` / white | number tag 2 | 5.17 |
 | `tag-3` / `on-tag-3` | `#FFB321` / ink | number tag 3 | 9.58 |
-| `dye-*` | coral `#FF5A4E`, saffron `#FFB321`, pink `#FF4FA3`, teal `#00B3A4`, cobalt `#2F5BFF`, violet `#7B4DFF` | orb threads, threads to cards (decorative) | n/a |
+| `dye-*` | coral `#FF5A4E`, saffron `#FFB321`, pink `#FF4FA3`, teal `#00B3A4`, cobalt `#2F5BFF`, violet `#7B4DFF` | decorative brand palette | n/a |
 | `reading` | `#FFF0B8` | checkout section being read back (with an accent bar) | ink 17+ |
 | `success` / soft / ink | `#18703D` / `#E4F4EA` / `#14612F` | in stock, "Đã đặt hàng" | 5.11 mist, 6.13 paper; ink on soft 6.63 |
 | `warning` / soft / ink | `#8A5A00` / `#FFF3D4` / `#6E4700` | low stock | 4.94 mist, 5.93 paper; ink on soft 7.42 |
@@ -52,7 +52,7 @@ Every text pair clears 4.5:1 on mist and paper; every control boundary clears 3:
 
 ## The orb
 
-Canvas 2D, no library: 72 great-circle strands in 4 depth buckets (back threads, a lit core in a deep colour, front threads, a specular highlight), a coloured halo and a tinted contact shadow. Customer strands are warm white and ripple with the mic level; stylist strands are dyed and ripple with the AI audio level. Thinking = faster spin and a pulsing glow; success = a bloom. On first load the ball winds itself from one thread (the single orchestrated moment). Big in the middle at rest, docked next to the subtitles when the stage has content. The state is always also written as text ("Đang nghe bạn", "Stylist đang nói"). Device scale capped at 1.5, backing store sized to the shown size; target 60 fps.
+Canvas 2D, no library: 72 great-circle strands in 4 depth buckets (back threads, a dark lit core, front threads, a specular highlight), a monochrome halo and contact shadow. Customer strands ripple with the mic level. Stylist strands ripple with the AI audio level. Thinking = faster spin and a pulsing glow; success = a bloom. On first load the ball winds itself from one thread (the single orchestrated moment). Big in the middle at rest, docked next to the subtitles when the stage has content. The state is always also written as text ("Đang nghe bạn", "Stylist đang nói"). Device scale capped at 1.5, backing store sized to the shown size; target 60 fps.
 
 ## Spacing, radius, shadow, motion
 

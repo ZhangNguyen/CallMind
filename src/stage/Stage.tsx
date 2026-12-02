@@ -55,11 +55,11 @@ export function Materialise({ i, thread, stagger, className, children }: Materia
 	);
 }
 
-/** A dyed thread: draws (520 ms), holds, fades (460 ms), then calls onDone so the owner removes it. */
+/** A thread: draws (520 ms), holds, fades (460 ms), then calls onDone so the owner removes it. */
 export function Thread({ d, color, delay = 0, onDone }: { d: string; color: string; delay?: number; onDone: () => void }) {
-	// portal: a fixed layer in viewport pixels, outside the transformed card
+	// The portal uses page coordinates so the thread scrolls with the orb.
 	return createPortal(
-		<svg aria-hidden="true" className="pointer-events-none fixed inset-0 z-15 size-full">
+		<svg aria-hidden="true" className="pointer-events-none absolute top-0 left-0 z-15 h-px w-full overflow-visible">
 			<m.path
 				d={d}
 				fill="none"

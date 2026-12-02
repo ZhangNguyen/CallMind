@@ -1,6 +1,6 @@
 // Dev/showcase route. Vietnamese literals are allowed here until Task 11b moves them to t().
 import { AnimatePresence } from "motion/react";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { ProductSummary } from "../../shared/contracts";
 import { Badge, Button, ColorChips, Input, NumberTag, Price, ProductCard, Select, SizeStock } from "../design";
 import { useOrbAnchor } from "../stage/anchor";
@@ -23,8 +23,8 @@ const PRODUCTS = [
 	product(656609, "Áo sơ mi nam super skinny cotton co giãn", 479000, [["trắng", "#F4F2EE", "white"], ["đen", "#1D1B1A", "black"]]),
 	product(443078, "Áo sơ mi nam cổ cutaway dễ ủi", 329000, [["trắng", "#F4F2EE", "white"], ["xanh nhạt", "#A9C7E8", "light-blue"]]),
 ];
-// White shirts would draw an invisible thread on mist, so the demo threads use brand dyes.
-const THREADS = ["var(--color-dye-coral)", "var(--color-dye-cobalt)", "var(--color-dye-saffron)"];
+// The spool and every demo thread share the ink token.
+const THREAD = "var(--color-ink)";
 const cardCopy = { label: (n: number, name: string, price: string) => `Mẫu ${n}: ${name}, ${price}` };
 const sizeCopy = { out: "hết", low: "chỉ còn 1", left: (n: number) => `còn ${n}`, asked: "Stylist đang hỏi size này" };
 const SIZES = [
@@ -46,38 +46,45 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 /** Static stand-in for the yarn-ball orb (the canvas orb is Task 28). */
 function OrbStandIn() {
 	return (
-		<svg viewBox="0 0 120 120" className="size-24 md:size-28" aria-hidden="true">
+		<svg viewBox="0 0 120 120" className="size-24 overflow-visible md:size-28" aria-hidden="true">
 			<defs>
-				<radialGradient id="sg-orb-core" cx="40%" cy="36%" r="70%">
-					<stop offset="0" stopColor="#fff" stopOpacity="0.9" />
-					<stop offset="0.45" stopColor="var(--color-dye-violet)" />
-					<stop offset="1" stopColor="var(--color-accent)" />
+				<radialGradient id="sg-orb-body" cx="38%" cy="32%" r="75%">
+					<stop offset="0" stopColor="#4a4643" />
+					<stop offset="0.55" stopColor={THREAD} />
+					<stop offset="1" stopColor="#000" />
 				</radialGradient>
+				<radialGradient id="sg-orb-shine" cx="36%" cy="30%" r="30%">
+					<stop offset="0" stopColor="#fff" stopOpacity="0.35" />
+					<stop offset="1" stopColor="#fff" stopOpacity="0" />
+				</radialGradient>
+				<clipPath id="sg-orb-clip">
+					<circle cx="60" cy="60" r="42" />
+				</clipPath>
 			</defs>
-			<circle cx="60" cy="60" r="54" fill="var(--color-dye-violet)" opacity="0.18" />
-			<circle cx="60" cy="60" r="44" fill="url(#sg-orb-core)" />
-			<g fill="none" strokeWidth="2" strokeLinecap="round">
-				<ellipse cx="60" cy="60" rx="44" ry="16" stroke="var(--color-dye-coral)" transform="rotate(-25 60 60)" />
-				<ellipse cx="60" cy="60" rx="44" ry="22" stroke="var(--color-dye-saffron)" transform="rotate(35 60 60)" />
-				<ellipse cx="60" cy="60" rx="18" ry="44" stroke="var(--color-dye-teal)" transform="rotate(15 60 60)" />
-				<ellipse cx="60" cy="60" rx="44" ry="10" stroke="#fffdf8" transform="rotate(80 60 60)" />
+			{/* soft floor shadow so the ball sits on the page */}
+			<ellipse cx="60" cy="110" rx="30" ry="5" fill={THREAD} opacity="0.12" />
+			<circle cx="60" cy="60" r="42" fill="url(#sg-orb-body)" />
+			{/* wound strands: thin, many angles, clipped to the ball so they read as wrapping */}
+			<g clipPath="url(#sg-orb-clip)" fill="none" stroke="#fff" strokeLinecap="round">
+				{[-62, -38, -14, 10, 34, 58, 82, 106, 130, 154].map((a, k) => (
+					<ellipse key={a} cx="60" cy="60" rx="42" ry={8 + (k % 4) * 7} transform={`rotate(${a} 60 60)`} strokeWidth={k % 3 ? 0.8 : 1.3} strokeOpacity={0.1 + (k % 3) * 0.06} />
+				))}
 			</g>
+			<circle cx="60" cy="60" r="42" fill="url(#sg-orb-shine)" />
+			<circle cx="60" cy="60" r="42" fill="none" stroke="#fff" strokeOpacity="0.08" />
+			{/* loose end of the yarn */}
+			<path d="M94 78 C104 86 104 98 96 104" fill="none" stroke={THREAD} strokeWidth="1.6" strokeLinecap="round" />
 		</svg>
 	);
 }
 
 /** Stage demo: cards out of the orb on threads, back into it, then a FLIP to a new order. */
 function StageDemo() {
-	const orb = useRef<HTMLDivElement>(null);
+	const setAnchor = useOrbAnchor.getState().set;
 	const [shown, setShown] = useState(true);
 	const [order, setOrder] = useState([0, 1, 2]);
 	const [playing, setPlaying] = useState(false);
 	const [pick, setPick] = useState(1);
-	const setAnchor = () => {
-		const r = orb.current?.getBoundingClientRect();
-		if (r) useOrbAnchor.getState().set(r.left + r.width / 2, r.top + r.height / 2);
-	};
-	useLayoutEffect(setAnchor, []);
 	// after the cards land, swap their order once to show the FLIP, then let the button work again
 	useEffect(() => {
 		if (!playing || !shown) return;
@@ -91,7 +98,7 @@ function StageDemo() {
 	return (
 		<div className="rounded-lg bg-paper/40 px-4 pt-6 pb-8 md:px-10">
 			<div className="flex flex-col items-center gap-2">
-				<div ref={orb}>
+				<div ref={setAnchor}>
 					<OrbStandIn />
 				</div>
 				<p className="text-sm text-muted">Stylist đang nói (quả cầu tĩnh, bản thật ở Task 28)</p>
@@ -105,7 +112,7 @@ function StageDemo() {
 				>
 					{shown &&
 						order.map((p, slot) => (
-							<Materialise key={PRODUCTS[p].id} i={slot} thread={THREADS[slot]}>
+							<Materialise key={PRODUCTS[p].id} i={slot} thread={THREAD}>
 								<ProductCard
 									product={PRODUCTS[p]}
 									position={slot + 1}
@@ -126,7 +133,6 @@ function StageDemo() {
 					className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
 					onClick={() => {
 						if (playing) return;
-						setAnchor();
 						setPlaying(true);
 						setShown(false);
 					}}

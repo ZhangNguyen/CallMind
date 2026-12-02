@@ -1,7 +1,8 @@
 import { act, cleanup, render, waitFor } from "@testing-library/react";
 import { AnimatePresence } from "motion/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { materialise, prefersReducedMotion } from "./motion";
+import { useOrbAnchor } from "./anchor";
+import { materialise, prefersReducedMotion, threadPath } from "./motion";
 import { Materialise, Stage } from "./Stage";
 
 const keysOf = (target: object) => Object.keys(target).filter((k) => k !== "transition");
@@ -39,6 +40,24 @@ describe("stage motion", () => {
 		expect([0, 1, 2].map((i) => delay(i).delay)).toEqual([0, 0.15, 0.3]);
 		expect(delay(2, 0.1).delay).toBeCloseTo(0.2);
 		expect(delay(0).duration).toBe(0.9);
+	});
+
+	it("draws from the current orb centre in page coordinates", () => {
+		const orb = document.createElement("div");
+		const rect = vi.spyOn(orb, "getBoundingClientRect");
+		const setAnchor = useOrbAnchor.getState().set;
+		rect.mockReturnValue(new DOMRect(20, 240, 100, 100));
+		setAnchor(orb);
+
+		try {
+			expect(threadPath(new DOMRect(100, 500, 80, 100))).toMatch(/^M70,290 Q/);
+			vi.stubGlobal("scrollY", 140);
+			rect.mockReturnValue(new DOMRect(20, 100, 100, 100));
+			expect(threadPath(new DOMRect(100, 360, 80, 100))).toMatch(/^M70,290 Q.* 140,500$/);
+		} finally {
+			setAnchor(null);
+			vi.unstubAllGlobals();
+		}
 	});
 
 	it("vanish resolves after its animations finish", async () => {
