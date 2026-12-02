@@ -1,0 +1,1140 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CallMind · Sợi chỉ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Be+Vietnam+Pro:wght@400;500&display=swap">
+<style>
+/* Sợi chỉ: one calm lilac-mist set for the whole visit; the colour lives in the yarn ball (dyed with the garments
+   being discussed), the number tags, the giant type and the success moment. All text pairs WCAG AA (node script, 2026-12-02). */
+:root {
+	--ink: #1d1b1a; --paper: #fff;
+	--fg: #1d1b1a; --muted: #3f3a37; --ai: #002fa7; --ui-line: rgb(29 27 26 / .55); --chip: rgb(255 255 255 / .78);
+	--coral: #ff5a4e; --saffron: #ffb321; --pink: #ff4fa3; --teal: #00b3a4; --cobalt: #2f5bff; --violet: #7b4dff; --klein: #002fa7;
+	--display: "Archivo", "Arial Narrow", ui-sans-serif, sans-serif;
+	--sans: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+	--mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+	--ease-out: cubic-bezier(.2, .7, .2, 1); --ease-in: cubic-bezier(.4, 0, 1, 1); --ease-roll: cubic-bezier(.7, 0, .2, 1);
+	--fast: 120ms; --base: 200ms; --slow: 320ms; --travel: 700ms;
+	--print: 0 24px 40px -20px rgb(40 12 60 / .5), 0 2px 6px rgb(40 12 60 / .14);
+	--pop: 0 6px 16px rgb(40 12 60 / .14), 0 24px 48px -12px rgb(40 12 60 / .3);
+	--orb-home: min(36vh, 330px); --dock: 104px; --gutter: 40px; --top-h: 64px;
+}
+@media (max-width: 767px) { :root { --orb-home: min(66vw, 34vh, 250px); --dock: 68px; --gutter: 16px; --top-h: 60px; } }
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: #ece9f2; color: var(--fg); font: 400 16px/1.5 var(--sans); overflow: hidden; -webkit-font-smoothing: antialiased; transition: color var(--slow) linear; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+[hidden] { display: none !important; }
+
+/* The set: one lilac-mist seamless paper for the whole visit (never changes), with a soft floor light.
+   The giant word is what you asked for, one shade darker than the paper, and only fades. */
+#set { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: linear-gradient(180deg, #ece9f2 0%, #f3f1f8 85%); }
+#set::after { content: ""; position: absolute; inset: 0; background: radial-gradient(90% 46% at 50% 104%, rgb(255 255 255 / .6), transparent 70%); }
+.word { position: absolute; left: -.04em; bottom: 9vh; color: #e2ddec; font: 900 clamp(120px, 24vw, 400px)/1 var(--display); font-stretch: 62%; letter-spacing: -.01em; white-space: nowrap; }
+@media (max-width: 767px) { .word { bottom: 22vh; } }
+
+.shell { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100dvh; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--top-h); padding: 0 var(--gutter); }
+.wordmark { display: flex; align-items: center; gap: 8px; margin: 0; font: 800 28px/1 var(--display); font-stretch: 75%; }
+.wordmark svg { width: 26px; height: 26px; }
+.top-r { display: flex; gap: 8px; align-items: center; position: relative; }
+.seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--chip); }
+.seg button { min-width: 44px; min-height: 38px; border: 0; border-radius: 999px; background: transparent; font-size: 14px; font-weight: 500; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.bag { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 8px 0 14px; border: 0; border-radius: 999px; background: var(--chip); font-size: 14px; font-weight: 500; }
+.bag svg { width: 20px; height: 20px; }
+.bag .n { display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 999px; background: var(--coral); color: var(--ink); font: 800 16px/1 var(--display); font-stretch: 75%; }
+.bag-pop { position: absolute; right: 0; top: calc(100% + 8px); width: min(340px, calc(100vw - 32px)); background: var(--paper); color: var(--ink); border-radius: 16px; box-shadow: var(--pop); padding: 16px; z-index: 40; }
+.bag-pop h2 { font: 800 24px/1.1 var(--display); font-stretch: 75%; margin: 0 0 8px; }
+.bag-pop ul { list-style: none; margin: 0; padding: 0; }
+.bag-pop li { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 8px 0; border-bottom: 1px solid #e3dfdc; font-size: 14px; }
+.bag-pop p { margin: 8px 0 0; font-size: 14px; color: #3f3a37; }
+
+/* Tool log debug view: hidden from shoppers (the log goes to the admin call detail); presenter key ` shows it. */
+.trail { position: fixed; z-index: 12; left: 24px; top: calc(var(--top-h) + 8px); width: 268px; }
+.trail-h { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--chip); text-align: left; font-size: 14px; font-weight: 500; }
+.trail-h .cnt { margin-left: auto; display: inline-grid; place-items: center; min-width: 26px; height: 26px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 13px; }
+.trail-h .latest { display: none; }
+.trail ol { list-style: none; margin: 10px 0 0; padding: 0; max-height: calc(100dvh - 300px); overflow: auto; }
+.trail[data-open="false"] ol { display: none; }
+.trail li { position: relative; padding: 9px 12px 9px 16px; margin-bottom: 8px; border-radius: 10px; background: rgb(255 255 255 / .82); color: var(--ink); }
+.trail li::before { content: ""; position: absolute; left: 6px; top: 10px; bottom: 10px; width: 3px; border-radius: 2px; background: var(--tc, var(--cobalt)); }
+.trail li.note { font-size: 13px; }
+.trail li.note::before { background: var(--ink); }
+.trail code { display: block; font: 12.5px/1.45 var(--mono); overflow-wrap: anywhere; }
+.trail .res { display: block; font-size: 13px; color: #3f3a37; margin-top: 2px; }
+.trail li.running .res { color: #002fa7; }
+@media (max-width: 1179px) {
+	.trail { position: static; width: auto; margin: 0 var(--gutter) 4px; }
+	.trail-h .latest { display: block; flex: 1; min-width: 0; font: 12.5px/1.3 var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.trail-h .ttl { display: none; }
+	.trail ol { max-height: 34dvh; }
+}
+
+/* Stage */
+.stage { position: relative; flex: 1; min-height: 0; overflow: auto; padding: 0 var(--gutter); scrollbar-gutter: stable; }
+body.calling .stage { padding-bottom: 56px; } /* room for the suggestion chip */
+.view { min-height: 100%; }
+.home { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 0 12px; }
+.home-slot { width: var(--orb-home); height: var(--orb-home); flex: none; }
+.home h1 { margin: 0 0 10px; font: 800 clamp(48px, 7vw, 104px)/1.04 var(--display); font-stretch: 62%; letter-spacing: -.005em; text-wrap: balance; }
+.home .lede { margin: 0 auto; max-width: 44ch; color: var(--muted); font-size: 17px; }
+.home .acts { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 22px; }
+body.calling .home .intro { display: none; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--chip); font-size: 16px; font-weight: 500; transition: transform var(--fast) var(--ease-out), background-color var(--fast); }
+.btn:hover { transform: translateY(-1px); }
+.btn-primary { background: var(--ink); color: #fff; }
+.btn svg { width: 20px; height: 20px; }
+
+/* Product prints */
+.browse { display: flex; flex-direction: column; justify-content: center; gap: 22px; padding: 16px 0 20px; }
+.shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 220px)); gap: 36px; justify-content: center; }
+.card { display: block; padding: 0; border: 0; background: none; text-align: left; position: relative; color: var(--fg); }
+.photo { position: relative; display: block; aspect-ratio: 2 / 3; background: var(--paper); box-shadow: var(--print); transform: rotate(var(--tilt, 0deg)); transition: transform var(--slow) var(--ease-out); }
+.photo img { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); object-fit: contain; }
+.card:hover .photo, .card[aria-current="true"] .photo { transform: rotate(0deg) translateY(-4px); }
+.num { position: absolute; left: -10px; top: -12px; z-index: 2; display: grid; place-items: center; min-width: 42px; height: 42px; padding: 0 10px; border-radius: 10px; background: var(--tag, var(--coral)); color: var(--tag-fg, var(--ink)); font: 800 26px/1 var(--display); font-stretch: 75%; box-shadow: 0 6px 14px -6px rgb(40 12 60 / .45); }
+.card .name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 14px; font-size: 14.5px; line-height: 1.35; }
+.card .price { display: block; margin-top: 2px; font: 800 26px/1.15 var(--display); font-stretch: 75%; }
+.card[aria-current="true"] .photo { outline: 4px solid var(--tag, var(--cobalt)); outline-offset: 3px; }
+.more { margin: 0; text-align: center; color: var(--muted); font-size: 15px; }
+.shelf.mini { grid-template-columns: repeat(3, 54px); gap: 14px; }
+.shelf.mini .name, .shelf.mini .price { display: none; }
+.shelf.mini .num { min-width: 24px; height: 24px; left: -8px; top: -8px; padding: 0 5px; font-size: 15px; border-radius: 6px; }
+.shelf.mini .photo img { inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); }
+.shelf.mini .card:not([aria-current="true"]) { opacity: .7; }
+.shelf.mini .card[aria-current="true"] .photo { outline-width: 3px; outline-offset: 2px; }
+@media (max-width: 767px) {
+	.shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+	.card .name { font-size: 12.5px; margin-top: 10px; }
+	.card .price { font-size: 19px; }
+	.num { min-width: 32px; height: 32px; font-size: 20px; left: -6px; top: -8px; }
+}
+
+/* Focus */
+.focus { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 40px; align-items: start; max-width: 780px; width: 100%; margin: 0 auto; }
+.focus .pos { margin: 0; font-size: 14px; color: var(--muted); }
+.focus h2 { margin: 2px 0 6px; font: 800 44px/1.04 var(--display); font-stretch: 62%; }
+.focus .fprice { margin: 0; font: 800 34px/1.1 var(--display); font-stretch: 75%; }
+.focus .meta { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+.row-label { margin: 20px 0 8px; font-size: 14px; font-weight: 500; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.sw { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 8px; border: 0; border-radius: 999px; background: var(--paper); color: var(--ink); font-size: 14px; }
+.sw i { width: 26px; height: 26px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .25); }
+.sw[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--fg); }
+.sz { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 66px; min-height: 58px; padding: 4px 8px; border: 0; border-radius: 12px; background: var(--paper); color: var(--ink); }
+.sz b { font: 800 22px/1 var(--display); font-stretch: 75%; }
+.sz small { font-size: 12.5px; color: #3f3a37; }
+.sz.low small { color: #8a5a00; }
+.sz.asked { box-shadow: 0 0 0 4px var(--ai); }
+@media (max-width: 767px) {
+	.focus { grid-template-columns: 40% minmax(0, 1fr); gap: 16px; }
+	.focus h2 { font-size: 27px; }
+	.focus .fprice { font-size: 24px; }
+	.focus .sizes-wrap { grid-column: 1 / -1; }
+	.sz { min-width: 60px; }
+}
+
+/* Outfit */
+.outfit { display: flex; flex-direction: column; justify-content: center; gap: 22px; padding: 16px 0 20px; max-width: 780px; margin: 0 auto; }
+.o-base { display: flex; align-items: center; gap: 16px; font-size: 15px; }
+.o-base .photo { width: 54px; flex: none; }
+.o-base .photo img { inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); }
+.o-base p { margin: 0; }
+.o-base .in { display: block; font: 800 22px/1.1 var(--display); font-stretch: 75%; }
+.o-grid { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 30px; align-items: start; }
+.reason { display: block; margin-top: 8px; padding: 6px 10px; border-radius: 10px; background: rgb(255 255 255 / .72); color: #002fa7; font-size: 13.5px; line-height: 1.4; }
+.ocolor { display: block; font-size: 13px; color: var(--muted); }
+.ai-badge { position: absolute; right: -8px; top: -12px; z-index: 2; background: #002fa7; color: #fff; font-size: 12.5px; font-weight: 500; padding: 4px 10px; border-radius: 999px; }
+@media (max-width: 767px) {
+	.o-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+	.reason { font-size: 12.5px; padding: 4px 7px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+	.ai-badge { right: -4px; font-size: 11.5px; padding: 3px 7px; }
+}
+
+/* Checkout hang tag */
+#v-sheet { display: flex; flex-direction: column; padding: 18px 0 24px; }
+.sheet { position: relative; width: 100%; max-width: 560px; margin: auto; background: var(--paper); color: var(--ink); border-radius: 18px; box-shadow: var(--pop); padding: 40px 30px 28px; }
+.sheet::before { content: ""; position: absolute; top: 14px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #ece9f2; box-shadow: inset 0 1px 3px rgb(0 0 0 / .3); }
+.sheet h2 { margin: 0; font: 800 40px/1.04 var(--display); font-stretch: 62%; }
+.sheet .sub { margin: 4px 0 12px; color: #3f3a37; font-size: 14px; }
+.lines { list-style: none; margin: 0; padding: 0; }
+.lines li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid #e3dfdc; font-size: 14px; }
+.lines img { width: 40px; height: 60px; object-fit: contain; background: #f1eeeb; }
+.lines small { display: block; color: #3f3a37; font-size: 13px; }
+.sum { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin: 10px 0 0; font-size: 14px; }
+.sum dt { color: #3f3a37; }
+.sum dd { margin: 0; text-align: right; }
+.sum .t { color: var(--ink); font: 800 32px/1.2 var(--display); font-stretch: 75%; margin-top: 4px; }
+.field { margin-top: 12px; }
+.field label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+.field input { width: 100%; min-height: 46px; padding: 0 14px; border: 1px solid #76716d; border-radius: 10px; background: var(--paper); }
+[data-read] { border-radius: 10px; transition: background-color var(--base) var(--ease-out), box-shadow var(--base) var(--ease-out); }
+[data-read].reading { background: #fff0b8; box-shadow: 0 0 0 7px #fff0b8, inset 4px 0 0 #002fa7; }
+.confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 22px; }
+.confirm .btn-primary { min-height: 56px; padding: 0 28px; }
+.confirm .say { color: #3f3a37; font-size: 14px; }
+.sheet.done { background: none; box-shadow: none; color: var(--fg); text-align: center; }
+.sheet.done::before { display: none; }
+.sheet .okk { margin: 0; font: 800 28px/1.1 var(--display); font-stretch: 75%; color: #18703d; }
+.sheet .code { margin: 6px 0 12px; color: var(--klein); font: 900 clamp(64px, 11vw, 150px)/1 var(--display); font-stretch: 62%; letter-spacing: .01em; white-space: nowrap; }
+.sheet.done p { margin: 6px auto 0; max-width: 44ch; }
+.sheet .later { color: var(--muted); font-size: 14px; }
+@media (max-width: 767px) { .sheet { padding: 34px 16px 20px; } .sheet h2 { font-size: 32px; } }
+
+/* Dock: orb slot, subtitles, suggestion, type, end */
+.dock { position: relative; display: grid; grid-template-columns: var(--dock) minmax(0, 700px) auto; align-items: center; justify-content: center; gap: 20px; padding: 10px var(--gutter) 18px; }
+.dock-slot { width: var(--dock); height: var(--dock); }
+.caps { min-height: 86px; display: flex; flex-direction: column; justify-content: center; }
+.cap-state { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.cap-state i { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+body[data-state="listening"] .cap-state i { background: var(--fg); }
+body[data-state="speaking"] .cap-state i, body[data-state="thinking"] .cap-state i, body[data-state="connecting"] .cap-state i { background: var(--ai); }
+.cap-user { margin: 2px 0 0; font-size: 15px; min-height: 1.5em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cap-user[data-via]::before { content: attr(data-via) " "; color: var(--muted); }
+.cap-ai { margin: 2px 0 0; font: 500 23px/1.35 var(--sans); color: var(--ai); min-height: 1.35em; }
+.cap-ai.cut { color: var(--muted); }
+.cap-ai.cut::after { content: "—"; }
+.w { opacity: 0; transition: opacity 160ms linear; }
+.w.on { opacity: 1; }
+.dock-acts { position: relative; display: flex; gap: 8px; }
+.icon-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--chip); font-size: 14px; font-weight: 500; }
+.icon-btn svg { width: 20px; height: 20px; }
+.caps-col { position: relative; min-width: 0; }
+.suggest { position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 5; display: inline-flex; align-items: center; gap: 10px; max-width: calc(100vw - 2 * var(--gutter)); min-height: 44px; padding: 8px 18px 8px 10px; border: 0; border-radius: 999px; background: var(--paper); color: var(--ink); box-shadow: var(--pop); font-size: 14.5px; text-align: left; }
+.suggest .mic { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; }
+.suggest .mic svg { width: 16px; height: 16px; }
+.suggest q { quotes: "“" "”"; }
+.typebox { position: absolute; right: 0; bottom: calc(100% + 10px); width: min(440px, calc(100vw - 32px)); background: var(--paper); color: var(--ink); border-radius: 18px; box-shadow: var(--pop); padding: 12px; z-index: 30; }
+.typebox form { display: flex; gap: 8px; }
+.typebox input { flex: 1; min-width: 0; min-height: 46px; padding: 0 14px; border: 1px solid #76716d; border-radius: 999px; }
+.typebox .btn { min-height: 46px; }
+.typebox p { margin: 8px 4px 0; font-size: 13px; color: #3f3a37; }
+@media (max-width: 767px) {
+	.dock { grid-template-columns: var(--dock) minmax(0, 1fr) auto; gap: 12px; padding-bottom: 12px; }
+	.caps { min-height: 74px; }
+	.cap-ai { font-size: 16.5px; }
+	.cap-user { font-size: 14px; }
+	.dock-acts { flex-direction: column; }
+	.icon-btn .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+	.suggest { font-size: 13.5px; left: calc(-1 * var(--dock) - 12px); width: calc(100vw - 2 * var(--gutter)); }
+	.dock:has(.typebox:not([hidden])) .suggest { display: none; }
+}
+
+/* The orb */
+.orb { position: fixed; left: 0; top: 0; z-index: 20; padding: 0; border: 0; background: none; border-radius: 50%; transform-origin: 0 0; transform: translate(var(--ox, -999px), var(--oy, 0)) scale(var(--os, 1)); transition: transform var(--travel) var(--ease-out); -webkit-tap-highlight-color: transparent; }
+.orb.instant { transition: none; }
+.orb canvas { display: block; width: 100%; height: 100%; }
+.orb:focus-visible { outline-width: calc(3px / var(--os, 1)); outline-offset: calc(-8px / var(--os, 1)); }
+#threads { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 15; }
+#threads path { fill: none; stroke-width: 2.4; stroke-linecap: round; }
+.probe { position: absolute; visibility: hidden; width: var(--orb-home); height: 1px; }
+.flying { position: fixed; z-index: 35; pointer-events: none; object-fit: contain; background: var(--paper); padding: 4px; }
+
+html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-motion="reduce"] *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; }
+</style>
+</head>
+<body data-state="idle" data-scene="welcome">
+<div class="probe" id="probe"></div>
+<div id="set" aria-hidden="true"><span class="word" id="word"></span></div>
+<div class="shell">
+	<header class="top">
+		<p class="wordmark"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="#1d1b1a"/><path d="M4 10c6 4 12 4 18-1M5 17c5-5 11-6 17-2M10 3c-3 7-2 14 3 21" fill="none" stroke="#ffb321" stroke-width="2"/><path d="M8 5c5 3 9 9 9 18" fill="none" stroke="#ff4fa3" stroke-width="2"/><path d="M3 14c7 1 14-3 18-9" fill="none" stroke="#2f5bff" stroke-width="2"/></svg>CallMind</p>
+		<div class="top-r">
+			<div class="seg" role="group" aria-label="Ngôn ngữ / Language">
+				<button type="button" data-lang="vi" aria-pressed="true">VI</button>
+				<button type="button" data-lang="en" aria-pressed="false">EN</button>
+			</div>
+			<button class="bag" id="bag" type="button" aria-expanded="false" aria-controls="bag-pop">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
+				<span id="bag-sum"></span><span class="n" id="bag-n">0</span><span class="sr-only" id="bag-sr">món trong túi</span>
+			</button>
+			<div class="bag-pop" id="bag-pop" hidden></div>
+		</div>
+	</header>
+
+	<aside class="trail" id="trail" data-open="true" aria-label="Stylist đang làm" hidden>
+		<button class="trail-h" id="trail-h" type="button" aria-expanded="true" aria-controls="trail-list">
+			<span class="ttl" data-i18n="trail">Stylist đang làm</span><span class="latest" id="trail-latest"></span><span class="cnt" id="trail-cnt">0</span>
+		</button>
+		<ol id="trail-list"></ol>
+	</aside>
+
+	<main class="stage" id="stage">
+		<section class="view home" id="v-home" aria-labelledby="h1">
+			<div class="home-slot" id="home-slot"></div>
+			<div class="intro">
+				<h1 id="h1" data-i18n="h1">Bạn muốn mặc gì hôm nay?</h1>
+				<p class="lede" data-i18n="lede">Chạm vào cuộn chỉ rồi nói, như nói với người bán hàng. Ví dụ: “áo sơ mi trắng đi làm, dưới 500 nghìn”.</p>
+				<div class="acts">
+					<button class="btn btn-primary" id="talk" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span data-i18n="talk">Bắt đầu nói</span></button>
+					<button class="btn" id="watch" type="button" data-i18n="watch">Xem demo tự chạy</button>
+				</div>
+			</div>
+		</section>
+		<section class="view browse" id="v-browse" aria-label="Sản phẩm" hidden>
+			<div class="shelf" id="shelf"></div>
+			<p class="more" id="more"></p>
+			<div class="focus" id="focus" hidden></div>
+		</section>
+		<section class="view outfit" id="v-outfit" aria-label="Gợi ý phối đồ" hidden></section>
+		<section class="view" id="v-sheet" hidden><div class="sheet" id="sheet" aria-labelledby="sheet-h"></div></section>
+	</main>
+
+	<footer class="dock">
+		<div class="dock-slot" id="dock-slot"></div>
+		<div class="caps-col">
+		<button class="suggest" id="suggest" type="button" hidden><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/></svg></span><span><span data-i18n="sayThis">Nói hoặc chạm:</span> <q id="suggest-q"></q></span></button>
+		<div class="caps" aria-hidden="true">
+			<span class="cap-state"><i></i><span id="cap-state">Sẵn sàng</span></span>
+			<p class="cap-user" id="cap-user"></p>
+			<p class="cap-ai" id="cap-ai"></p>
+		</div>
+		</div>
+		<div class="dock-acts">
+			<button class="icon-btn" id="type-btn" type="button" aria-expanded="false" aria-controls="typebox">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/></svg>
+				<span class="lbl" data-i18n="typeShort" aria-hidden="true">Gõ</span><span class="sr-only" data-i18n="type">Gõ thay vì nói</span>
+			</button>
+			<button class="icon-btn" id="end-btn" type="button" hidden>
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 14c5-4 13-4 18 0l-2 3-4-1v-2a9 9 0 0 0-6 0v2l-4 1-2-3Z"/></svg>
+				<span class="lbl" data-i18n="end">Kết thúc</span>
+			</button>
+			<div class="typebox" id="typebox" hidden>
+				<form id="type-form">
+					<label class="sr-only" for="type-in" data-i18n="type">Gõ thay vì nói</label>
+					<input id="type-in" autocomplete="off" enterkeyhint="send">
+					<button class="btn btn-primary" type="submit" data-i18n="send">Gửi</button>
+				</form>
+				<p data-i18n="typeNote">Câu gõ đi cùng đường với câu nói: stylist trả lời và màn hình đổi y như khi bạn nói.</p>
+			</div>
+		</div>
+	</footer>
+</div>
+
+<button class="orb" id="orb" type="button" aria-label="Bắt đầu nói chuyện với stylist"><canvas aria-hidden="true"></canvas></button>
+<svg id="threads" aria-hidden="true"></svg>
+<div class="sr-only" id="live" aria-live="polite" aria-relevant="additions"></div>
+
+<script>
+(() => {
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const vnd = (n) => n.toLocaleString("vi-VN") + "₫"; // same output as shared/rules formatVnd
+const IMG = (k) => `../../../public/products/${k}.webp`;
+const SVGNS = "http://www.w3.org/2000/svg";
+const params = new URLSearchParams(location.search);
+
+/* ---------- Real data from the local Worker (2026-12-02): search, product 656609, its outfit */
+const SEARCH = [
+	{ id: 686564, name: "Áo sơ mi Oxford nam cổ button-down tay dài", price: 479000, img: IMG("686564-white") },
+	{ id: 656609, name: "Áo sơ mi nam super skinny cotton co giãn", price: 479000, img: IMG("656609-white") },
+	{ id: 443078, name: "Áo sơ mi nam cổ cutaway dễ ủi", price: 329000, img: IMG("443078-white") },
+];
+const DETAIL = {
+	id: 656609, name: SEARCH[1].name, price: 479000, material: "Cotton pha co giãn", fit: "Super skinny",
+	colors: [{ name: "trắng", hex: "#FFFFFF", img: IMG("656609-white") }, { name: "đen", hex: "#111111", img: IMG("656609-black") }],
+	stock: { "trắng": { S: 1, M: 10, L: 10, XL: 1 }, "đen": { S: 4, M: 7, L: 19, XL: 2 } },
+};
+const OUTFIT = [
+	{ id: 714026, name: "Quần tây nam dáng slim có ly", price: 319000, color: "xanh jeans", img: IMG("714026-blue"), reason: "Khách hay mua cùng nhau" },
+	{ id: 241602, name: "Áo blazer nam slim fit hai khuy", price: 569000, color: "đen", img: IMG("241602-black"), reason: "Khách hay mua cùng nhau" },
+	{ id: 570241, name: "Quần tây nam lanh cotton ống slim lật gấu", price: 689000, color: "xanh navy", img: IMG("570241-dark-blue"), reason: "Hợp đi làm cùng Áo sơ mi nam super skinny cotton co giãn" },
+];
+const CUSTOMER = { name: "Nguyễn Minh Anh", phone: "0912 345 678", address: "12 Lý Tự Trọng, phường Bến Nghé, quận 1, TP.HCM" };
+const CODE = "CM-7KQ2ZD";
+// Number tags: each card's tag is the colour of the thread that pulls it out (ink or white text, both AA)
+const TAGS = [{ bg: "#FF5A4E", fg: "#1D1B1A" }, { bg: "#2F5BFF", fg: "#FFFFFF" }, { bg: "#FFB321", fg: "#1D1B1A" }];
+
+const BRAND = ["#FF5A4E", "#FFB321", "#FF4FA3", "#00B3A4", "#2F5BFF", "#7B4DFF"];
+const SCENES = { // ball dyes = variant color_hex of the garments on screen + brand dyes; core = the ball's lit body
+	welcome: { core: "#3A1E7A", pal: BRAND },
+	results: { core: "#2B2470", pal: ["#FFFFFF", "#7DA3CC", "#A9C7E8", "#111111", "#2F5BFF", "#FF4FA3"] },
+	focus: { core: "#0E4A3C", pal: ["#FFFFFF", "#FFFFFF", "#111111", "#00B3A4", "#FFB321", "#FFFFFF"] },
+	noir: { core: "#151518", pal: ["#111111", "#FFB321", "#FFFFFF", "#FF5A4E", "#111111", "#FFD84D"] },
+	outfit: { core: "#1F2A5C", pal: ["#7DA3CC", "#111111", "#1F2A44", "#7DA3CC", "#FF5A4E", "#FFFFFF"] },
+	checkout: { core: "#5A1240", pal: ["#111111", "#7DA3CC", "#FF4FA3", "#FF5A4E", "#FFB321", "#FFFFFF"] },
+	success: { core: "#0A1A5C", pal: BRAND },
+};
+
+/* ---------- Chrome copy (the scripted conversation stays Vietnamese) */
+const T = {
+	vi: {
+		h1: "Bạn muốn mặc gì hôm nay?", lede: "Chạm vào cuộn chỉ rồi nói, như nói với người bán hàng. Ví dụ: “áo sơ mi trắng đi làm, dưới 500 nghìn”.",
+		talk: "Bắt đầu nói", watch: "Xem demo tự chạy", trail: "Stylist đang làm", typeShort: "Gõ", type: "Gõ thay vì nói", send: "Gửi", end: "Kết thúc",
+		sayThis: "Nói hoặc chạm:", typeNote: "Câu gõ đi cùng đường với câu nói: stylist trả lời và màn hình đổi y như khi bạn nói.",
+		st: { idle: "Sẵn sàng", connecting: "Đang kết nối…", listening: "Đang nghe bạn", thinking: "Đang tìm trong kho", speaking: "Stylist đang nói", paused: "Đã tạm dừng", ended: "Cuộc gọi đã kết thúc" },
+		micAsk: "Trình duyệt sẽ hỏi quyền dùng micro. Chọn “Cho phép”.", micNo: "Không dùng được micro. Bạn gõ hoặc chạm vào gợi ý nhé.",
+		orbStart: "Bắt đầu nói chuyện với stylist", orbPause: "Tạm dừng cuộc trò chuyện", orbResume: "Tiếp tục cuộc trò chuyện", orbAgain: "Gọi lại từ đầu",
+		via: { typed: "Bạn gõ:", tap: "Bạn chọn:", voice: "" },
+	},
+	en: {
+		h1: "What do you want to wear today?", lede: "Tap the yarn ball and talk, like you would to a shop assistant. For example: “a white work shirt under 500k”.",
+		talk: "Start talking", watch: "Watch the demo", trail: "What the stylist is doing", typeShort: "Type", type: "Type instead of talking", send: "Send", end: "End",
+		sayThis: "Say or tap:", typeNote: "Typed lines take the same path as speech (the demo script is Vietnamese).",
+		st: { idle: "Ready", connecting: "Connecting…", listening: "Listening", thinking: "Searching the stock", speaking: "Stylist is talking", paused: "Paused", ended: "Call ended" },
+		micAsk: "Your browser will ask for the microphone. Choose “Allow”.", micNo: "The microphone is not available. Type, or tap the suggestion.",
+		orbStart: "Start talking to the stylist", orbPause: "Pause the conversation", orbResume: "Resume the conversation", orbAgain: "Call again from the start",
+		via: { typed: "You typed:", tap: "You chose:", voice: "" },
+	},
+};
+let lang = "vi";
+const t = () => T[lang];
+function applyLang() {
+	document.documentElement.lang = lang;
+	document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t()[el.dataset.i18n]; });
+	document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+	setState(S.state);
+}
+
+/* ---------- State */
+const S = { state: "idle", started: false, cart: [], color: "trắng", reduce: false, toolLog: [] };
+const sim = { user: false, ai: false };
+const lv = { u: 0, a: 0 };
+let bloom = 0;
+const capState = $("#cap-state"), capUser = $("#cap-user"), capAi = $("#cap-ai");
+const orbEl = $("#orb");
+const clock = { paused: true, ff: false };
+function setState(s) {
+	S.state = s;
+	document.body.dataset.state = s;
+	capState.textContent = clock.paused && S.started && s !== "ended" ? t().st.paused : t().st[s];
+	orbEl.setAttribute("aria-label", !S.started ? t().orbStart : s === "ended" ? t().orbAgain : clock.paused ? t().orbResume : t().orbPause);
+}
+const live = $("#live");
+function announce(text) {
+	const p = document.createElement("p");
+	p.textContent = text;
+	live.append(p);
+	while (live.children.length > 6) live.firstChild.remove();
+}
+function wait(ms) { // timers, not rAF: the script keeps time in a background tab
+	return new Promise((res) => {
+		if (clock.ff || ms <= 0) return res();
+		let acc = 0, last = performance.now();
+		const id = setInterval(() => {
+			const now = performance.now();
+			if (!clock.paused) acc += now - last;
+			last = now;
+			if (clock.ff || acc >= ms) { clearInterval(id); res(); }
+		}, 30);
+	});
+}
+
+/* ---------- Colour helpers */
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a.toFixed(3)})`;
+const USER_THREAD = rgb("#FFF4E0");
+let pal = BRAND.map(rgb), palT = pal.map((c) => c.slice()), core = rgb("#3A1E7A"), coreT = core.slice();
+function setPalette(hexes, coreHex) { palT = hexes.map(rgb); if (coreHex) coreT = rgb(coreHex); }
+
+/* ---------- Orb: a glowing yarn ball. Your thread is warm white, the stylist's threads are dyed in the
+   colours of the garments being discussed. Canvas 2D: back threads, a lit core, front threads, a highlight. */
+const cv = $("#orb canvas"), ctx = cv.getContext("2d");
+const DPR = Math.min(1.5, window.devicePixelRatio || 1);
+let BIG = 0, orbScale = 1, orbTarget = [0, 0];
+let seed = 11;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const STRANDS = [];
+for (let i = 0; i < 72; i++) {
+	const z = rnd() * 2 - 1, a = rnd() * Math.PI * 2, r = Math.sqrt(1 - z * z);
+	const n = [r * Math.cos(a), r * Math.sin(a), z];
+	const h = Math.abs(n[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0];
+	let u = [n[1] * h[2] - n[2] * h[1], n[2] * h[0] - n[0] * h[2], n[0] * h[1] - n[1] * h[0]];
+	const ul = Math.hypot(...u); u = u.map((x) => x / ul);
+	const v = [n[1] * u[2] - n[2] * u[1], n[2] * u[0] - n[0] * u[2], n[0] * u[1] - n[1] * u[0]];
+	STRANDS.push({ u, v, k: 2 + Math.floor(rnd() * 4), ph: rnd() * 6.283, w: 0.5 + rnd(), user: i % 4 === 0, slot: i % 6, wind: i / 72 });
+}
+const SPIN = { idle: 0.18, connecting: 1.4, listening: 0.32, thinking: 1.1, speaking: 0.36, ended: 0.12 };
+const B = 4, SEG = 80;
+let T0 = 0, ang = 0.6, spin = 0.18, windT = 0, last = performance.now(), lastDraw = 0;
+const bootAt = performance.now();
+function env(x, o) { // speech-like envelope 0..1
+	const syl = Math.abs(Math.sin(x * 8.3 + o)) ** 0.6, phrase = 0.55 + 0.45 * Math.sin(x * 1.7 + o * 2);
+	return Math.min(1, syl * phrase * (0.78 + 0.22 * Math.sin(x * 23)));
+}
+const mic = { on: false, an: null, buf: null, raw: 0, level() {
+	this.an.getFloatTimeDomainData(this.buf);
+	let s = 0; for (const x of this.buf) s += x * x;
+	return (this.raw = Math.min(1, Math.sqrt(s / this.buf.length) * 7));
+} };
+function frame(now) {
+	requestAnimationFrame(frame);
+	const dt = Math.min(0.05, (now - last) / 1000); last = now;
+	const running = !clock.paused || !S.started;
+	if (running) T0 += dt;
+	const m = mic.on ? mic.level() : 0;
+	vadTick(m, dt);
+	const ut = Math.max(m, sim.user && running ? env(T0, 1) * 0.85 : 0);
+	const at = sim.ai && running ? env(T0, 2.4) : 0;
+	lv.u += (ut - lv.u) * (ut > lv.u ? 0.35 : 0.1);
+	lv.a += (at - lv.a) * (at > lv.a ? 0.35 : 0.1);
+	bloom *= 0.975;
+	const kc = 1 - Math.exp(-dt * 2.2); // dye change speed
+	pal = pal.map((c, i) => mix(c, palT[i], kc));
+	core = mix(core, coreT, kc);
+	windT = (now - bootAt) / 1000;
+	if (S.reduce) { // calm path: no rotation, ~8 fps redraw, voice shows only as glow
+		if (now - lastDraw < 125) return;
+		lastDraw = now; windT = 9; render(0.6, 0, true); return;
+	}
+	spin += ((SPIN[clock.paused && S.started ? "idle" : S.state] ?? 0.2) - spin) * 0.05;
+	ang += spin * dt;
+	render(ang, T0, false);
+}
+function render(a, tt, calm) {
+	const W = cv.width; if (!W || !BIG) return;
+	const k = W / (BIG * DPR);
+	const lw = DPR * k / Math.sqrt(Math.max(0.3, orbScale)); // thicker threads when docked small
+	const cx = W / 2, cy = W * 0.46;
+	const R = W * 0.3 * (calm ? 1 : 1 + 0.014 * Math.sin(tt * 1.5)) * (S.state === "thinking" && !calm ? 0.95 : 1) * (1 + bloom * 0.1);
+	ctx.clearRect(0, 0, W, W);
+	// coloured contact shadow on the paper
+	ctx.save(); ctx.translate(cx, cy + R * 1.3); ctx.scale(1, 0.14);
+	const sg = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 1.05);
+	sg.addColorStop(0, rgba(core, 0.38)); sg.addColorStop(1, rgba(core, 0));
+	ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 0, R * 1.05, 0, 6.3); ctx.fill(); ctx.restore();
+	// halo: the dye colours as light; warms toward your thread when you talk
+	let hc = mix(pal[0], pal[4], 0.5);
+	hc = mix(hc, USER_THREAD, Math.min(1, lv.u * 0.8));
+	const ha = 0.34 + lv.a * 0.4 + lv.u * 0.25 + bloom * 0.45 + (S.state === "thinking" && !calm ? 0.12 + 0.1 * Math.sin(tt * 6) : 0);
+	const g = ctx.createRadialGradient(cx, cy, R * 0.55, cx, cy, R * 1.62);
+	g.addColorStop(0, rgba(hc, Math.min(0.95, ha))); g.addColorStop(1, rgba(hc, 0));
+	ctx.fillStyle = g; ctx.fillRect(0, 0, W, W);
+	// threads into depth buckets per colour
+	const ca = Math.cos(a), sa = Math.sin(a), ct = Math.cos(0.38), st = Math.sin(0.38);
+	const PU = [], PD = [];
+	for (let b = 0; b < B; b++) { PU[b] = new Path2D(); PD[b] = []; for (let c = 0; c < 6; c++) PD[b][c] = new Path2D(); }
+	for (const s of STRANDS) {
+		const L = calm ? 0 : s.user ? lv.u : lv.a;
+		const amp = 0.02 + L * 0.18 + bloom * 0.22 + (S.state === "idle" ? 0.014 : 0);
+		const speed = 1 + L * 5;
+		const frac = Math.min(1, Math.max(0, (windT * 0.9 - s.wind * 0.9) / 0.6));
+		if (frac <= 0) continue;
+		const segs = Math.max(2, Math.ceil(SEG * frac));
+		let px = 0, py = 0, lastB = -1;
+		for (let j = 0; j <= segs; j++) {
+			const th = (j / SEG) * 6.2832;
+			const rr = R * (1 + amp * Math.sin(s.k * th + s.ph + tt * s.w * speed * 2));
+			const c = Math.cos(th), sn = Math.sin(th);
+			const x = (s.u[0] * c + s.v[0] * sn) * rr, y = (s.u[1] * c + s.v[1] * sn) * rr, z = (s.u[2] * c + s.v[2] * sn) * rr;
+			const x1 = x * ca + z * sa, z1 = -x * sa + z * ca;
+			const y2 = y * ct - z1 * st, z2 = y * st + z1 * ct;
+			const p = 1 / (1 - z2 / (R * 5));
+			const X = cx + x1 * p, Y = cy + y2 * p;
+			if (j > 0) {
+				const b = Math.min(B - 1, Math.max(0, Math.floor(((z2 / R + 1) / 2) * B)));
+				const path = s.user ? PU[b] : PD[b][s.slot];
+				if (b !== lastB) path.moveTo(px, py); // one subpath per depth run: far cheaper to stroke
+				path.lineTo(X, Y);
+				lastB = b;
+			}
+			px = X; py = Y;
+		}
+	}
+	const strokeB = (b) => {
+		const f = b / (B - 1);
+		ctx.lineWidth = (0.9 + f * 1.5) * lw;
+		const al = 0.32 + f * 0.68;
+		for (let c = 0; c < 6; c++) { ctx.strokeStyle = rgba(pal[c], al); ctx.stroke(PD[b][c]); }
+		ctx.strokeStyle = rgba(USER_THREAD, al); ctx.stroke(PU[b]);
+	};
+	strokeB(0); strokeB(1);
+	// lit core: the ball has a body, so back threads sit behind it
+	const cg = ctx.createRadialGradient(cx - R * 0.36, cy - R * 0.42, R * 0.04, cx, cy, R * 1.02);
+	cg.addColorStop(0, rgba(mix(core, mix(pal[0], [255, 255, 255], 0.4), 0.55), 1));
+	cg.addColorStop(0.5, rgba(core, 1));
+	cg.addColorStop(1, rgba(mix(core, [0, 0, 0], 0.45), 1));
+	ctx.globalAlpha = 0.9; ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(cx, cy, R * 0.95, 0, 6.3); ctx.fill(); ctx.globalAlpha = 1;
+	strokeB(2); strokeB(3);
+	// specular highlight
+	const hg = ctx.createRadialGradient(cx - R * 0.4, cy - R * 0.48, 0, cx - R * 0.4, cy - R * 0.48, R * 0.5);
+	hg.addColorStop(0, "rgba(255,255,255,.42)"); hg.addColorStop(1, "rgba(255,255,255,0)");
+	ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(cx - R * 0.4, cy - R * 0.48, R * 0.5, 0, 6.3); ctx.fill();
+}
+
+/* ---------- Orb placement: home slot (big, centre) or dock slot (small) */
+let view = "home", resTimer = 0;
+function placeOrb(instant) {
+	const big = $("#probe").offsetWidth;
+	if (big && big !== BIG) { BIG = big; orbEl.style.width = orbEl.style.height = big + "px"; }
+	const r = $(view === "home" ? "#home-slot" : "#dock-slot").getBoundingClientRect();
+	if (!r.width) return;
+	orbScale = r.width / BIG;
+	// draw at the size it is shown: grow the backing store before flying home, shrink it after landing
+	const px = Math.round(BIG * Math.min(1, orbScale) * DPR);
+	clearTimeout(resTimer);
+	if (px >= cv.width || instant) cv.width = cv.height = px;
+	else resTimer = setTimeout(() => { cv.width = cv.height = px; }, 720);
+	orbTarget = [r.left + r.width / 2, r.top + r.height * 0.46];
+	orbEl.classList.toggle("instant", !!instant);
+	orbEl.style.setProperty("--ox", r.left + "px");
+	orbEl.style.setProperty("--oy", r.top + "px");
+	orbEl.style.setProperty("--os", orbScale.toFixed(4));
+	if (instant) requestAnimationFrame(() => orbEl.classList.remove("instant"));
+}
+function setView(v) {
+	view = v;
+	for (const id of ["home", "browse", "outfit", "sheet"]) $("#v-" + id).hidden = id !== v;
+	$("#stage").scrollTop = 0;
+	placeOrb(false);
+}
+
+/* ---------- Scenes: the paper never changes; the ball re-dyes and the giant word fades */
+const word = $("#word");
+function setScene(name, text = "") {
+	const sc = SCENES[name];
+	document.body.dataset.scene = name;
+	setPalette(sc.pal, sc.core);
+	if (word.textContent === text) return;
+	const show = () => { word.textContent = text; word.animate(S.reduce ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "translateY(6%)" }, { opacity: 1, transform: "none" }], { duration: 700, easing: "cubic-bezier(.2,.7,.2,1)" }); };
+	if (!word.textContent) return show();
+	word.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "forwards" }).finished.then((an) => { an.cancel(); show(); });
+}
+
+/* ---------- Choreography: out of the ball on a dyed thread, back into it when done */
+const threads = $("#threads");
+function thread(el, { delay = 0, side = "top", color = "#2F5BFF" } = {}) {
+	if (S.reduce || !el) return;
+	const r = el.getBoundingClientRect(); if (!r.width) return;
+	const [x1, y1] = orbTarget;
+	const x2 = side === "left" ? r.left : r.left + r.width / 2, y2 = side === "left" ? r.top + r.height / 2 : r.top;
+	const mx = (x1 + x2) / 2 + (y2 - y1) * 0.22, my = (y1 + y2) / 2 - Math.abs(x2 - x1) * 0.2;
+	const p = document.createElementNS(SVGNS, "path");
+	p.setAttribute("d", `M${x1},${y1} Q${mx},${my} ${x2},${y2}`);
+	p.style.stroke = color;
+	threads.append(p);
+	const len = p.getTotalLength();
+	p.style.strokeDasharray = len;
+	p.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 520, delay, easing: "cubic-bezier(.2,.7,.2,1)", fill: "both" });
+	p.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 460, delay: delay + 720, fill: "forwards" }).finished.then(() => p.remove());
+}
+function appear(els, { stagger = 150, colors = [] } = {}) {
+	const [ox, oy] = orbTarget;
+	els.forEach((el, i) => {
+		if (S.reduce) { el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, delay: i * 60, fill: "backwards" }); return; }
+		const r = el.getBoundingClientRect();
+		const dx = ox - (r.left + r.width / 2), dy = oy - (r.top + r.height / 2);
+		const spinY = i % 2 ? -70 : 70;
+		el.animate([
+			{ transform: `translate(${dx}px,${dy}px) perspective(900px) rotateY(${spinY}deg) rotate(-18deg) scale(.06)`, opacity: 0 },
+			{ transform: `translate(${dx * 0.06}px,${dy * 0.06 - 26}px) perspective(900px) rotateY(${-spinY * 0.08}deg) rotate(3deg) scale(1.04)`, opacity: 1, offset: 0.62 },
+			{ transform: "translate(0px,0px) perspective(900px) rotateY(0deg) rotate(0deg) scale(1)", opacity: 1 },
+		], { duration: 900, delay: i * stagger, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" });
+		thread(el, { delay: i * stagger, color: colors[i] || BRAND[(i + 4) % 6] });
+	});
+}
+function vanish(els) {
+	const [ox, oy] = orbTarget;
+	return Promise.all(els.map((el, i) => {
+		if (S.reduce) return el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: "forwards" }).finished;
+		const r = el.getBoundingClientRect();
+		const dx = ox - (r.left + r.width / 2), dy = oy - (r.top + r.height / 2);
+		return el.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${dx}px,${dy}px) rotate(${i % 2 ? 24 : -24}deg) scale(.05)`, opacity: 0 }],
+			{ duration: 480, delay: i * 60, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" }).finished;
+	}));
+}
+function flip(els, mutate) {
+	const first = els.map((e) => e.getBoundingClientRect());
+	mutate();
+	if (S.reduce) return;
+	els.forEach((e, i) => {
+		const l = e.getBoundingClientRect(), f = first[i];
+		if (!l.width || !f.width) return;
+		e.animate([{ transformOrigin: "0 0", transform: `translate(${f.left - l.left}px,${f.top - l.top}px) scale(${f.width / l.width})` },
+			{ transformOrigin: "0 0", transform: "none" }], { duration: 560, easing: "cubic-bezier(.2,.7,.2,1)" });
+	});
+}
+function zoomFrom(fromRect, el) {
+	if (S.reduce) { el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); return; }
+	const to = el.getBoundingClientRect();
+	el.animate([{ transformOrigin: "0 0", transform: `translate(${fromRect.left - to.left}px,${fromRect.top - to.top}px) scale(${fromRect.width / to.width}) rotate(3deg)` },
+		{ transformOrigin: "0 0", transform: "none" }], { duration: 680, easing: "cubic-bezier(.2,.7,.2,1)" });
+}
+function fadeUp(el, delay = 0) {
+	el.animate(S.reduce ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }],
+		{ duration: S.reduce ? 200 : 420, delay, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" });
+}
+
+/* ---------- Tool trail */
+const trail = $("#trail"), trailList = $("#trail-list");
+const fmtArgs = (a) => Object.entries(a).map(([k, v]) => `${k}: ${typeof v === "string" ? JSON.stringify(v) : v}`).join(", ");
+const UI_TOOLS = new Set(["highlight_product", "show_color", "prepare_checkout", "end_call"]);
+async function tool(name, args, summary, ms) {
+	setState("thinking");
+	const li = document.createElement("li");
+	li.className = "call running";
+	li.style.setProperty("--tc", UI_TOOLS.has(name) ? "#FF4FA3" : "#2F5BFF"); // pink = changes the screen, cobalt = reads/writes data
+	const code = document.createElement("code"); code.textContent = `${name}(${fmtArgs(args)})`;
+	const res = document.createElement("span"); res.className = "res"; res.textContent = "đang chạy…";
+	li.append(code, res);
+	trailList.append(li);
+	trailList.scrollTop = trailList.scrollHeight;
+	$("#trail-cnt").textContent = trailList.querySelectorAll(".call").length;
+	$("#trail-latest").textContent = `${name}(${fmtArgs(args)})`;
+	if (!trail.hidden) thread(li, { side: "left", color: UI_TOOLS.has(name) ? "#FF4FA3" : "#2F5BFF" });
+	const t0 = Date.now();
+	await wait(ms);
+	li.classList.replace("running", "done");
+	res.textContent = summary;
+	S.toolLog.push({ name, args, result: summary, ok: true, ms: Date.now() - t0, at: t0 }); // sent to /api/calls/:id/end in the real build
+	$("#trail-latest").textContent = `${name}: ${summary}`;
+}
+function note(text) {
+	const li = document.createElement("li");
+	li.className = "note"; li.textContent = text;
+	trailList.append(li);
+	trailList.scrollTop = trailList.scrollHeight;
+}
+function setTrailOpen(open) {
+	trail.dataset.open = String(open);
+	$("#trail-h").setAttribute("aria-expanded", String(open));
+	requestAnimationFrame(() => placeOrb(false)); // narrow layout: the trail is in flow and moves the home slot
+}
+$("#trail-h").addEventListener("click", () => setTrailOpen(trail.dataset.open !== "true"));
+
+/* ---------- Subtitles: one sentence at a time, word by word; a barge-in cuts the stylist off */
+const perWord = (w) => 120 + w.length * 16 + (/[,.?!]$/.test(w) ? 140 : 0);
+let cutNow = false, lastCut = false;
+async function say(role, content, { autoCut = null, read = null } = {}) {
+	const segs = Array.isArray(content) ? content : role === "user" ? [[null, content]] : content.split(/(?<=[.!?])\s+/).map((x) => [null, x]);
+	const el = role === "ai" ? capAi : capUser;
+	if (role === "user") { delete capUser.dataset.via; capAi.textContent = ""; capAi.classList.remove("cut"); setState("listening"); }
+	else setState("speaking");
+	sim[role] = true;
+	let idx = 0, cut = false, spoken = [];
+	outer: for (let i = 0; i < segs.length; i++) {
+		const [key, text] = segs[i];
+		read?.(key);
+		el.classList.remove("cut");
+		el.replaceChildren(...text.split(/\s+/).map((w) => { const s = document.createElement("span"); s.className = "w"; s.textContent = w + " "; return s; }));
+		for (const s of el.children) {
+			if (role === "ai" && (cutNow || (auto && autoCut !== null && idx >= autoCut))) { cut = true; break outer; }
+			s.classList.add("on"); spoken.push(s.textContent.trim()); idx++;
+			await wait(perWord(s.textContent.trim()));
+		}
+		if (i < segs.length - 1) await wait(220);
+	}
+	read?.(null);
+	sim[role] = false;
+	if (cut) { el.classList.add("cut"); lastCut = true; }
+	announce((role === "ai" ? "Stylist: " : "Bạn: ") + spoken.join(" ") + (cut ? " (bị ngắt lời)" : ""));
+}
+
+/* ---------- Views */
+const shelf = $("#shelf"), focus = $("#focus");
+function cardEl(p, n, extra = "") {
+	const b = document.createElement("button");
+	b.type = "button"; b.className = "card"; b.dataset.n = n;
+	b.style.setProperty("--tag", TAGS[n - 1].bg); b.style.setProperty("--tag-fg", TAGS[n - 1].fg);
+	b.style.setProperty("--tilt", ["-2.5deg", "1.5deg", "-1deg"][n - 1]);
+	b.setAttribute("aria-label", `Mẫu ${n}: ${p.name}, ${vnd(p.price)}${p.color ? ", màu " + p.color : ""}`);
+	b.innerHTML = `<span class="num" aria-hidden="true">${n}</span>${extra}<span class="photo"><img alt="" width="800" height="1201" loading="lazy" decoding="async"></span>
+		<span class="name"></span><span class="price"></span>${p.color ? '<span class="ocolor"></span>' : ""}${p.reason ? '<span class="reason"></span>' : ""}`;
+	b.querySelector("img").src = p.img;
+	b.querySelector(".name").textContent = p.name;
+	b.querySelector(".price").textContent = vnd(p.price);
+	if (p.color) b.querySelector(".ocolor").textContent = "Màu " + p.color;
+	if (p.reason) b.querySelector(".reason").textContent = p.reason;
+	return b;
+}
+function showShelf() {
+	setScene("results", "Sơ mi trắng");
+	setView("browse");
+	shelf.className = "shelf";
+	focus.hidden = true;
+	shelf.replaceChildren(...SEARCH.map((p, i) => cardEl(p, i + 1)));
+	shelf.querySelectorAll(".card").forEach((c) => c.addEventListener("click", () =>
+		c.dataset.n === "2" ? tapSay("focus", "Cái thứ hai còn size L không?") : whisper("Bản demo có kịch bản cho mẫu số 2.")));
+	$("#more").hidden = false;
+	$("#more").textContent = "Còn 3 mẫu nữa. Nói “xem thêm” để xem tiếp.";
+	requestAnimationFrame(() => { appear([...shelf.children], { colors: TAGS.map((x) => x.bg) }); fadeUp($("#more"), 700); });
+	announce(`Đã hiện 3 mẫu. ${SEARCH.map((p, i) => `${i + 1}: ${p.name}, ${vnd(p.price)}`).join(". ")}. Còn 3 mẫu nữa.`);
+}
+function highlight(n) {
+	shelf.querySelectorAll(".card").forEach((c) => c.setAttribute("aria-current", String(c.dataset.n === String(n))));
+	announce(`Đang chọn mẫu ${n}.`);
+}
+function sizesHtml() {
+	const st = DETAIL.stock[S.color];
+	return Object.entries(st).map(([sz, n]) =>
+		`<button type="button" class="sz${n <= 1 ? " low" : ""}${sz === "L" ? " asked" : ""}" data-size="${sz}" aria-label="Size ${sz}, ${n ? "còn " + n : "hết hàng"}"${n ? "" : " disabled"}><b>${sz}</b><small>${n ? "còn " + n : "hết"}</small></button>`).join("");
+}
+function showDetail() {
+	const card = shelf.querySelector('[data-n="2"]');
+	const fromRect = card.querySelector(".photo").getBoundingClientRect();
+	setScene("focus", "Size L?");
+	focus.innerHTML = `<div class="photo fphoto"><img alt="" width="800" height="1201" decoding="async"></div>
+		<div class="finfo"><p class="pos">Mẫu 2</p><h2></h2><p class="fprice"></p><p class="meta"></p>
+		<p class="row-label" id="lbl-color">Màu</p><div class="chips" role="group" aria-labelledby="lbl-color">${DETAIL.colors.map((c) =>
+			`<button type="button" class="sw" data-color="${c.name}" aria-pressed="${c.name === S.color}"><i style="background:${c.hex}"></i>${c.name}</button>`).join("")}</div></div>
+		<div class="sizes-wrap"><p class="row-label" id="lbl-size">Size và tồn kho</p><div class="chips" id="sizes" role="group" aria-labelledby="lbl-size">${sizesHtml()}</div></div>`;
+	focus.querySelector("img").src = DETAIL.colors[0].img;
+	focus.querySelector("h2").textContent = DETAIL.name;
+	focus.querySelector(".fprice").textContent = vnd(DETAIL.price);
+	focus.querySelector(".meta").textContent = `${DETAIL.material}, form ${DETAIL.fit.toLowerCase()}`;
+	if (matchMedia("(min-width: 768px)").matches) focus.querySelector(".finfo").append(focus.querySelector(".sizes-wrap"));
+	flip([...shelf.querySelectorAll(".photo")], () => { shelf.classList.add("mini"); $("#more").hidden = true; focus.hidden = false; });
+	zoomFrom(fromRect, focus.querySelector(".fphoto"));
+	fadeUp(focus.querySelector(".finfo"), 200);
+	if (!matchMedia("(min-width: 768px)").matches) fadeUp(focus.querySelector(".sizes-wrap"), 280);
+	focus.addEventListener("click", (e) => {
+		const sw = e.target.closest(".sw"), sz = e.target.closest(".sz");
+		if (sw) sw.dataset.color === "đen" && S.color !== "đen" ? tapSay("black", "Màu đen thì sao?") : whisper("Bản demo có kịch bản cho màu đen.");
+		if (sz) sz.dataset.size === "L" && S.color === "đen" ? tapSay("add", "Lấy màu đen, size L nhé.") : whisper("Bản demo: chọn màu đen rồi size L.");
+	});
+	announce(`Mẫu 2, ${DETAIL.name}, màu trắng. ${Object.entries(DETAIL.stock["trắng"]).map(([k, v]) => `Size ${k} còn ${v}`).join(", ")}.`);
+}
+function setColor(c) {
+	S.color = c;
+	if (c === "đen") setScene("noir", "Màu đen");
+	const src = DETAIL.colors.find((x) => x.name === c).img;
+	const ph = focus.querySelector(".fphoto");
+	const img = document.createElement("img");
+	img.alt = ""; img.width = 800; img.height = 1201; img.src = src;
+	ph.append(img);
+	img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: S.reduce ? 200 : 520, easing: "linear" }).finished.then(() => { while (ph.children.length > 1) ph.firstChild.remove(); });
+	shelf.querySelector('[data-n="2"] img').src = src;
+	focus.querySelectorAll(".sw").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.color === c)));
+	$("#sizes").innerHTML = sizesHtml();
+	fadeUp($("#sizes"));
+	announce(`Đã đổi sang màu ${c}. ${Object.entries(DETAIL.stock[c]).map(([k, v]) => `Size ${k} còn ${v}`).join(", ")}.`);
+}
+function addToCart(line, imgEl) {
+	S.cart.push(line);
+	const r = imgEl.getBoundingClientRect(), b = $("#bag").getBoundingClientRect();
+	const done = () => { renderBag(); if (!S.reduce) $("#bag").animate([{ transform: "scale(1)" }, { transform: "scale(1.14) rotate(-4deg)" }, { transform: "scale(1)" }], { duration: 420 }); };
+	if (S.reduce || !r.width) return done();
+	const c = document.createElement("img");
+	c.src = imgEl.currentSrc || imgEl.src; c.className = "flying"; c.alt = "";
+	Object.assign(c.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
+	document.body.append(c);
+	const dx = b.left + b.width / 2 - (r.left + r.width / 2), dy = b.top + b.height / 2 - (r.top + r.height / 2);
+	c.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${dx * 0.4}px,${dy * 0.4 - 60}px) rotate(-10deg) scale(.6)`, opacity: 1, offset: 0.45 },
+		{ transform: `translate(${dx}px,${dy}px) rotate(-20deg) scale(${(32 / r.height).toFixed(3)})`, opacity: 0.4 }],
+		{ duration: 720, easing: "cubic-bezier(.5,0,.2,1)" }).finished.then(() => { c.remove(); done(); });
+}
+const subtotal = () => S.cart.reduce((s, l) => s + l.price * l.qty, 0);
+function renderBag() {
+	const n = S.cart.reduce((s, l) => s + l.qty, 0);
+	$("#bag-n").textContent = n;
+	$("#bag-sum").textContent = n ? vnd(subtotal()) : "";
+	$("#bag-sr").textContent = n ? `món trong túi, tạm tính ${vnd(subtotal())}` : "món trong túi";
+	const pop = $("#bag-pop");
+	pop.innerHTML = `<h2>Túi</h2>`;
+	if (!n) { pop.insertAdjacentHTML("beforeend", "<p>Túi đang trống. Khi ưng một món, nói “thêm vào giỏ”.</p>"); return; }
+	const ul = document.createElement("ul");
+	for (const l of S.cart) { const li = document.createElement("li"); li.innerHTML = "<span></span><span></span>"; li.children[0].textContent = `${l.name}, ${l.color}, size ${l.size}`; li.children[1].textContent = vnd(l.price); ul.append(li); }
+	pop.append(ul);
+	pop.insertAdjacentHTML("beforeend", `<p>Tạm tính ${vnd(subtotal())}. Nói “đặt hàng” khi bạn sẵn sàng.</p>`);
+	announce(`Túi có ${n} món, tạm tính ${vnd(subtotal())}.`);
+}
+$("#bag").addEventListener("click", () => {
+	const pop = $("#bag-pop"); pop.hidden = !pop.hidden;
+	$("#bag").setAttribute("aria-expanded", String(!pop.hidden));
+});
+async function showOutfit() {
+	await vanish([...shelf.children, focus]);
+	setScene("outfit", "Đi làm");
+	setView("outfit");
+	const v = $("#v-outfit");
+	v.innerHTML = `<div class="o-base"><span class="photo"><img alt="" width="800" height="1201" decoding="async"></span><p><span class="in">Đã vào túi</span><span class="bn"></span></p></div><div class="o-grid"></div>`;
+	v.querySelector(".o-base img").src = IMG("656609-black");
+	v.querySelector(".bn").textContent = `${DETAIL.name}, đen, size L. Phối cùng:`;
+	const grid = v.querySelector(".o-grid");
+	OUTFIT.forEach((p, i) => grid.append(cardEl(p, i + 1, i === 0 ? '<span class="ai-badge">Stylist gợi ý</span>' : "")));
+	grid.querySelectorAll(".card").forEach((c) => c.addEventListener("click", () =>
+		c.dataset.n === "1" ? tapSay("pants", "Lấy luôn cái quần, size 31.") : whisper("Bản demo có kịch bản cho món số 1.")));
+	requestAnimationFrame(() => appear([v.querySelector(".o-base"), ...grid.children], { colors: ["#111111", "#7DA3CC", "#111111", "#1F2A44"] }));
+	announce(`Gợi ý phối đồ: ${OUTFIT.map((p, i) => `${i + 1}: ${p.name}, màu ${p.color}, ${vnd(p.price)}. ${p.reason}`).join(". ")}.`);
+}
+async function showSheet() {
+	await vanish([...$("#v-outfit").children]);
+	setScene("checkout", "Đặt hàng");
+	setView("sheet");
+	const sh = $("#sheet");
+	sh.className = "sheet";
+	const ship = subtotal() >= 500000 ? 0 : 30000;
+	sh.innerHTML = `<h2 id="sheet-h">Phiếu đặt hàng</h2><p class="sub">Stylist sẽ đọc lại phiếu này. Sai chỗ nào, bạn sửa thẳng trên phiếu.</p>
+		<ul class="lines" data-read="items"></ul>
+		<dl class="sum" data-read="total"><dt>Tạm tính</dt><dd>${vnd(subtotal())}</dd><dt>Giao hàng</dt><dd>${ship ? vnd(ship) : "Miễn phí"}</dd>
+			<dt>Thanh toán</dt><dd>Khi nhận hàng (COD)</dd><dt class="t">Tổng</dt><dd class="t">${vnd(subtotal() + ship)}</dd></dl>
+		<div class="field" data-read="name"><label for="f-name">Người nhận</label><input id="f-name" autocomplete="name"></div>
+		<div class="field" data-read="phone"><label for="f-phone">Số điện thoại</label><input id="f-phone" inputmode="tel" autocomplete="tel"></div>
+		<div class="field" data-read="address"><label for="f-addr">Địa chỉ giao hàng</label><input id="f-addr" autocomplete="street-address"></div>
+		<div class="confirm" data-read="confirm"><button class="btn btn-primary" id="confirm" type="button">Đúng rồi, đặt hàng</button><span class="say">hoặc nói “đúng rồi, đặt đi”</span></div>`;
+	const ul = sh.querySelector(".lines");
+	for (const l of S.cart) {
+		const li = document.createElement("li");
+		li.innerHTML = `<img alt="" width="40" height="60"><span><span class="nm"></span><small></small></span><span></span>`;
+		li.querySelector("img").src = l.img;
+		li.querySelector(".nm").textContent = l.name;
+		li.querySelector("small").textContent = `${l.color}, size ${l.size}, số lượng ${l.qty}`;
+		li.lastChild.textContent = vnd(l.price * l.qty);
+		ul.append(li);
+	}
+	$("#f-name").value = CUSTOMER.name; $("#f-phone").value = CUSTOMER.phone; $("#f-addr").value = CUSTOMER.address;
+	sh.querySelectorAll("input").forEach((inp) => inp.addEventListener("change", () => note(`Bạn sửa phiếu: ${inp.labels[0].textContent}. Stylist đọc lại phần này.`)));
+	$("#confirm").addEventListener("click", () => tapSay("confirm", "Đúng rồi, đặt đi."));
+	requestAnimationFrame(() => appear([sh], { colors: ["#FF4FA3"] }));
+	announce("Phiếu đặt hàng đã hiện. Kiểm tra món, tổng tiền, tên, số điện thoại và địa chỉ trước khi xác nhận.");
+}
+function reading(key) {
+	$("#sheet").querySelectorAll("[data-read]").forEach((el) => el.classList.toggle("reading", el.dataset.read === key));
+	const el = key && $("#sheet").querySelector(`[data-read="${key}"]`);
+	el?.scrollIntoView({ block: "nearest", behavior: S.reduce ? "auto" : "smooth" });
+}
+function showSuccess() {
+	const sh = $("#sheet");
+	const total = subtotal();
+	setScene("success", "Cảm ơn!");
+	sh.className = "sheet done";
+	sh.innerHTML = `<p class="okk">Đã đặt hàng</p><h2 class="sr-only" id="sheet-h">Mã đơn</h2><p class="code">${CODE}</p>
+		<p>Tổng ${vnd(total)}, trả khi nhận hàng. Giao tới ${CUSTOMER.address}.</p>
+		<p class="later">Muốn xem lại đơn, cứ nói “kiểm tra đơn ${CODE}” kèm số điện thoại.</p>`;
+	sh.animate(S.reduce ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "scale(.9) rotate(-2deg)" }, { opacity: 1, transform: "none" }], { duration: S.reduce ? 200 : 620, easing: "cubic-bezier(.2,.7,.2,1)" });
+	bloom = 1;
+	requestAnimationFrame(() => BRAND.forEach((c, i) => thread(sh.querySelector(".code"), { delay: i * 70, color: c })));
+	S.cart = []; renderBag();
+	announce(`Đã đặt hàng. Mã đơn ${CODE}.`);
+}
+
+/* ---------- Script (spec §10 demo, real catalogue data) */
+const LINE1 = { name: DETAIL.name, color: "đen", size: "L", qty: 1, price: 479000, img: IMG("656609-black") };
+const LINE2 = { name: OUTFIT[0].name, color: "xanh jeans", size: "31", qty: 1, price: 319000, img: OUTFIT[0].img };
+const BEATS = [
+	{ id: "greet", run: async () => {
+		setState("connecting");
+		await startMic();
+		await wait(900);
+		await say("ai", "Chào bạn, mình là stylist của CallMind. Hôm nay bạn muốn tìm gì?");
+		setState("listening");
+	} },
+	{ id: "search", user: "Mình muốn tìm áo sơ mi trắng nam đi làm, dưới 500 nghìn.", run: async () => {
+		await tool("search_products", { category: "ao-so-mi", gender: "men", color: "trắng", occasion: "di-lam", max_price: 500000 }, "6 mẫu, hiện 3", 900);
+		showShelf();
+		await wait(600);
+		// autoplay interrupts here to show barge-in; a live user can interrupt anywhere
+		await say("ai", "Có sáu mẫu, mình đọc ba mẫu hợp đi làm nhất. Số một, sơ mi Oxford cổ button-down, bốn trăm bảy mươi chín nghìn. Số hai, sơ mi super skinny co giãn, cũng bốn trăm bảy mươi chín nghìn. Số ba, sơ mi cổ cutaway dễ ủi, ba trăm hai mươi chín nghìn.", { autoCut: 47 });
+		setState("listening");
+	} },
+	{ id: "focus", barge: true, user: "Khoan, cái thứ hai còn size L không?", run: async () => {
+		await tool("highlight_product", { position: 2 }, "Thẻ 2 được chọn", 250);
+		highlight(2);
+		await tool("get_product", { product_id: 656609 }, "2 màu, tồn kho theo size", 700);
+		showDetail();
+		await wait(300);
+		await say("ai", "Mẫu số hai màu trắng, size L còn mười cái. Size S và XL chỉ còn một cái.");
+		setState("listening");
+	} },
+	{ id: "black", user: "Màu đen thì sao?", run: async () => {
+		await tool("show_color", { product_id: 656609, color: "đen" }, "Ảnh đổi sang màu đen", 300);
+		setColor("đen");
+		await say("ai", "Đây là màu đen. Size L màu đen còn mười chín cái.");
+		setState("listening");
+	} },
+	{ id: "add", user: "Lấy màu đen, size L nhé.", run: async () => {
+		await tool("add_to_cart", { product_id: 656609, color: "đen", size: "L", qty: 1 }, "Túi: 1 món, 479.000₫", 600);
+		addToCart(LINE1, focus.querySelector(".fphoto img:last-child"));
+		await tool("suggest_outfit", { product_id: 656609, color: "đen", occasion: "di-lam" }, "3 món phối, lý do cho từng món", 800);
+		await showOutfit();
+		await wait(400);
+		await say("ai", "Đã thêm vào túi. Đi làm thì áo này hợp với quần tây dáng slim có ly màu xanh jeans, khách hay mua hai món này cùng nhau. Quần giá ba trăm mười chín nghìn.");
+		setState("listening");
+	} },
+	{ id: "pants", user: "Ừ, lấy luôn cái quần, size 31.", run: async () => {
+		await tool("add_to_cart", { product_id: 714026, color: "xanh jeans", size: "31", qty: 1 }, "Túi: 2 món, 798.000₫", 600);
+		addToCart(LINE2, $('#v-outfit .card[data-n="1"] img'));
+		await say("ai", "Xong, túi có hai món, tạm tính bảy trăm chín mươi tám nghìn. Bạn muốn đặt luôn không?");
+		setState("listening");
+	} },
+	{ id: "checkout", user: "Đặt luôn. Mình tên Nguyễn Minh Anh, số 0912 345 678, giao tới 12 Lý Tự Trọng, phường Bến Nghé, quận 1.", run: async () => {
+		await tool("prepare_checkout", { customer_name: CUSTOMER.name, phone: "0912345678", address: CUSTOMER.address }, "Đủ thông tin, phiếu đã mở", 500);
+		await showSheet();
+		await wait(500);
+		await say("ai", [
+			["items", "Mình đọc lại nhé. Một áo sơ mi super skinny màu đen size L, một quần tây slim có ly xanh jeans size 31."],
+			["total", "Tổng cộng bảy trăm chín mươi tám nghìn, miễn phí giao hàng, trả tiền khi nhận."],
+			["name", "Người nhận Nguyễn Minh Anh."],
+			["phone", "Số điện thoại không chín một hai, ba bốn năm, sáu bảy tám."],
+			["address", "Giao tới 12 Lý Tự Trọng, phường Bến Nghé, quận 1."],
+			["confirm", "Bạn xem phiếu rồi nói “đúng rồi” để mình đặt nhé."],
+		], { read: reading });
+		setState("listening");
+	} },
+	{ id: "confirm", user: "Đúng rồi, đặt đi.", run: async () => {
+		await tool("place_order", {}, `Đơn ${CODE}, 798.000₫`, 900);
+		showSuccess();
+		await say("ai", "Đặt xong rồi! Mã đơn của bạn là C M, bảy K Q hai Z D. Cảm ơn bạn đã ghé CallMind.");
+		await tool("end_call", {}, "Đã lưu bản ghi cuộc gọi", 300);
+		setState("ended");
+		$("#end-btn").hidden = true;
+		auto = false;
+	} },
+];
+
+/* ---------- Beat runner. Inputs (voice, typed, tap) advance the script; autoplay runs it alone. */
+let cur = -1, busy = false, auto = false, allow = 0;
+const inputs = [];
+async function userTurn(b, item) {
+	if (lastCut) { note("Bạn ngắt lời. Stylist dừng nói ngay."); lastCut = false; }
+	if (item) {
+		setState("listening");
+		capAi.textContent = ""; capAi.classList.remove("cut");
+		if (t().via[item.via]) capUser.dataset.via = t().via[item.via]; else delete capUser.dataset.via;
+		capUser.textContent = item.text;
+		announce((t().via[item.via] || "Bạn:") + " " + item.text);
+		await wait(350);
+	} else await say("user", b.user);
+}
+async function runFrom() {
+	if (busy) return;
+	busy = true; showSuggest();
+	while (cur + 1 < BEATS.length) {
+		const b = BEATS[cur + 1];
+		const item = b.user ? inputs.shift() : undefined;
+		if (!(auto || allow > 0 || item || !b.user)) break;
+		if (allow > 0 && !item && b.user) allow--;
+		cur++;
+		clock.ff = false;
+		if (b.user) { if (auto && !item && !b.barge) await wait(800); await userTurn(b, item); }
+		await b.run();
+		clock.ff = false; cutNow = false;
+	}
+	busy = false; showSuggest();
+}
+const nextExpected = () => BEATS.slice(cur + 1).find((b) => b.user);
+function showSuggest() {
+	const nb = nextExpected();
+	const show = S.started && !auto && !busy && !!nb && S.state !== "ended";
+	$("#suggest").hidden = !show;
+	if (nb) { $("#suggest-q").textContent = nb.user; $("#type-in").placeholder = nb.user; }
+}
+function input(text, via) {
+	if (!nextExpected()) return whisper("Cuộc gọi đã xong. Chạm cuộn chỉ để gọi lại.");
+	inputs.push({ text, via });
+	if (!S.started) { auto = false; startCall({ useMic: false }); return; }
+	clock.paused = false; setState(S.state);
+	if (busy) { if (S.state === "speaking") cutNow = true; clock.ff = true; } else runFrom();
+}
+function tapSay(beatId, text) { // tap = say: the control sends the sentence the customer could have said
+	const nb = nextExpected();
+	if (!nb || nb.id !== beatId) return whisper("Bản demo đi theo kịch bản: chạm vào gợi ý ở dưới.");
+	input(text, "tap");
+}
+function whisper(text) { delete capUser.dataset.via; capUser.textContent = text; announce(text); }
+
+/* ---------- Real mic: a tiny voice-activity detector turns your speech into the next line.
+   shortcut: fixed thresholds on RMS, no noise calibration; fine for a quiet room demo. */
+const vad = { on: false, ms: 0, quiet: 0 };
+function vadTick(level, dt) {
+	if (!mic.on || auto || !S.started || clock.paused || S.state === "ended" || !nextExpected()) { vad.on = false; vad.ms = 0; return; }
+	if (level > 0.16) {
+		vad.ms += dt * 1000; vad.quiet = 0;
+		if (!vad.on && vad.ms > 220) { // speech started: barge in on the stylist at once
+			vad.on = true;
+			if (busy && S.state === "speaking") { cutNow = true; clock.ff = true; }
+			sim.ai = false; setState("listening"); delete capUser.dataset.via; capUser.textContent = "…";
+		}
+	} else if (vad.on) {
+		vad.quiet += dt * 1000;
+		if (vad.quiet > 800) { const long = vad.ms > 450; vad.on = false; vad.ms = 0; if (long) input(nextExpected().user, "voice"); }
+	} else vad.ms = Math.max(0, vad.ms - dt * 500);
+}
+let wantMic = false;
+async function startMic() {
+	if (!wantMic || mic.on) return;
+	capUser.textContent = t().micAsk;
+	try {
+		const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+		const ac = new AudioContext();
+		const an = ac.createAnalyser(); an.fftSize = 1024;
+		ac.createMediaStreamSource(st).connect(an);
+		mic.an = an; mic.buf = new Float32Array(an.fftSize); mic.on = true;
+		capUser.textContent = "";
+	} catch {
+		capUser.textContent = t().micNo;
+		openType(true);
+	}
+}
+function startCall({ useMic }) {
+	if (S.started) return;
+	S.started = true; wantMic = useMic;
+	document.body.classList.add("calling");
+
+	$("#end-btn").hidden = false;
+	clock.paused = false;
+	runFrom();
+}
+// Presenter-only, hidden: → next beat, P play/pause autoplay, R restart. Not shown in the UI.
+function next() {
+	if (!S.started) { auto = false; startCall({ useMic: false }); return; }
+	clock.paused = false; setState(S.state);
+	if (busy) clock.ff = true; else { allow = 1; runFrom(); }
+}
+function togglePlay() {
+	if (S.state === "ended") return location.reload();
+	if (!S.started) { auto = true; return startCall({ useMic: false }); }
+	if (auto && !clock.paused) { clock.paused = true; setState(S.state); return; }
+	auto = true; clock.paused = false; setState(S.state); runFrom();
+}
+
+/* ---------- Type instead of talk */
+function openType(open) {
+	$("#typebox").hidden = !open;
+	$("#type-btn").setAttribute("aria-expanded", String(open));
+	if (open) { showSuggest(); $("#type-in").focus(); }
+}
+$("#type-btn").addEventListener("click", () => openType($("#typebox").hidden));
+$("#type-form").addEventListener("submit", (e) => {
+	e.preventDefault();
+	const v = $("#type-in").value.trim();
+	if (!v) return;
+	$("#type-in").value = "";
+	input(v, "typed");
+});
+$("#suggest").addEventListener("click", () => { const nb = nextExpected(); if (nb) input(nb.user, "tap"); });
+
+/* ---------- Wiring */
+orbEl.addEventListener("click", () => {
+	if (!S.started) { auto = false; return startCall({ useMic: true }); }
+	if (S.state === "ended") return location.reload();
+	clock.paused = !clock.paused; setState(S.state); // real build: mute / unmute
+	if (!clock.paused && !busy) runFrom();
+});
+$("#talk").addEventListener("click", () => { auto = false; startCall({ useMic: true }); });
+$("#watch").addEventListener("click", () => { auto = true; startCall({ useMic: false }); });
+$("#end-btn").addEventListener("click", () => location.reload());
+document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => { lang = b.dataset.lang; applyLang(); showSuggest(); }));
+const mq = matchMedia("(prefers-reduced-motion: reduce)");
+function setReduce(on) { S.reduce = on; document.documentElement.dataset.motion = on ? "reduce" : "full"; }
+setReduce(mq.matches || params.get("motion") === "reduce");
+mq.addEventListener("change", (e) => setReduce(e.matches || params.get("motion") === "reduce"));
+document.addEventListener("keydown", (e) => {
+	if (e.target.closest?.("input, textarea") || e.ctrlKey || e.metaKey || e.altKey) return;
+	if (e.key === "ArrowRight") { e.preventDefault(); next(); }
+	else if (e.key === "p" || e.key === "P") togglePlay();
+	else if (e.key === "r" || e.key === "R") location.reload();
+	else if (e.key === "`") { trail.hidden = !trail.hidden; setTrailOpen(true); } // presenter-only debug view
+	else if (e.key === "t" || e.key === "T") { e.preventDefault(); openType(true); }
+	else if (e.key === "Escape") { openType(false); $("#bag-pop").hidden = true; $("#bag").setAttribute("aria-expanded", "false"); }
+});
+addEventListener("resize", () => placeOrb(true));
+document.fonts?.ready.then(() => placeOrb(true));
+setScene("welcome");
+renderBag();
+applyLang();
+placeOrb(true);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

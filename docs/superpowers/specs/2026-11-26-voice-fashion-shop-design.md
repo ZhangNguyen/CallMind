@@ -1,10 +1,10 @@
 # CallMind MVP — Voice Fashion Shop: Design
 
-Status: draft for review · Date: 2026-11-26 · Repo state: empty (nothing implemented yet)
+Status: draft for review · Date: 2026-11-26 · Updated 2026-12-02 (voice-first UI, §7.10) · Repo state: data and API done (plan Tasks 0–8); UI and voice not started
 
 ## 1. Intent
 
-Build a fashion store website that looks and works like a real shop, where a customer can do the whole purchase **by voice**: find products, ask about size/stock, add to cart, confirm and place an order. It is a demo of CallMind's voice agent, but the shop itself (catalog, cart, checkout, admin) must be real enough that the owner can later start selling on it.
+Build a voice-first fashion store: the screen is a single stage controlled by the conversation (§7.10). Products, sizes, outfit, cart, the checkout read-back and the order appear only when the customer asks, and leave when they are no longer needed. The customer can do the whole purchase **by voice**: find products, ask about size/stock, add to cart, confirm and place an order. It is a demo of CallMind's voice agent, but the shop itself (catalog, stock, orders, admin) must be real enough that the owner can later start selling on it.
 
 Audience: recruiters opening the public link from the owner's CV (no account, no passcode), plus a 1–2 min recorded demo video as backup. Success = they watch someone shop by talking, interrupt the AI mid-sentence, see the screen follow the conversation, and then see the order and call summary appear in the admin.
 
@@ -12,20 +12,21 @@ Audience: recruiters opening the public link from the owner's CV (no account, no
 
 The six demo features (agreed 2026-11-26):
 
-1. **Voice-driven UI.** "áo sơ mi trắng dưới 500k" shows products; "cái thứ hai" highlights card #2; "màu đen thì sao" swaps the image color; the cart updates live; at checkout an order summary card appears and the customer says "đúng rồi, đặt đi".
+1. **Voice-driven UI.** The stage starts empty except for the orb. "áo sơ mi trắng dưới 500k" brings out at most 3 numbered cards; "cái thứ hai" focuses card #2 (colours, sizes with stock); "màu đen thì sao" swaps the image color; adding to the cart flies the item into the bag; at checkout an order card appears, is read back section by section, and the customer says "đúng rồi, đặt đi".
 2. **Smooth barge-in.** The user interrupts while the AI talks; the AI stops at once and changes course.
-3. **Fast response with a live visual.** An orb/waveform reacts to both the user's and the AI's voice; the transcript streams in real time.
+3. **Fast response with a live visual.** The orb is a yarn ball: the customer's thread is warm white, the stylist's threads are dyed in the colours of the garments on stage; each reacts to its own voice. Subtitles show the live transcript one sentence at a time.
 4. **Consultant persona.** Asks about the occasion and budget, remembers the size within the call, answers "need-based" questions ("có áo nào mặc mùa đông không?") from product tags, suggests outfit pairings from a rule-based outfit endpoint (§7.8), reads out 2–3 options, never 10, and answers in the customer's language (Vietnamese or English).
-5. **"What the AI is doing" panel.** Shows tool calls live, e.g. `search_products(color: "trắng", max_price: 500000)`. It can be toggled.
-6. **Complete ending.** After hang-up the order shows in the admin with the call summary and transcript.
+5. **"What the AI did" log (admin only, owner decision 2026-12-02).** Every tool call is recorded (`name, args, result, ok, ms`), e.g. `search_products(color: "trắng", max_price: 500000)`, and shown in the admin call detail next to the transcript. The shopper's screen has no tool panel; every price, stock and total the shopper sees still comes from a tool result.
+6. **Complete ending.** After hang-up the order shows in the admin with the call summary, transcript and tool log.
+7. **Same flow without a voice.** A typed line (same session) and tap-to-say on every visible control; a "Watch the demo" replay for visitors without a mic.
 
-Shop scope ("like a real shop"):
-- Storefront: home, category listing with filters/sort, search, product detail (gallery, color swatches, size picker, per-variant stock), cart drawer and page, checkout (COD), order success page, order lookup by code and phone.
+Shop scope ("real enough to sell"):
+- Storefront: one stage at `/` with views: welcome, results (≤ 3 cards + "xem thêm"), product focus (colours, sizes with per-variant stock), outfit, bag sheet, checkout read-back card (editable, COD), order success, order lookup by code and phone (also at `/order/:code`).
 - Admin: password login, dashboard stats, product CRUD with variants and image upload, order list/detail with status changes, call list/detail (transcript, tool log, summary, linked order).
 
 ## 3. Non-goals (this phase)
 
-Online payment (VNPay/MoMo), customer accounts, shipping-carrier integration, email/SMS, returns, languages other than Vietnamese and English, semantic/vector search (revisit if the catalog grows past ~1,000 products), telephony (Asterisk), mobile app, multi-tenant. The data model must not block adding payment, accounts or shipping later.
+Online payment (VNPay/MoMo), customer accounts, shipping-carrier integration, email/SMS, returns, languages other than Vietnamese and English, semantic/vector search (revisit if the catalog grows past ~1,000 products), telephony (Asterisk), mobile app, multi-tenant, a conventional browse UI (category pages, filter sidebar, pagination, mouse-only checkout page). The data model must not block adding payment, accounts or shipping later.
 
 ## 4. Anti-goals
 
@@ -80,21 +81,24 @@ Vite + React + TypeScript, `@cloudflare/vite-plugin`, `wrangler.jsonc`, Hono, D1
 
 | Tool | Kind | Effect |
 |---|---|---|
-| `search_products(query?, category?, gender?, color?, size?, min_price?, max_price?, occasion?, season?)` | data+UI | API search; shows results (max 6) on screen; returns compact top-6 with display positions. Need-based questions map to filters/tags ("mùa đông" → `season: "mua-dong"`) |
-| `suggest_outfit(product_id, color?, occasion?)` | data+UI | outfit endpoint (§7.8); shows the base item plus up to 3 partners on screen with positions; returns compact list with a short reason per partner |
-| `get_product(product_id)` | data+UI | opens product detail panel; returns colors, sizes, stock per variant |
+| `search_products(query?, category?, gender?, color?, size?, min_price?, max_price?, occasion?, season?)` | data+UI | API search; returns up to 6 with positions; shows positions 1–3 on the stage plus the count of the rest; each card shows the image of the colour that matched the `color` filter (the API's `image` is the first colour). Need-based questions map to filters/tags ("mùa đông" → `season: "mua-dong"`) |
+| `show_more()` | UI | replaces cards 1–3 with positions 4–6 of the last search (never more than 3 cards on screen); error text if there are none |
+| `suggest_outfit(product_id, color?, occasion?)` | data+UI | outfit endpoint (§7.8); shows the base item plus up to 3 partners on the stage with positions; returns compact list with a short reason per partner |
+| `get_product(product_id)` | data+UI | focuses that product on the stage; returns colors, sizes, stock per variant |
 | `check_stock(product_id, color, size)` | data | returns stock for one variant |
 | `highlight_product(position)` | UI | highlights card N (1-based) of the displayed list; error text if out of range |
-| `show_color(product_id, color)` | UI | swaps the card/detail image to that color |
-| `add_to_cart(product_id, color, size, qty)` | data+UI | validates variant and stock via API; adds to cart; cart animates |
+| `show_color(product_id, color)` | UI | swaps the card/focus image to that color |
+| `add_to_cart(product_id, color, size, qty)` | data+UI | validates variant and stock via API; adds to cart; the item flies into the bag |
 | `update_cart_item(product_id, color, size, qty)` | UI | qty 0 removes |
-| `view_cart()` | UI | returns lines and subtotal |
-| `prepare_checkout(customer_name?, phone?, address?)` | UI | opens the editable order-confirmation card prefilled with voice data; returns missing fields |
+| `view_cart()` | UI | opens the bag sheet; returns lines and subtotal |
+| `prepare_checkout(customer_name?, phone?, address?)` | UI | opens the editable order-confirmation card prefilled with voice data; returns missing fields and the read-back sentences in fixed order; the card highlights the section being read back |
 | `place_order()` | data+UI | only when the card is open and valid; POSTs order with `channel: "voice"`; shows success |
+| `lookup_order(code, phone)` | data+UI | `GET /api/orders/:code?phone=`; shows the order status card; never reveals an order without the matching phone |
 | `end_call()` | UI | ends the session gracefully |
 
-- Every tool's `execute` goes through one wrapper that writes `{name, args, result, ms, ok}` to the tool log (feature 5). The log does not depend on SDK event names.
-- Persona prompt (written in Vietnamese, exact copy fixed in the voice task): a friendly sales consultant at the shop; replies in the language the customer speaks (Vietnamese or English) and switches if they switch; tools are called with `lang` set to that language; short sentences; at most 3 options per turn; asks occasion and budget when unclear; remembers the customer's size; reads prices naturally ("bốn trăm chín mươi nghìn"); never states price, stock or policy without a tool result; after an add-to-cart, or when asked how to wear/pair something, calls `suggest_outfit` and suggests one pairing with its reason; before `place_order`, reads back the items, total, name, phone and address and waits for an explicit yes.
+- Every tool's `execute` goes through one wrapper that writes `{name, args, result, ms, ok}` to the tool log (feature 5). The log does not depend on SDK event names; it is kept in the voice store and sent on hang-up (no live panel for shoppers).
+- Tap = say: visible controls (card, colour, size, outfit item, "Đúng rồi, đặt hàng") call the same tool functions through the wrapper and send the model a short note of what was tapped. Typed input uses `session.sendMessage(text)`; mute uses `session.mute()`. Without a live session, taps run the stage actions directly.
+- Persona prompt (written in Vietnamese, exact copy fixed in the voice task): a friendly sales consultant at the shop; replies in the language the customer speaks (Vietnamese or English) and switches if they switch; tools are called with `lang` set to that language; short sentences; at most 3 options per turn, referred to by on-screen position; asks occasion and budget when unclear; remembers the customer's size; reads prices naturally ("bốn trăm chín mươi nghìn"); never states price, stock or policy without a tool result; after an add-to-cart, or when asked how to wear/pair something, calls `suggest_outfit` and suggests one pairing with its reason; before `place_order`, reads back in a fixed order (items, total, name, phone, address), then asks and waits for an explicit yes.
 - Address/phone captured by voice are error-prone, so the confirmation card is **editable**: the customer may type corrections, and the AI re-reads after an edit.
 
 ### 7.4 Commerce rules
@@ -108,7 +112,7 @@ Vite + React + TypeScript, `@cloudflare/vite-plugin`, `wrangler.jsonc`, Hono, D1
 
 ### 7.5 Admin and abuse protection
 - Admin login: one password (`ADMIN_PASSWORD` secret). The session cookie `cm_admin` holds `exp.hmac` (HMAC-SHA256 with `ADMIN_SESSION_SECRET`), `HttpOnly; Secure; SameSite=Strict`, valid 7 days.
-- Voice session endpoint: Workers rate-limit binding `VOICE_LIMITER` (5 per 60 s, global key). No passcode (owner decision 2026-12-01): the link is fully public. Cost guard is the rate limit, the 10-minute auto hang-up, and a hard monthly budget cap of about $5–10 in the OpenAI dashboard; when the cap is hit, calls fail and the UI must show a friendly "voice demo is paused" message.
+- Voice session endpoint: Workers rate-limit binding `VOICE_LIMITER` (5 per 60 s, global key). No passcode (owner decision 2026-12-01): the link is fully public. Cost guard is the rate limit, the 10-minute auto hang-up, and a hard monthly budget cap of about $5–10 in the OpenAI dashboard; when the cap is hit, calls fail and the UI must show a friendly "voice demo is paused" message and offer "Watch the demo" plus a typed search that runs the same search as `api.listProducts({ q })` without the voice session.
 - Call summary: on hang-up the client posts the transcript and tool log. The Worker asks an OpenAI text model (`SUMMARY_MODEL` var) for a 3–5 line summary, written in the language of the conversation, inside `waitUntil`. Calls can only be ended once (`ended_at IS NULL`).
 
 ### 7.6 Data model (D1)
@@ -153,8 +157,18 @@ New columns arrive in `migrations/0002_enrich.sql` (0001 stays as committed). Ad
 - Expected size is about 900 photos and ~45 MB of WebP, which is fine for Workers static assets.
 - Content (VI/EN names, descriptions, tags, seasons, role, formality, pattern) is written by 3 Sonnet agents in parallel, 100 products each, into separate files. The owner reviews a sample.
 
+### 7.10 Voice-first UI "Sợi chỉ" (owner decision 2026-12-02)
+Owner decision 2026-12-02: voice-first "Sợi chỉ" UI, chosen after three prototype rounds (proposal and prototype notes in `docs/superpowers/specs/2026-12-02-voice-first-proposal.md` (prototype: `docs/prototypes/voice-first/index.html`)).
+- **One stage, one calm background** for the whole visit: lilac mist `#ECE9F2` → `#F3F1F8`. It never changes or animates. Colour lives in the orb, the number tags, the giant type and the success moment. All text meets WCAG AA on it. Product photos are never tinted (white-bordered prints).
+- **Orb:** a Canvas 2D yarn ball (lit core, halo). Customer thread warm white; stylist threads dyed with the `color_hex` of the garments on stage plus brand dyes. States idle / connecting / listening / thinking / speaking / ended, always also shown as text. Big in the middle at rest; docks next to the subtitles when the stage has content.
+- **Choreography:** things come out of the orb on a thread (≤ 3 cards per turn) and go back into it when no longer needed. The words the customer asked for are printed huge, one shade darker than the background (decorative, `aria-hidden`).
+- **Inputs:** voice, a typed line (same session), a suggestion chip with the next likely line, and tap = say on every visible control. "Watch the demo" replays the §10 script against the real API with no OpenAI call and no real order.
+- **Tool log:** not shown to shoppers; stored with the call and shown in the admin call detail (feature 5).
+- **Quality floor:** native controls; a polite live region for what appears and each full sentence (subtitles are `aria-hidden`); reduced motion = fades only and a still orb; 375–1440 px; 60 fps target; no new npm dependencies.
+- The admin stays a conventional UI.
+
 ## 8. Left to the builder
-Visual style (decided in the design-system task with ui-ux-pro-max), component breakdown inside pages, seed product names and descriptions (300 products across 10 categories per §7.9, Vietnamese and English, realistic VND prices, tags per §7.8; source data and photos per §9.1), copy text outside the persona prompt.
+Visual style follows §7.10 and `docs/design-system.md`; component breakdown inside views, seed product names and descriptions (300 products across 10 categories per §7.9, Vietnamese and English, realistic VND prices, tags per §7.8; source data and photos per §9.1), copy text outside the persona prompt.
 
 ## 9. Open questions (owner)
 1. ~~Product photos~~ — decided 2026-12-01: the H&M Kaggle catalog, via two Hugging Face mirrors (verified 2026-12-01):
@@ -166,13 +180,19 @@ Visual style (decided in the design-system task with ui-ux-pro-max), component b
 3. ~~Passcode~~ — decided 2026-12-01: no passcode.
 
 ## 10. Acceptance (demo script, run manually on the deployed site)
-1. Click call → AI greets within ~1.5 s, orb reacts to both voices.
-2. "Mình muốn tìm áo sơ mi trắng nam đi làm, dưới 500 nghìn" → ≤3 options spoken, matching cards on screen, tool panel shows `search_products` with `max_price: 500000`.
+0. Cold load on a laptop → within 5 s a first-time visitor sees what to do (talk or watch) without reading more than one sentence.
+1. Tap the orb or "Bắt đầu nói" → AI greets within ~1.5 s, orb reacts to both voices.
+2. "Mình muốn tìm áo sơ mi trắng nam đi làm, dưới 500 nghìn" → ≤3 options spoken, the orb docks and 3 matching cards (white photos) come out of it; the admin call detail later shows `search_products` with `max_price: 500000`.
 3. Interrupt mid-sentence with "thôi cho xem màu khác" → AI audio stops within ~300 ms and it answers the new request.
-4. "Cái thứ hai còn size L không" → card 2 highlighted, stock from DB spoken.
+4. "Cái thứ hai còn size L không" → card 2 focused, stock from DB spoken and shown on the size chips.
+4a. "Xem thêm" → cards 1–3 go back into the orb and cards 4–6 come out.
 5. "Màu đen thì sao" → image switches to black.
-6. "Thêm vào giỏ" → cart badge animates; tool panel shows `suggest_outfit`; AI suggests one pairing with a reason and the partner card appears.
-6a. "Có áo nào mặc mùa đông không?" → tool panel shows `search_products` with `season: "mua-dong"`; only warm items (coats, padded/wool/lined jackets) are shown.
+6. "Thêm vào giỏ" → the item flies into the bag and the subtotal updates; the outfit appears (admin log shows `suggest_outfit`); AI suggests one pairing with a reason.
+6a. "Có áo nào mặc mùa đông không?" → the admin log shows `search_products` with `season: "mua-dong"`; only warm items (coats, padded/wool/lined jackets) are shown.
 6b. Switch to English: "Do you have a warm jacket for men?" → AI answers in English, cards show English names.
-7. "Đặt hàng" → AI asks for name/phone/address, card shows them, AI reads back, customer says yes → success screen with order code.
+7. "Đặt hàng" → AI asks for name/phone/address, card shows them, AI reads back and each section is highlighted while it is read; the confirm button is visible before the customer says yes → success view with order code.
 8. Hang up → admin shows the order (channel voice), and the call with transcript, tool log and summary within ~30 s.
+8a. New call: "Kiểm tra đơn <code>, số <phone>" → the order status card appears; a wrong phone shows nothing.
+9. Deny the mic → the typed line opens and the same order can be placed by typing and tapping.
+10. With reduced motion on (OS setting), the same script completes with fades only.
+11. "Watch the demo" with no mic plays the script to the end and creates no order.

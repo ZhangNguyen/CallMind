@@ -15,10 +15,10 @@
 - **Every task is coded by a Sonnet 5.5 subagent** (`model: "sonnet"`, i.e. `claude-sonnet-5-5`), effort medium. Per-task reviewer: Sonnet. Final whole-branch review: Opus (review only, no coding).
 - **Strictly sequential.** One task at a time. No parallel agents.
 - **Owner views before commit (owner rule, 2026-12-01).** Implementers never commit. Every "Commit `<msg>`" step below means: leave the changes uncommitted (new files marked with `git add -N` so they show in VS Code's Changes panel) and put the proposed message in the report. Reviews run on `git diff HEAD`. The controller commits with that message only after the owner approves the diff.
-- **Layered order:** scaffold → data → API → design system → shop UI → admin → voice → deploy. The shop works with a mouse before voice is added.
+- **Layered order:** scaffold → data → API → design system → shop UI → admin → voice → deploy. The voice-first stage (spec §7.10, owner decision 2026-12-02) works by typing and tapping before voice is added.
 - **Small diffs:** aim for 200–400 hand-written lines per task. Generated or data files (`package-lock.json`, `seed/seed.sql`, `seed/catalog.json`, images) don't count. If a task grows past ~500 lines, stop and split it; don't cram.
 - **Stop after every task.** The controller posts: files changed, line count, and the task's **Bạn kiểm tra** steps, then waits. The owner reviews in VS Code (Source Control → Changes), then says "commit" / "tiếp" (or asks for changes). Generated files to skip while reading: `package-lock.json`, `worker-configuration.d.ts`, `seed/seed.sql`, `seed/catalog.json`, images.
-- UI tasks (9–17, 21–23, 28–29) load the `ui-ux-pro-max` and `frontend-design` skills before writing UI and follow `docs/design-system.md` once it exists.
+- UI tasks (9–13, 15–17, 21–23, 28–29b) load the `ui-ux-pro-max` and `frontend-design` skills before writing UI and follow `docs/design-system.md` once it exists.
 - `shared/contracts.ts` may change after Task 1 only if the task says so in its commit message; never silently.
 
 ## Global Constraints
@@ -41,8 +41,9 @@
 2. "Cái thứ hai" with no list on screen, or position > list length → the tool returns an error sentence the AI can say, and the UI doesn't crash. → Task 26 test `highlight_product out of range returns error text`.
 3. Two buyers take the last unit at the same time → exactly one 201, one 409, and stock never goes negative. → Task 7 test `concurrent orders on last unit: one succeeds`.
 4. A tampered client price/total is ignored. The server recomputes. → Task 7 test `ignores client-sent prices`.
-5. Mic denied / network drop / user closes tab mid-call → the UI returns to idle with a message, and the call is ended with its partial transcript (via `sendBeacon` on `pagehide`). → Task 28 test `mic permission denied shows error and stays idle`; Task 24 test `end call twice returns 409`.
-6. OpenAI budget cap hit → `/api/voice/session` returns 502 `UPSTREAM` → the UI shows "Demo giọng nói đang tạm dừng" and the shop still works by mouse (spec §7.5). → Task 28 test `upstream error shows paused message`.
+5. Mic denied / network drop / user closes tab mid-call → the UI returns to idle with a message (mic denied opens the typed line), and the call is ended with its partial transcript (via `sendBeacon` on `pagehide`). → Task 28 test `mic permission denied opens the typed line and stays idle`; Task 24 test `end call twice returns 409`.
+6. OpenAI budget cap hit → `/api/voice/session` returns 502 `UPSTREAM` → the UI shows "Demo giọng nói đang tạm dừng", offers "Xem demo tự chạy" and the typed search, and the shop still works by typing and tapping (spec §7.5). → Task 28 test `upstream error shows paused message and the typed search`; Task 29b test `paused state offers watch the demo`.
+7. The replay must never create an order. → Task 29b test `replay never calls createOrder`.
 
 ## Task list
 
@@ -63,14 +64,14 @@
 | 7 | Orders API: create with atomic stock | API | 4 |
 | 8 | Orders API: lookup + restock helper | API | 7 |
 | 9 | Design tokens + base controls | design | 1 |
-| 10 | Commerce components (Price, swatches, size, card) | design | 9 |
-| 11 | Overlays + feedback + /styleguide | design | 10 |
+| 10 | Commerce components (Price, tag, colour/size chips, print card) | design | 9 |
+| 11 | Stage motion + /styleguide | design | 10 |
 | 11b | i18n: dictionary, useT, language toggle | design | 11 |
-| 12 | Client API + cart store + display store | shop | 6b, 8, 11b |
-| 13 | Shop layout (header, footer, cart drawer) + home | shop | 11, 12 |
-| 14 | Listing + search page | shop | 13 |
-| 15 | Product page | shop | 14 |
-| 16 | Cart page + checkout | shop | 15 |
+| 12 | Client API + cart store + stage store/actions | shop | 6b, 8, 11b |
+| 13 | Stage shell (top bar, dock, bag, typed line) + welcome | shop | 11, 12 |
+| 14 | ~~Listing + search page~~ dropped 2026-12-02 | — | — |
+| 15 | Results + focus views | shop | 13 |
+| 16 | Outfit + bag + checkout card | shop | 15 |
 | 17 | Order success + order lookup | shop | 16 |
 | 18 | Admin API: auth + stats | admin | 8 |
 | 19 | Admin API: products + image upload | admin | 18 |
@@ -79,11 +80,12 @@
 | 22 | Admin UI: products | admin | 21 |
 | 23 | Admin UI: orders + calls | admin | 22 |
 | 24 | Voice API: session + end call + summary | voice | 20 |
-| 25 | Voice core: store, tool log, data tools | voice | 17, 24 |
-| 26 | Voice core: UI tools, checkout tools, prompt | voice | 25 |
+| 25 | Voice core: store, tool log, data tools (+ lookup_order) | voice | 17, 24 |
+| 26 | Voice core: UI tools, tap bridge, prompt | voice | 25 |
 | 27 | Voice session wiring + real-API spike | voice | 26 |
-| 28 | Voice UI: call button, dock, orb, transcript | voice | 27 |
-| 29 | Voice UI: tool panel, checkout card, listing sync | voice | 28 |
+| 28 | Voice UI: orb, subtitles, dock | voice | 27 |
+| 29 | Voice UI: read-back highlight, tool log hand-off | voice | 28 |
+| 29b | "Watch the demo" replay | voice | 29 |
 | 30 | Deploy + demo script | ship | all |
 
 ---
@@ -303,7 +305,9 @@ Detail also returns `seasons`, `formality`, `pattern` and honours `lang`.
 
 ### Task 9: Design tokens + base controls
 
-**Files:** Create `docs/design-system.md`, `src/design/tokens.css`, `src/design/components/{Button,Input,Select,Badge}.tsx`, `src/design/index.ts`, `src/design/components/base.test.tsx`
+**Files:** Create `docs/design-system.md`, `src/design/tokens.css`, `src/design/components/{Button,Input,Select,Badge,Field}.tsx`, `src/design/cx.ts`, `src/design/index.ts`, `src/design/components/base.test.tsx`; Modify `index.html` (Google Fonts link), `src/index.css` (import tokens)
+
+*Revised 2026-12-02 (owner decision, spec §7.10): the palette is the one lilac-mist background plus ink, Klein blue for the stylist, brand dyes and number-tag pairs, and the motion tokens for the stage; Archivo is loaded as a variable font (`wdth 62..125`, `wght 100..900`).*
 
 - [ ] **Step 1:** Load `ui-ux-pro-max` (read `references/quick-reference.md`, grep `data/products.csv` for fashion/e-commerce, `colors.csv`, `typography.csv`) and `frontend-design`. Write `docs/design-system.md`: chosen style (clean fashion retail; the photos are white-background studio shots, so the UI must frame them well), palette tokens (light only is fine for the demo), Vietnamese-capable font pairing (full diacritics), spacing, radius, motion durations, reduced-motion rule.
 - [ ] **Step 2:** Failing tests: `Button has visible focus ring class and disabled state`; `Input shows error text linked by aria-describedby`; `Select is labelled`.
@@ -313,26 +317,38 @@ Detail also returns `seasons`, `formality`, `pattern` and honours `lang`.
 
 ### Task 10: Commerce components
 
-**Files:** Create `src/design/components/{Price,ColorSwatch,SizePicker,ProductCard}.tsx`, `src/design/components/commerce.test.tsx`
+**Files:** Create `src/design/components/{Price,NumberTag,ColorChips,SizeStock,ProductCard}.tsx`, `src/design/components/commerce.test.tsx`; Modify `src/design/index.ts` (exports)
 
-**Interfaces:** `Price({ value: number; compareAt?: number })`; `ColorSwatch({ colors: {name; hex}[]; value; onChange })`; `SizePicker({ sizes: {size: string; stock: number}[]; value; onChange })` (stock 0 = disabled, strikethrough); `ProductCard({ product: ProductSummary; highlighted?: boolean; activeColor?: string; position?: number; onClick?: () => void })`. `highlighted` and `activeColor` must animate (ring/scale + image crossfade to `colors[].image`), because voice drives them. `position` shows a small number badge (voice says "cái thứ hai").
+**Interfaces** (spec §7.10, `docs/design-system.md` "Sợi chỉ"; tokens already exist from Task 9):
+- `Price({ value: number; size?: 'md'|'lg' })` → `formatVnd`, Archivo 75% width, weight 800.
+- `NumberTag({ n: number; size?: 'md'|'sm' })` → the card's position badge; colours from `TAG_COLORS[(n-1) % 3]` exported from the same file (coral + ink text, cobalt + white, saffron + ink; all AA, see design-system).
+- `ColorChips({ colors: {name: string; hex: string}[]; value: string; onPick(name) })` → round swatch + name, `aria-pressed` on the current one, 44px tall.
+- `SizeStock({ sizes: {size: string; stock: number}[]; value?: string; asked?: string; onPick(size) })` → stock 0 = disabled, "hết", struck; stock 1 = "chỉ còn 1" in warning colour; others "còn N"; `asked` gets the accent ring (the stylist pointed at it).
+- `ProductCard({ product: ProductSummary; position: number; image?: string; highlighted?: boolean; reason?: string; badge?: string; compact?: boolean; onPick?: () => void })` → a `<button>`: white-bordered print (`print-frame` utility, slight tilt by position, untinted photo, `loading="lazy"`, width/height set), `NumberTag`, name (2 lines), `Price`, optional `reason` bubble (accent text) and `badge` ("Stylist gợi ý"). `aria-label` = "Mẫu N: name, price"; `aria-current="true"` when highlighted (outline in the tag colour). When `image` changes the photo crossfades (opacity only). `compact` = thumbnail for the contact strip (no name/price).
 
-- [ ] **Step 1:** Failing tests: `SizePicker disables sizes with stock 0`; `ProductCard renders price via formatVnd and exposes aria-current when highlighted`; `ProductCard activeColor switches image src`; `ColorSwatch has accessible name per color`.
+- [ ] **Step 1:** Failing tests: `SizeStock disables stock 0 and labels stock 1 as low`; `SizeStock rings the asked size`; `ProductCard renders price via formatVnd, the number tag and aria-current when highlighted`; `ProductCard image prop switches img src`; `ColorChips has an accessible name and aria-pressed per colour`; `NumberTag uses ink text on coral and saffron, white on cobalt`.
 - [ ] **Step 2:** Implement. Tests PASS. Commit `feat(ui): commerce components`.
 
 **Bạn kiểm tra:** test xanh. Phần nhìn bằng mắt sẽ xem ở `/styleguide` trong Task 11.
 
-### Task 11: Overlays + feedback + /styleguide
+### Task 11: Stage motion + /styleguide
 
-**Files:** Create `src/design/components/{Drawer,Dialog,Toast,Skeleton,EmptyState}.tsx`, `src/routes/styleguide.tsx`, `src/design/components/overlay.test.tsx`; Modify `src/App.tsx` (route `/styleguide`)
+**Files:** Create `src/stage/motion.ts`, `src/stage/anchor.ts`, `src/stage/motion.test.ts`, `src/routes/styleguide.tsx`; Modify `src/App.tsx` (route `/styleguide`)
 
-**Interfaces:** `Drawer({ open; onClose; side: 'right'|'left'; title; children })`, `Dialog({ open; onClose; title; children })` (focus trap, Esc closes), `useToast().show(text)`, `Skeleton`, `EmptyState({ title; action? })`.
+**Interfaces** (Web Animations API, transform/opacity only; jsdom has no `element.animate`, so tests stub `Element.prototype.animate`):
+- `prefersReducedMotion(): boolean` → `matchMedia('(prefers-reduced-motion: reduce)')` or URL `?motion=reduce`.
+- `useOrbAnchor` (Zustand) `{ x: number; y: number; set(x, y) }` → where things come out of / go back into. Default: bottom centre of the viewport; the Orb sets it from Task 28.
+- `appear(els: HTMLElement[], opts?: { stagger?: number /*150*/; colors?: string[]; threads?: SVGSVGElement | null })` → each element flies out of the anchor in a 3D arc (900 ms, `--duration-materialise`), lands with its tilt; draws a thread in `colors[i]` when `threads` is given.
+- `vanish(els): Promise<void>` → back into the anchor (480 ms ease-in), resolves when all finished.
+- `flip(els, mutate)` → FLIP between two layouts (560 ms). `zoomFrom(rect, el)` → grow an element from another element's rect (680 ms).
+- `drawThread(svg, toEl, color, delay?)` → quadratic path from the anchor, dash-draw 520 ms, fade 460 ms, then removed.
+- Reduced motion: every helper uses a 200 ms opacity fade only and draws no thread.
 
-- [ ] **Step 1:** Failing tests: `Dialog closes on Escape and returns focus`; `Drawer traps focus`; `toast appears and auto-hides`.
-- [ ] **Step 2:** Implement. `/styleguide` shows every component in every state, including highlighted and color-swapped cards using 3 real seed photos.
-- [ ] **Step 3:** Tests PASS. Screenshot `/styleguide` at 375 px and 1280 px; self-review against ui-ux-pro-max priority 1–3 rules (accessibility, touch targets, contrast). Commit `feat(ui): overlays and styleguide`.
+- [ ] **Step 1:** Failing tests: `reduced motion uses opacity-only keyframes and draws no thread`; `appear staggers delays by index`; `vanish resolves after its animations finish`; `drawThread removes the path after it fades`.
+- [ ] **Step 2:** Implement. `/styleguide` (on the lilac-mist background) shows every Task 9–10 component in every state, three real seed photos as `ProductCard`s (one highlighted, one with a reason and badge, one compact), a "Phát lại hiệu ứng" button that replays `appear`/`vanish`/`flip`, and a static SVG stand-in for the orb.
+- [ ] **Step 3:** Tests PASS. Screenshot `/styleguide` at 375 px and 1280 px; self-review against ui-ux-pro-max priority 1–3 rules (accessibility, touch targets, contrast). Commit `feat(ui): stage motion and styleguide`.
 
-**Bạn kiểm tra:** mở `http://localhost:5173/styleguide`, thu hẹp cửa sổ để xem bản mobile. Đây là lần đầu bạn thấy "gu" giao diện.
+**Bạn kiểm tra:** mở `http://localhost:5173/styleguide`, bấm "Phát lại hiệu ứng" xem thẻ bay ra và bay về; mở `/styleguide?motion=reduce` thấy chỉ mờ dần. Đây là lần đầu bạn thấy "gu" giao diện trong app thật.
 
 ### Task 11b: i18n: dictionary, useT, language toggle
 
@@ -345,69 +361,82 @@ Detail also returns `seasons`, `formality`, `pattern` and honours `lang`.
 
 **Bạn kiểm tra:** mở `/styleguide`, bấm VI/EN thấy chữ đổi theo.
 
-### Task 12: Client API + cart store + display store
+### Task 12: Client API + cart store + stage store
 
-**Files:** Create `src/lib/api.ts`, `src/cart/store.ts`, `src/shop/state/display.ts`, `src/cart/store.test.ts`, `src/shop/state/display.test.ts`
+**Files:** Create `src/lib/api.ts`, `src/cart/store.ts`, `src/shop/stage/store.ts`, `src/shop/stage/actions.ts`, `src/cart/store.test.ts`, `src/shop/stage/stage.test.ts`; Modify `src/i18n/{vi,en,index}.ts` (set-word keys; export the non-hook `translate(key, vars)` behind `useT` if 11b did not)
 
-**Interfaces (Tasks 25–29 drive these, keep exact names):**
+**Interfaces (Tasks 13–17 and 25–29b drive these, keep exact names):**
 - `api`: `listProducts(q: ProductQuery)`, `getProduct(slug)`, `getProductById(id)`, `listCategories()`, `getOutfit(id, color?, occasion?)`, `createOrder(input: OrderInput)`, `getOrder(code, phone)`; throws `ApiRequestError { status; error; details }`. Every catalog call adds the current `useLang().lang`.
-- `useCart` (Zustand, persisted to `localStorage` key `cm_cart`, try/catch): `lines: CartLine[]` where `CartLine { variantId; productId; slug; name; color; size; unitPrice; qty; image }`; `add(line)`, `setQty(variantId, qty)` (0 removes), `clear()`, `subtotal()`, `open: boolean`, `setOpen(b)`, `lastAddedAt: number`.
-- `useDisplay` (Zustand): `products: ProductSummary[] | null` (null = listing uses its URL query), `highlighted: number|null` (1-based), `colorOverride: Record<number,string>`, `detail: ProductDetail|null`, `checkoutCard: {open: boolean; name: string; phone: string; address: string}`; setters `showProducts`, `highlight`, `setColor`, `openDetail`, `openCheckoutCard(partial)`, `updateCheckoutCard(partial)`, `closeCheckoutCard`, `reset`.
+- `useCart` (Zustand, persisted to `localStorage` key `cm_cart`, try/catch): `lines: CartLine[]` where `CartLine { variantId; productId; slug; name; color; colorHex; size; unitPrice; qty; image }` (`colorHex` from the variant, used by the orb palette in Task 28); `add(line)`, `setQty(variantId, qty)` (0 removes), `clear()`, `subtotal()`, `open: boolean` (bag sheet), `setOpen(b)`, `lastAddedAt: number`, `lastAdded: CartLine | null` (drives the fly-into-bag animation for every add path, Task 15).
+- `useStage` (Zustand): `view: 'welcome'|'results'|'focus'|'outfit'|'checkout'|'success'|'lookup'`; `results: { items: ProductSummary[] /*≤6*/; page: 0|1 /*positions 1–3 or 4–6; never more than 3 cards on screen*/; images: Record<number, string> /*matched-colour image per product id*/ } | null`; `highlighted: number|null` (1-based position of the cards on screen: results, or outfit partners in the outfit view); `focus: { product: ProductDetail; color: string; askedSize?: string } | null`; `outfit: Outfit | null`; `checkoutCard: { open: boolean; name: string; phone: string; address: string; readBack: string[] /*from prepare_checkout, Task 26*/; reading: 'items'|'total'|'name'|'phone'|'address'|'confirm'|'all'|null /*'all' = whole card, Task 29 fallback*/ }`; `order: Order | null`; `word: string` (the giant set word); `bloomAt: number`; `callLive: boolean` (set by the session in Task 27; views use it to leave follow-ups such as the outfit to the stylist).
+- `actions` (one module used by taps, the typed search, voice tools and the replay; plain functions over the stores, no React): `showResults(items, { color?, word })` (keeps ≤6, shows page 0, picks `colors.find(normalizeVi(name) === normalizeVi(color))?.image ?? image`), `showMore(): boolean` (page 0 → 1, cards 4–6 replace 1–3; false when there are none), `highlight(n): boolean` (out of range → false, state unchanged), `focusProduct(detail, color?, askedSize?)`, `setColor(name): string[] | true` (unknown → the available names), `showOutfit(outfit, occasion?)`, `openCheckout(partial)`, `updateCheckout(partial)`, `setReading(section|null)`, `showOrder(order, 'success'|'lookup')`, `resetStage()`.
+- Set word (the giant decorative word, spec §7.10), set inside the actions through `translate`: results → the `word` passed in (the typed text, or the tool's `query`, else category name + colour; cut to 24 characters); `focusProduct` → "Size {size}?" when `askedSize`, else the colour; `setColor` → "Màu {colour}"; `showOutfit` → the occasion label ("Đi làm") or "Phối đồ"; checkout → "Đặt hàng"; success → "Cảm ơn!"; lookup → "Đơn {code}"; welcome → empty. Keys `word.size`, `word.color`, `word.outfit`, `word.checkout`, `word.success`, `word.lookup` in both dictionaries.
 
-- [ ] **Step 1:** Failing tests: `cart add same variant merges qty (max 10)`; `cart survives reload via localStorage and survives storage throwing`; `subtotal sums lines`; `api throws ApiRequestError with server error code` (mock fetch); `highlight out of range is ignored by store`.
-- [ ] **Step 2:** Implement. Tests PASS. Commit `feat(shop): client api and stores`.
+- [ ] **Step 1:** Failing tests: `cart add same variant merges qty (max 10)`; `cart survives reload via localStorage and survives storage throwing`; `subtotal sums lines`; `api throws ApiRequestError with server error code` (mock fetch); `showResults keeps 6, shows 3 and uses the image of the matched colour`; `showMore replaces 1–3 with 4–6 once and then returns false`; `highlight out of range returns false and keeps state`; `setColor with an unknown colour returns the available names`; `actions set the set word for each view`.
+- [ ] **Step 2:** Implement. Tests PASS. Commit `feat(shop): client api and stage stores`.
 
 **Bạn kiểm tra:** chỉ cần test xanh. Task này chưa có gì để nhìn.
 
-### Task 13: Shop layout + home
+### Task 13: Stage shell + welcome
 
-**Files:** Create `src/shop/layout/{ShopLayout,Header,Footer,CartDrawer}.tsx`, `src/shop/pages/Home.tsx`, `src/shop/layout/layout.test.tsx`; Modify `src/shop/routes.tsx`
+**Files:** Create `src/shop/layout/{StageShell,TopBar,Dock,BagSheet,TypeLine,SuggestionChip,Announcer,SetWord}.tsx`, `src/shop/views/Welcome.tsx`, `src/shop/layout/layout.test.tsx`; Modify `src/shop/routes.tsx` (`/` and `/order/:code` → `StageShell`)
 
-- [ ] **Step 1:** Failing tests: `header shows cart count and opens drawer`; `cart drawer lists lines, qty change updates subtotal`; `home renders categories from api`.
-- [ ] **Step 2:** Implement. Header: logo, category nav, search box (→ `/search?q=`), cart button with count badge that bumps on `lastAddedAt`. Home: hero, category tiles (using seed photos), "Mới về" row of 8 products. Mobile first.
-- [ ] **Step 3:** Tests PASS. Commit `feat(shop): layout and home`.
+**Interfaces:**
+- `StageShell`: one lilac-mist background for the whole visit (never changes, spec §7.10); `TopBar` (wordmark, `LangToggle`, bag pill = count tag + subtotal, opens `BagSheet`); the stage area renders the view for `useStage.view` (placeholders for views built in Tasks 15–17); `SetWord` (giant `useStage.word`, mist-word colour, `aria-hidden`, fades on change); `Dock` at the bottom; an SVG layer for threads (passed to `appear`). **No tool panel anywhere in the shop.**
+- `Dock`: dock orb slot (`#dock-slot`, a static SVG ball until Task 28), subtitles area (`aria-hidden`; filled in Task 28), `SuggestionChip({ text; onPick })` (hidden when `text` is empty), `TypeLine({ onSubmit(text) })` (keyboard button → input + "Gửi"; `T` opens it unless focus is already in an input), End button slot.
+- Focus and keys: `BagSheet` is a modal sheet (focus moves into it, Tab is trapped, Esc or the close button closes it and returns focus to the bag pill). `TypeLine` is non-modal: Esc closes it and returns focus to its button; the input is focused when it opens.
+- `Announcer`: polite live region; `announce(text)` appends a paragraph and keeps the last 6.
+- Until voice exists, `TypeLine.onSubmit` runs the typed search: `api.listProducts({ q: text })` → `actions.showResults(items, { word: text })` (the same path is the "voice paused" fallback, spec §7.5).
+- `Welcome`: the big orb slot (`#home-slot`, a static SVG ball until Task 28; the orb flies between this slot and the dock slot), headline "Bạn muốn mặc gì hôm nay?" (Archivo 62% width, 800), one-line lede with an example sentence, buttons "Bắt đầu nói" and "Xem demo tự chạy" (both hidden until Tasks 28 and 29b wire them).
 
-**Bạn kiểm tra:** mở `/`, thấy trang chủ có ảnh thật; bấm giỏ hàng thì mở ngăn kéo (giỏ còn trống).
+- [ ] **Step 1:** Failing tests: `bag pill shows count and subtotal and opens the bag sheet`; `bag sheet traps focus and Esc closes it and returns focus to the bag pill`; `typed line opens on T, ignores T while typing, Esc closes it`; `typed line submits the text and calls listProducts with q` (mock api); `announcer appends polite messages and keeps 6`; `set word is aria-hidden and shows useStage.word`; `no tool panel is rendered in the shop`.
+- [ ] **Step 2:** Implement. Mobile first (375 px: dock = orb 68 px + subtitles + stacked buttons). Tests PASS. Commit `feat(shop): stage shell and welcome`.
 
-### Task 14: Listing + search page
+**Bạn kiểm tra:** mở `/`, thấy nền tím nhạt, tiêu đề lớn, nút Gõ ở góc dưới; bấm giỏ hàng thì mở túi (còn trống).
 
-**Files:** Create `src/shop/pages/Listing.tsx`, `src/shop/components/Filters.tsx`, `src/shop/pages/Listing.test.tsx`; Modify `src/shop/routes.tsx` (`/c/:category`, `/search`)
+### Task 14: Listing + search page — dropped
 
-- [ ] **Step 1:** Failing tests: `filter change updates URL query`; `renders from useDisplay.products when set, else from URL`; `empty result shows EmptyState`.
-- [ ] **Step 2:** Implement: filter sidebar (category, gender, color, size, price range, occasion, season; a bottom sheet on mobile), sort, pagination, skeletons. Cards show `position` numbers 1..n.
-- [ ] **Step 3:** Tests PASS. Commit `feat(shop): listing and search`.
+Dropped by owner decision 2026-12-02 (spec §7.10): the voice-first stage has no listing page; the results view is in Task 15.
 
-**Bạn kiểm tra:** `/c/ao-so-mi`, lọc màu trắng + giá dưới 500k; `/search?q=so mi`.
+### Task 15: Results + focus views
 
-### Task 15: Product page
+**Files:** Create `src/shop/views/{Results,Focus}.tsx`, `src/shop/views/results.test.tsx`; Modify `src/shop/layout/StageShell.tsx` (mount the views)
 
-**Files:** Create `src/shop/pages/ProductPage.tsx`, `src/shop/pages/ProductPage.test.tsx`; Modify `src/shop/routes.tsx` (`/p/:slug`)
+**Behaviour:**
+- `Results`: the 3 cards of `useStage.results.page` (positions 1–3 or 4–6) as `ProductCard` (image = `results.images[id]`), coming out of the orb with `appear` + threads in the tag colours; a line "Còn N mẫu nữa. Nói “xem thêm”" when page 0 has more. Every view change (in this and later view tasks, whoever triggers it: tap, typed search, voice or replay) first calls `vanish` on the leaving view's cards, then `appear` on the new ones; this is the only place the choreography is built.
+- Tap = action (voice bridge comes in Task 26): tapping card N → `actions.highlight(n)` → `api.getProductById` → `actions.focusProduct(detail, current colour)`.
+- `Focus`: the three cards shrink to a numbered contact strip (`flip`, `compact` cards), the focused photo grows from its card (`zoomFrom`); name, `Price`, material + fit, `ColorChips` (tap → `actions.setColor`, photo crossfades), `SizeStock` from the variants of the current colour (`asked` ring from `focus.askedSize`), "Thêm vào túi" button (needs a size; adds the exact variant, with `colorHex`, to `useCart`).
+- Fly into the bag: a `TopBar` effect on `useCart.lastAddedAt` flies `lastAdded.image` from the focus photo (or from the orb anchor when no focus photo is on screen) into the bag pill and bumps it, so the voice `add_to_cart` (Task 25) and the replay get the same animation as the tap. Reduced motion: no flight, the count tag just updates.
 
-- [ ] **Step 1:** Failing tests: `choosing a color swaps the main image`; `size with stock 0 cannot be selected`; `add to cart adds the right variant and opens drawer`; `unknown slug shows not-found state`.
-- [ ] **Step 2:** Implement: gallery by color, color swatches, size picker with stock ("Chỉ còn 1" when stock = 1), description/material/fit, add to cart, and a "Phối cùng" / "Complete the look" row from `getOutfit` (follows the selected color; hidden when empty). Extra test: `outfit row shows partners with reasons`.
-- [ ] **Step 3:** Tests PASS. Commit `feat(shop): product page`.
+- [ ] **Step 1:** Failing tests: `typed search shows at most 3 cards with number tags and a "more" line`; `cards show the image of the colour the search asked for`; `tapping card 2 focuses it and shows sizes with stock from the API`; `leaving the results view vanishes its cards before the focus view appears`; `colour chip swaps the photo to that colour's image`; `size with stock 0 cannot be picked`; `add to bag adds the right variant with its colorHex`; `any cart add (even from outside the view) flies into the bag and bumps it`; `reduced motion renders no thread paths`.
+- [ ] **Step 2:** Implement. Tests PASS. Commit `feat(shop): results and focus views`.
 
-**Bạn kiểm tra:** mở một sản phẩm, đổi màu thì ảnh đổi theo; chọn size rồi thêm vào giỏ.
+**Bạn kiểm tra:** gõ "so mi trang" ở ô Gõ → 3 thẻ bay ra; chạm thẻ 2, đổi màu đen, chọn size L, bấm "Thêm vào túi" → ảnh bay vào túi.
 
-### Task 16: Cart page + checkout
+### Task 16: Outfit + bag + checkout card
 
-**Files:** Create `src/shop/pages/{CartPage,Checkout}.tsx`, `src/shop/pages/Checkout.test.tsx`; Modify `src/shop/routes.tsx` (`/cart`, `/checkout`)
+**Files:** Create `src/shop/views/{Outfit,Checkout}.tsx`, `src/shop/views/checkout.test.tsx`; Modify `src/shop/layout/BagSheet.tsx` (lines, qty, "Đặt hàng" → checkout view), `src/shop/views/Focus.tsx` (after an add, show the outfit)
 
-- [ ] **Step 1:** Failing tests: `checkout totals use shippingFee rule`; `invalid phone shows Vietnamese error`; `server 409 shows inline out-of-stock message on that line`; `success clears cart and navigates to /order/:code`.
-- [ ] **Step 2:** Implement. Checkout: name, phone, address, note; COD only; order summary with shipping line ("Miễn phí" at ≥ 500k).
-- [ ] **Step 3:** Tests PASS. Commit `feat(shop): cart and checkout`.
+**Behaviour:**
+- `Outfit`: base row ("Đã vào túi" + thumbnail + name, colour, size) and ≤ 3 partners as `ProductCard` with their `reason`; partner 1 carries the badge "Stylist gợi ý". Tap path: after "Thêm vào túi", when `useStage.callLive` is false, `api.getOutfit(id, color)` → `actions.showOutfit` (skip when empty); during a call the stylist calls `suggest_outfit` itself, so the view does not fetch it twice. Tapping a partner focuses it.
+- `Checkout`: a white hang tag: cart lines (thumbnail, name, colour, size, qty, price), subtotal, shipping ("Miễn phí" when ≥ 500k), "Thanh toán khi nhận hàng (COD)", total (big `Price`), editable `Input`s for name / phone / address (Task 9), and "Đúng rồi, đặt hàng" (`Button` lg). The section in `checkoutCard.reading` gets the read-back highlight (butter fill + accent bar) and is scrolled into view (`block: 'nearest'`). Confirm → `api.createOrder` (`channel: 'web'` here; Task 26 sends `'voice'` + `callId`) → `useCart.clear()` → `actions.showOrder(order, 'success')`; remembers the phone in `sessionStorage` for the success/lookup views.
 
-**Bạn kiểm tra:** đặt thử một đơn bằng chuột.
+- [ ] **Step 1:** Failing tests: `checkout totals use shippingFee rule`; `invalid phone shows Vietnamese error`; `server 409 shows inline out-of-stock message on that line`; `reading section gets the highlight and scrolls into view`; `outfit shows partners with reasons and partner 1 has the stylist badge`; `success clears the cart and shows the order view`.
+- [ ] **Step 2:** Implement. Server rules are unchanged (spec §7.4). Tests PASS. Commit `feat(shop): outfit, bag and checkout card`.
+
+**Bạn kiểm tra:** đặt thử một đơn chỉ bằng gõ và chạm (chưa cần voice): tìm, chọn size, thêm vào túi, mở túi, "Đặt hàng", sửa số điện thoại, "Đúng rồi, đặt hàng".
 
 ### Task 17: Order success + order lookup
 
-**Files:** Create `src/shop/pages/{OrderSuccess,OrderLookup}.tsx`, `src/shop/pages/Order.test.tsx`; Modify `src/shop/routes.tsx` (`/order/:code`, `/orders/lookup`)
+**Files:** Create `src/shop/views/{Success,Lookup}.tsx`, `src/shop/views/order.test.tsx`; Modify `src/shop/routes.tsx` (`/order/:code` opens the lookup view prefilled with the code)
 
-- [ ] **Step 1:** Failing tests: `success page shows code and total`; `lookup with wrong phone shows not-found message`.
-- [ ] **Step 2:** Implement. Success page remembers the phone used at checkout in `sessionStorage` to show full details; otherwise shows code + "tra cứu đơn" link.
-- [ ] **Step 3:** Tests PASS. Walk the whole shop by mouse at 375 px and 1280 px: home → listing → product → cart → checkout → success → lookup. Commit `feat(shop): order success and lookup`.
+**Behaviour:** `Success`: green "Đã đặt hàng", the order code huge in accent (Archivo 62% width, 900, one line), total, address, and the hint "Muốn xem lại đơn, cứ nói “kiểm tra đơn …” kèm số điện thoại"; sets `useStage.bloomAt` (the orb blooms in Task 28). `Lookup`: code + phone `Input`s → `api.getOrder` → status card (status in Vietnamese, lines, total, address); wrong phone or unknown code → the same not-found message (no leak). With the phone in `sessionStorage` (same browser that ordered), `/order/:code` shows the full order at once.
 
-**Bạn kiểm tra:** đi trọn một vòng mua hàng bằng chuột trên cả desktop lẫn mobile. Đến đây shop đã chạy được mà chưa cần voice.
+- [ ] **Step 1:** Failing tests: `success shows code and total`; `lookup with wrong phone shows not-found message`; `/order/:code opens lookup prefilled with the code`.
+- [ ] **Step 2:** Implement. Tests PASS.
+- [ ] **Step 3:** Walk the whole shop by typing and tapping at 375 px and 1280 px: welcome → typed search → focus → bag → checkout → success → lookup. Commit `feat(shop): order success and lookup`.
+
+**Bạn kiểm tra:** đi trọn một vòng mua hàng bằng gõ + chạm trên desktop lẫn mobile. Đến đây shop chạy được mà chưa cần voice.
 
 ### Task 18: Admin API: auth + stats
 
@@ -466,7 +495,7 @@ Detail also returns `seasons`, `formality`, `pattern` and honours `lang`.
 **Files:** Create `src/admin/{Orders,OrderDetail,Calls,CallDetail}.tsx`, `src/admin/orders.test.tsx`; Modify `src/admin/routes.tsx`
 
 - [ ] **Step 1:** Failing tests: `order status select offers only legal next statuses`; `CallDetail renders transcript bubbles, tool log rows, summary and link to order`.
-- [ ] **Step 2:** Implement. Call detail: transcript on the left, tool log + summary on the right. This is the demo's final screen, so give it visual polish. Tests PASS. Commit `feat(admin): orders and calls`.
+- [ ] **Step 2:** Implement. Call detail: transcript on the left, tool log + summary on the right. This is the only place the tool log is shown (spec §2 feature 5) and the demo's final screen, so give it visual polish. Tests PASS. Commit `feat(admin): orders and calls`.
 
 **Bạn kiểm tra:** đổi trạng thái đơn bạn vừa đặt ở Task 16. Trang cuộc gọi lúc này còn trống, vì chưa có voice.
 
@@ -490,64 +519,90 @@ Detail also returns `seasons`, `formality`, `pattern` and honours `lang`.
 **Files:** Create `src/voice/store.ts`, `src/voice/toolLog.ts`, `src/voice/tools/data.ts`, `src/voice/tools/data.test.ts`
 
 **Interfaces:**
-- `useVoice` (Zustand): `status: 'idle'|'connecting'|'listening'|'speaking'|'ending'|'error'`, `error: string|null`, `callId: string|null`, `transcript: TranscriptEntry[]`, `toolLog: ToolLogEntry[]`, `showToolPanel: boolean`, `lastOrderCode: string|null`.
-- `logged(name, fn)` wraps an `execute` and pushes `{name, args, result, ok, ms, at}` into `useVoice.toolLog`.
-- Data tools built with `tool({ name, description, parameters: zod, execute })` from `@openai/agents/realtime` (**VERIFY** import path and `tool` signature in the Agents SDK docs): `search_products` (with `season`), `suggest_outfit` (with `color`, `occasion`), `get_product`, `check_stock`, `add_to_cart`. All pass `lang` (the language the customer is speaking; a tool param defaulting to the UI language). Money params are described as "integer VND, e.g. 500000". `search_products` calls `useDisplay.showProducts` and returns at most 6 items `{position, id, name, price, colors, sizesInStock}`. Tools return short plain-language JSON; errors are sentences the AI can say.
+- `useVoice` (Zustand): `status: 'idle'|'connecting'|'listening'|'thinking'|'speaking'|'ending'|'ended'|'error'` (`ending` = hanging up, `ended` = the call is over; spec §7.10 shows these as "ended"), `error: string|null`, `callId: string|null`, `muted: boolean`, `transcript: TranscriptEntry[]` (tap notes stay in it as user lines starting with "(khách chạm:"; Captions skip them, the admin shows them), `toolLog: ToolLogEntry[]` (data only: sent on hang-up and shown in the admin, never rendered in the shop; spec §2 feature 5), `lastOrderCode: string|null`, and three display fields written by both the live session (Task 27) and the replay (Task 29b), read by the orb and captions (Task 28): `levels: { user: number; ai: number }` (0..1), `caption: { role: 'user'|'assistant'; text: string; cut: boolean } | null`, `assistantDraft: string` (the stylist's current sentence as it streams; Task 29 matches it for read-back).
+- `logged(name, fn)` wraps an `execute` and pushes `{name, args, result, ok, ms, at}` into `useVoice.toolLog`; sets `status: 'thinking'` while it runs.
+- Data tools built with `tool({ name, description, parameters: zod, execute })` from `@openai/agents/realtime` (**VERIFY** import path and `tool` signature in the Agents SDK docs): `search_products` (with `season`), `suggest_outfit` (with `color`, `occasion`), `get_product`, `check_stock`, `add_to_cart`, `lookup_order(code, phone)`. All pass `lang` (the language the customer is speaking; a tool param defaulting to the UI language). Money params are described as "integer VND, e.g. 500000". They change the screen only through `actions` (Task 12): `search_products` → `actions.showResults(items, { color: args.color, word: args.query ?? category name + colour })` and returns up to 6 `{position, id, name, price, colors, sizesInStock}` plus `onScreen: 3`; `suggest_outfit` → `actions.showOutfit(outfit, args.occasion)`; `get_product` → `actions.focusProduct`; `add_to_cart` → `useCart.add` with the variant's `colorHex` (the fly-into-bag runs from `lastAddedAt`, Task 15); `lookup_order` → `actions.showOrder(order, 'lookup')`, not found → a sentence the AI can say, nothing shown. Tools return short plain-language JSON; errors are sentences the AI can say.
 
-- [ ] **Step 1:** Failing tests (mock `api`, real stores): `search_products passes max_price as integer VND`; `search_products shows results in useDisplay and returns positions 1..n (≤6)`; `add_to_cart with size out of stock returns stock-0 message and does not add`; `add_to_cart resolves variant by product+color+size`; `every tool call is appended to toolLog with ok/ms`; `search_products schema has the season enum`; `suggest_outfit shows base + partners in useDisplay with positions`.
+- [ ] **Step 1:** Failing tests (mock `api`, real stores): `search_products passes max_price as integer VND`; `search_products returns up to 6 with positions and shows 3 on the stage`; `search_products shows the image of the colour it searched for`; `add_to_cart with size out of stock returns stock-0 message and does not add`; `add_to_cart resolves variant by product+color+size`; `every tool call is appended to toolLog with ok/ms`; `search_products schema has the season enum`; `suggest_outfit shows base + partners on the stage with positions`; `lookup_order with wrong phone returns a not-found sentence and shows nothing`.
 - [ ] **Step 2:** Implement. Tests PASS. Commit `feat(voice): store, tool log, data tools`.
 
 **Bạn kiểm tra:** đọc mô tả (description) của từng tool. Đó chính là "hướng dẫn" AI đọc để biết khi nào gọi tool nào.
 
-### Task 26: Voice core: UI tools, checkout tools, prompt
+### Task 26: Voice core: UI tools, checkout tools, tap bridge, prompt
 
-**Files:** Create `src/voice/tools/ui.ts`, `src/voice/tools/index.ts` (`buildTools(): Tool[]`, all 12 tools of spec §7.3), `src/voice/prompt.ts`, `src/voice/tools/ui.test.ts`
+**Files:** Create `src/voice/tools/ui.ts`, `src/voice/tools/index.ts` (`buildTools(): Tool[]`, all 14 tools of spec §7.3), `src/voice/tap.ts`, `src/voice/prompt.ts`, `src/voice/tools/ui.test.ts`; Modify `src/shop/views/{Results,Focus,Outfit,Checkout}.tsx` (taps go through `tap`)
 
 **Interfaces:**
-- UI tools: `highlight_product`, `show_color`, `update_cart_item`, `view_cart`, `prepare_checkout`, `place_order`, `end_call` (`end_call` calls a callback injected by Task 27).
-- `place_order` refuses (error text) unless `useDisplay.checkoutCard.open`, all three fields pass `OrderInput` validation, and the cart is non-empty. On success: clears cart, sets `lastOrderCode`, navigates to `/order/:code`, sends `channel: "voice"` + `callId`.
-- `INSTRUCTIONS` (Vietnamese persona, spec §7.3): greet briefly; ≤3 options per turn, refer to them by on-screen position; ask occasion + budget if missing; remember size; prices only from tools, spoken in words; reply in the customer's language and switch if they switch; after `add_to_cart` or a pairing question call `suggest_outfit` and offer one partner with its reason; need-based questions (season, warmth, occasion) become `search_products` filters; checkout = collect name, phone, address → `prepare_checkout` → read back items, total, name, phone, address → only after an explicit yes call `place_order`; if the card was edited, re-read changed fields; if the user wants to stop, call `end_call`.
+- UI tools: `highlight_product`, `show_color`, `show_more`, `update_cart_item`, `view_cart` (opens the bag sheet), `prepare_checkout`, `place_order`, `end_call` (`end_call` calls a callback injected by Task 27). All change the screen through `actions`.
+- `prepare_checkout` opens the card via `actions.openCheckout` and returns `{ missing: string[], readBack: string[] }`: the read-back sentences in the fixed order items, total, name, phone, address, confirm (the closing question). It also stores them in `useStage.checkoutCard.readBack` (Task 29 highlights by matching them).
+- `place_order` refuses (error text) unless `useStage.checkoutCard.open`, all three fields pass `OrderInput` validation, and the cart is non-empty. On success: clears cart, stores the phone in `sessionStorage` (as Task 16 does, for Task 17), sets `lastOrderCode`, `actions.showOrder(order, 'success')`, sends `channel: "voice"` + `callId`.
+- `tap(toolName, args, sentence)` and `setTapSession(s: { active(): boolean; sendText(text: string): void } | null)` (injected by Task 27 on call start, cleared on end; the same pattern as the `end_call` callback): with an active session, runs that tool's `execute` through `logged` and sends the model a short note (`s.sendText("(khách chạm: " + sentence + ")")`); without one, runs the matching `actions`/`api` path directly and logs nothing. Views call `tap` for card, colour, size, add, outfit item and the confirm button (tap = say, spec §7.3). Tests use a fake session object.
+- `INSTRUCTIONS` (Vietnamese persona, spec §7.3): greet briefly; ≤3 options per turn, refer to them by on-screen position; "xem thêm" → `show_more`; ask occasion + budget if missing; remember size; prices only from tools, spoken in words; reply in the customer's language and switch if they switch; after `add_to_cart` or a pairing question call `suggest_outfit` and offer one partner with its reason; need-based questions (season, warmth, occasion) become `search_products` filters; order questions → `lookup_order`; checkout = collect name, phone, address → `prepare_checkout` → read the returned `readBack` sentences in order → only after an explicit yes call `place_order`; if the card was edited, re-read changed fields; a "(khách chạm: …)" note means the customer tapped that, so continue from it; if the user wants to stop, call `end_call`.
 
-- [ ] **Step 1:** Failing tests: `highlight_product out of range returns error text`; `show_color with unknown color returns available colors`; `prepare_checkout returns missing fields`; `place_order refuses when checkout card closed`; `place_order sends channel voice and callId`; `buildTools returns 12 unique names`.
-- [ ] **Step 2:** Implement. Tests PASS. Commit `feat(voice): ui tools and persona prompt`.
+- [ ] **Step 1:** Failing tests: `highlight_product out of range returns error text`; `show_color with unknown color returns available colors`; `show_more replaces cards 1–3 with 4–6 or says there are no more`; `prepare_checkout returns missing fields and readBack in fixed order and stores readBack`; `place_order refuses when checkout card closed`; `place_order sends channel voice and callId and remembers the phone`; `tap without a session runs the stage action and logs nothing`; `tap with a fake session runs the tool, logs it and sends a note`; `buildTools returns 14 unique names`.
+- [ ] **Step 2:** Implement. Tests PASS. Commit `feat(voice): ui tools, tap bridge and persona prompt`.
 
 **Bạn kiểm tra:** đọc `src/voice/prompt.ts` bằng tiếng Việt. Đây là "tính cách" của nhân viên tư vấn; sửa câu chữ thoải mái.
 
 ### Task 27: Voice session wiring + real-API spike
 
-**Files:** Create `src/voice/session.ts`, `src/voice/session.test.ts`, `docs/voice-tuning.md`; temporary debug button on `/styleguide` (removed in Task 28)
+**Files:** Create `src/voice/session.ts`, `src/voice/session.test.ts`, `docs/voice-tuning.md`; Modify `src/shop/layout/Dock.tsx` (temporary dev-only "Gọi thử" button, `import.meta.env.DEV`, on `/` so the spike can also type and tap on the real stage; removed in Task 28)
 
-**Interfaces:** `startCall(opts: {audioElement: HTMLAudioElement}): Promise<void>`, `endCall(reason?: string): Promise<void>`. They get the secret, create `RealtimeAgent({ name: "CallMind Stylist", instructions: INSTRUCTIONS, tools: buildTools() })` and `RealtimeSession(agent, { model, config: { audio: { input: { turnDetection: semantic_vad/auto + interruptResponse true, transcription: { model: "gpt-4o-transcribe", language: <UI lang> } }, output: { voice } } } })`, then connect with `{ apiKey: clientSecret }`. **VERIFY** the SDK config key names (camelCase vs snake_case), how to pass our own `audioElement`/WebRTC transport, and the event names for history/transcript updates and audio start/stop/interrupted. Map events into `useVoice.status` and `transcript`. Auto `endCall` at 10 min. `pagehide` → `sendBeacon('/api/calls/:id/end', …)`. Session 502 → `status: 'error'`, `error: 'paused'`.
+**Interfaces:** `startCall(opts: {audioElement: HTMLAudioElement}): Promise<void>`, `endCall(reason?: string): Promise<void>`, `sendText(text: string): void` (→ `session.sendMessage(text)`, appends a user transcript entry; used by the typed line and the tap bridge), `setMuted(muted: boolean): void` (→ `session.mute`), `getStreams(): { mic: MediaStream|null; ai: MediaStream|null }` (for the orb levels). On start it calls `setTapSession({ active, sendText })` (Task 26) and sets `useStage.callLive = true`; on end it clears both. It writes `useVoice.caption` and `useVoice.assistantDraft` from the transcript events and `status` `ended` after hang-up. They get the secret, create `RealtimeAgent({ name: "CallMind Stylist", instructions: INSTRUCTIONS, tools: buildTools() })` and `RealtimeSession(agent, { model, config: { audio: { input: { turnDetection: semantic_vad/auto + interruptResponse true, transcription: { model: "gpt-4o-transcribe", language: <UI lang> } }, output: { voice } } } })`, then connect with `{ apiKey: clientSecret }`. **VERIFY** the SDK config key names (camelCase vs snake_case), how to pass our own `audioElement`/WebRTC transport, how to read the remote audio stream, and the event names for: history/transcript updates, **user speech started** (the orb flips to listening at once on barge-in), **assistant transcript deltas** (read-back highlighting, Task 29), audio start/stop/interrupted. Map events into `useVoice.status` and `transcript`. Auto `endCall` at 10 min. `pagehide` → `sendBeacon('/api/calls/:id/end', …)` with transcript + toolLog. Session 502 → `status: 'error'`, `error: 'paused'`.
 
-- [ ] **Step 1:** Failing tests (mock SDK + fetch): `endCall posts transcript once even if called twice`; `session 502 sets paused error`; `auto hang-up after 10 minutes` (fake timers).
+- [ ] **Step 1:** Failing tests (mock SDK + fetch): `endCall posts transcript and toolLog once even if called twice`; `session 502 sets paused error`; `auto hang-up after 10 minutes` (fake timers); `sendText forwards to session.sendMessage and appends a user transcript entry`; `setMuted toggles session.mute`; `startCall injects the tap session and sets callLive; endCall clears them`.
 - [ ] **Step 2:** Implement. Tests PASS.
-- [ ] **Step 3:** Owner-run spike with the real API (`npm run dev` with `.dev.vars`): one Vietnamese conversation covering spec §10 steps 2–7 via the debug button. Also try one English turn and a mid-call switch; decide whether to keep the transcription language hint (spec §7.3). Note issues with Vietnamese turn-taking (`semantic_vad` vs `server_vad`) and voice choice (`marin` vs `cedar`) in `docs/voice-tuning.md`.
+- [ ] **Step 3:** Owner-run spike with the real API (`npm run dev` with `.dev.vars`): one Vietnamese conversation covering spec §10 steps 2–7 via the "Gọi thử" button on `/`, one typed line, one tap on a card during the call. Also try one English turn and a mid-call switch; decide whether to keep the transcription language hint (spec §7.3). Note issues with Vietnamese turn-taking (`semantic_vad` vs `server_vad`), voice choice (`marin` vs `cedar`) and the verified event names in `docs/voice-tuning.md`.
 - [ ] **Step 4:** Commit `feat(voice): realtime session wiring`.
 
-**Bạn kiểm tra:** đây là lần đầu bạn nói chuyện được với AI. Bấm nút debug, nói "tìm áo sơ mi trắng nam dưới năm trăm nghìn" rồi nghe nó trả lời. Giao diện voice lúc này còn thô; phần giao diện đẹp làm ở Task 28–29.
+**Bạn kiểm tra:** đây là lần đầu bạn nói chuyện được với AI. Mở `/`, bấm nút "Gọi thử", nói "tìm áo sơ mi trắng nam dưới năm trăm nghìn" rồi nghe nó trả lời; thử gõ một câu và chạm một thẻ giữa cuộc gọi.
 
-### Task 28: Voice UI: call button, dock, orb, transcript
+### Task 28: Voice UI: orb, subtitles, dock
 
-**Files:** Create `src/voice/ui/{CallButton,VoiceDock,Orb,TranscriptPanel}.tsx`, `src/voice/ui/audioLevels.ts`, `src/voice/ui/dock.test.tsx`; Modify `src/shop/layout/ShopLayout.tsx` (mount `VoiceDock`; never under `/admin`); remove the Task 27 debug button
+**Files:** Create `src/voice/ui/{Orb.tsx,orbRender.ts,palette.ts,Captions.tsx,CallControls.tsx,audioLevels.ts}`, `src/voice/ui/dock.test.tsx`; Modify `src/shop/layout/Dock.tsx` (mount orb, captions, controls; suggestion chip text; remove the Task 27 "Gọi thử" button), `src/shop/views/Welcome.tsx` (show and wire "Bắt đầu nói")
 
-**Interfaces:** `useAudioLevels(mic: MediaStream|null, ai: MediaStream|null): { user: number; ai: number }` (0..1 via WebAudio `AnalyserNode`, rAF-throttled). `Orb` renders the two levels in two distinct colors with a reduced-motion fallback. `VoiceDock` = floating call button → expanded dock with orb, live transcript (auto-scroll, partial text dimmed), mute, hang up. Error states: mic denied → "Bạn cần cho phép micro…"; `paused` → "Demo giọng nói đang tạm dừng, bạn vẫn mua bằng chuột được nhé".
+**Interfaces** (look and numbers: spec §7.10, `docs/design-system.md`):
+- `useAudioLevels(mic, ai)`: during a live call, writes `useVoice.levels` (0..1 via WebAudio `AnalyserNode` RMS; the `AudioContext` is created inside the start tap for Safari). The orb reads only `useVoice.levels`, and the captions only `useVoice.caption`, so the replay (Task 29b) drives them the same way without a session.
+- `renderOrb(ctx, s: { status; user; ai; palette: string[] /*6 dyes*/; core: string; bloom: number; t: number; reduced: boolean; scale: number })`: pure Canvas 2D drawing of the yarn ball: 72 great-circle strands in 4 depth buckets (back threads, lit core, front threads, highlight), coloured halo and contact shadow; customer strands warm white (ripple with `user`), stylist strands dyed (ripple with `ai`); thinking = faster spin and a pulsing glow; `bloom` on success. One subpath per depth run (performance).
+- `paletteFor(stage, cart)`: the colour hexes of what is on stage (results: `colors[].hex`; focus: the current colour's hex; outfit: partner colours; cart: `CartLine.colorHex`) padded with the brand dyes to 6; re-dye over ~1 s.
+- `Orb`: one `<canvas>` in a `<button>` (start / mute); flies between the welcome slot (big) and the dock slot (small) with a transform transition (700 ms); backing store sized to the shown size, device scale capped at 1.5; sets `useOrbAnchor`; `aria-label` follows the state. First load: the ball winds itself from one thread (the single orchestrated moment). Reduced motion: no rotation, redraw ~8 fps, voice shown as glow only.
+- `Captions`: renders `useVoice.caption` one sentence at a time, word reveal, the cut line greys and ends with "—" on barge-in; skips "(khách chạm: …)" notes; `aria-hidden`; each full sentence goes to the `Announcer`. State label text ("Đang nghe bạn", "Stylist đang nói", "Cuộc gọi đã kết thúc", …) is always visible.
+- `CallControls`: mute, End; the typed line routes to `sendText` during a call.
+- Errors: mic denied → "Không dùng được micro. Bạn gõ hoặc chạm vào gợi ý nhé." and the typed line opens; `paused` → "Demo giọng nói đang tạm dừng" and the typed search (the "Xem demo tự chạy" offer is added in Task 29b).
 
-- [ ] **Step 1:** Failing tests: `mic permission denied shows error and stays idle`; `upstream error shows paused message`; `VoiceDock hidden on /admin routes`; `transcript auto-scrolls to newest`.
-- [ ] **Step 2:** Implement. Tests PASS. Commit `feat(voice): dock, orb, transcript`.
-
-**Bạn kiểm tra:** bấm nút gọi trên shop, xem orb phản ứng theo giọng bạn và giọng AI; thử nói chen ngang khi AI đang nói.
-
-### Task 29: Voice UI: tool panel, checkout card, listing sync
-
-**Files:** Create `src/voice/ui/{ToolPanel,CheckoutCard}.tsx`, `src/voice/ui/panel.test.tsx`; Modify `src/voice/ui/VoiceDock.tsx` (tool-panel toggle, shortcut `` ` ``), `src/shop/pages/Listing.tsx` (voice results replace the grid smoothly and scroll the highlighted card into view; navigate to listing when voice shows products from another page), `src/shop/layout/Header.tsx` (cart bump)
-
-**Interfaces:** `ToolPanel` lists `useVoice.toolLog` (name, args JSON, duration, failed calls styled as errors). `CheckoutCard` = modal bound to `useDisplay.checkoutCard`, editable fields, cart lines and total, big "Xác nhận" button that does the same as a spoken yes.
-
-- [ ] **Step 1:** Failing tests: `ToolPanel renders args JSON and duration, failed calls styled as error`; `CheckoutCard edits update useDisplay.checkoutCard`; `voice products replace listing grid and highlighted card gets aria-current`.
+- [ ] **Step 1:** Failing tests: `mic permission denied opens the typed line and stays idle`; `upstream error shows paused message and the typed search`; `orb and captions follow useVoice.levels and useVoice.caption`; `Dock hidden on /admin routes`; `paletteFor uses the color_hex of products on stage`; `renderOrb in reduced mode draws without rotation` (recording mock ctx); `captions show one sentence and mark an interrupted line`.
 - [ ] **Step 2:** Implement. Tests PASS.
-- [ ] **Step 3:** Run spec §10 steps 1–8 locally; record a screen video for the owner. Commit `feat(voice): tool panel, checkout card, listing sync`.
+- [ ] **Step 3:** Measure frame rate in headless Chrome over CDP (a small script, no new dependency) at 1440 and 375: landing, cards appearing, docked speaking; target 60 fps. If it falls short, drop to 56 strands / 64 segments or a 1× backing store. Record in `docs/cv-metrics.md`. Commit `feat(voice): orb, subtitles, dock`.
 
-**Bạn kiểm tra:** chạy trọn kịch bản 8 bước ở spec §10 trên máy bạn. Đây là bản demo hoàn chỉnh.
+**Bạn kiểm tra:** bấm "Bắt đầu nói", nói chuyện: quả cầu phản ứng theo giọng bạn và giọng AI, đổi màu theo món đồ đang nói; thử nói chen ngang khi AI đang nói; thử từ chối micro thì ô gõ mở ra.
+
+### Task 29: Voice UI: read-back highlight, tool log hand-off
+
+**Files:** Create `src/voice/ui/readBackSync.ts`, `src/voice/ui/readBack.test.ts`; Modify `src/voice/session.ts` (start/stop the sync with the call), `src/shop/views/Checkout.tsx` (whole-card highlight fallback)
+
+**Interfaces** (the stage choreography and threads already exist from Tasks 11 and 15; this task only adds the read-back link):
+- `readBackSection(readBack: string[], text: string): 'items'|'total'|'name'|'phone'|'address'|'confirm'|null`: pure function, `normalizeVi` prefix match of the stylist's current sentence against the stored sentences (fixed order items, total, name, phone, address, confirm).
+- `startReadBackSync(): () => void`: subscribes to `useVoice.assistantDraft` and, while `useStage.checkoutCard.open`, calls `actions.setReading(readBackSection(checkoutCard.readBack, draft))`; when nothing matches while the stylist is speaking, it sets `'all'`, and `Checkout` then highlights the whole card. Started on call start, stopped on end. The replay (Task 29b) writes `assistantDraft` too, so it gets the same highlight.
+- The shop renders no tool panel; `useVoice.toolLog` is only sent with the call (Task 27) and shown in the admin call detail (Task 23).
+
+- [ ] **Step 1:** Failing tests: `readBackSection maps each read-back sentence to its section in order`; `sync highlights items→total→name→phone→address→confirm as assistantDraft advances`; `sync falls back to the whole card when nothing matches`; `no tool panel or tool log is rendered in the shop`.
+- [ ] **Step 2:** Implement. Tests PASS.
+- [ ] **Step 3:** Run spec §10 steps 0–11 locally; record a screen video for the owner. Commit `feat(voice): read-back highlight`.
+
+**Bạn kiểm tra:** chạy trọn kịch bản ở spec §10 trên máy bạn, kể cả bước từ chối micro và bật giảm chuyển động. Sau khi cúp máy, mở admin xem nhật ký tool của cuộc gọi.
+
+### Task 29b: "Watch the demo" replay
+
+**Files:** Create `src/voice/demo/{script.ts,replay.ts}`, `src/voice/demo/replay.test.ts`; Modify `src/shop/views/Welcome.tsx` (show and wire "Xem demo tự chạy"), `src/voice/ui/CallControls.tsx` (paused state offers it)
+
+**Interfaces:**
+- `DEMO_SCRIPT: Beat[]` with `Beat { user?: string; tools: {name: string; args: object}[]; say: string | [section, string][]; cutAt?: number }`, mirroring spec §10 steps 1–7 in Vietnamese (barge-in shown by `cutAt` on the search answer).
+- `startReplay({ signal })`: plays beats by writing `useVoice.caption`, `useVoice.assistantDraft`, `useVoice.levels` (simulated speech envelope) and `useVoice.status` (the same fields the live session writes, Task 28), and runs each tool's real `execute` (real API, real stock, real outfit), except `place_order`, which shows a demo success ("Đơn mẫu, bản demo không tạo đơn thật", no code) and never calls `createOrder`, and `end_call`. No OpenAI call, no `calls` row. Pause/resume; a typed line or a tap on the suggested control advances to the next beat. Hidden presenter keys: → next beat, P play/pause, R restart.
+
+- [ ] **Step 1:** Failing tests (mock api): `replay runs search_products against the API and shows 3 cards`; `replay never calls createOrder`; `replay can be paused and resumed`; `a typed line during replay advances to the next beat`; `replay drives the orb levels and captions through useVoice`; `paused state offers watch the demo`.
+- [ ] **Step 2:** Implement. Tests PASS. Commit `feat(voice): watch-the-demo replay`.
+
+**Bạn kiểm tra:** tắt micro (hoặc dùng máy không có micro), bấm "Xem demo tự chạy", xem trọn kịch bản; vào admin thấy không có đơn mới nào được tạo.
 
 ### Task 30: Deploy + demo script
 
@@ -555,7 +610,7 @@ Detail also returns `seasons`, `formality`, `pattern` and honours `lang`.
 
 - [ ] **Step 1:** Write `docs/deploy.md` with exact commands. The **owner runs** the account and secret commands: `npx wrangler d1 create callmind`; `npx wrangler r2 bucket create callmind-images`; `npx wrangler d1 migrations apply callmind --remote`; `npx wrangler d1 execute callmind --remote --file=seed/seed.sql`; `npx wrangler secret put OPENAI_API_KEY` (+ `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`); `npm run build && npx wrangler deploy`. Add the reminder to set a $5–10 monthly budget cap in the OpenAI dashboard.
 - [ ] **Step 2:** After deploy: `curl https://<app>.workers.dev/api/health` → `{"ok":true}`; `/api/voice/session` body contains no `sk-`; product photos load from the deployed site.
-- [ ] **Step 3:** Run spec §10 on the deployed URL on desktop Chrome and a phone (HTTPS is required for the mic). Write `docs/demo-script.md`: the exact lines to say, fallback lines if the AI mishears, and a 1–2 min video shot list.
+- [ ] **Step 3:** Run spec §10 (steps 0–11) on the deployed URL on desktop Chrome and a phone (HTTPS is required for the mic): cold landing, voice, typed line with the mic denied, reduced motion, "Watch the demo", then the admin call detail with transcript, tool log and summary. Write `docs/demo-script.md`: the exact lines to say, fallback lines if the AI mishears, and a 1–2 min video shot list that opens on the orb winding itself.
 - [ ] **Step 4:** Final whole-branch review (Opus). Commit `chore: deploy docs and demo script`.
 
-**Bạn kiểm tra:** mở link `*.workers.dev` trên điện thoại và gọi thử. Sau đó quay video 1–2 phút và đưa link vào CV.
+**Bạn kiểm tra:** mở link `*.workers.dev` trên điện thoại và gọi thử; thử thêm "Xem demo tự chạy" khi tắt micro. Sau đó quay video 1–2 phút và đưa link vào CV.
