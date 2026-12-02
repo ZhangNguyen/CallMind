@@ -9,6 +9,7 @@ export const DURATION = {
 	zoom: 0.68, // --duration-zoom
 	threadDraw: 0.52, // thread draw (design-system.md "Motion")
 	threadFade: 0.46, // thread fade (design-system.md "Motion")
+	word: 0.7, // --duration-word: set word fade
 	reduced: 0.2, // --duration-base: the reduced-motion fade
 };
 export const STAGGER = 0.15; // materialise stagger (design-system.md "Motion")
