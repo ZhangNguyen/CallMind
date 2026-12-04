@@ -7,6 +7,7 @@ import { useT } from "../../i18n";
 import { api, ApiRequestError } from "../../lib/api";
 import { DURATION } from "../../stage/motion";
 import { tap } from "../../voice/tap";
+import { isBagChangedError } from "../../voice/tools/ui";
 import { actions } from "../stage/actions";
 import type { CheckoutCard, Reading } from "../stage/store";
 
@@ -88,7 +89,7 @@ export function Checkout({ card }: { card: CheckoutCard }) {
 		// during a call the tool places the order and shows the success view; a refusal comes back as { error }
 		if (res && typeof res === "object" && "error" in res) {
 			setBusy(false);
-			setFailed(String(res.error));
+			setFailed(isBagChangedError(res.error) ? t("checkout.bagChanged") : String(res.error));
 		}
 	}
 

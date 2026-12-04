@@ -1,5 +1,4 @@
-import { dataTools } from "./data";
-import { uiTools } from "./ui";
+import { voiceTools } from "./voice";
 
-/** All 14 tools of spec §7.3: 6 data tools + 8 UI/checkout tools. */
-export const buildTools = () => [...dataTools, ...uiTools];
+/** The tool set of the voice model (tap = say and the size script resolve tools here). */
+export const buildTools = () => voiceTools;

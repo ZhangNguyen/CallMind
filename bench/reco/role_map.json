@@ -1,0 +1,456 @@
+{
+  "_comment": [
+    "DRAFT for owner review (label.html). Keys starting with _ are ignored by the scripts.",
+    "role: top | bottom | dress | outer | other | exclude. Only top/bottom/dress/outer take part in outfits; other and exclude are dropped (other = real clothing that is never part of an outfit, as in the shop's role 'other').",
+    "Any product_type_name that is NOT listed here is treated as default_role (exclude); build_eval.py prints the unmapped types with article counts so you can extend this file.",
+    "review: true marks an entry I am unsure about; note says why.",
+    "Roles follow the shop's own seed labels where the shop has a product of that type (seed/content): Cardigan->outer, Hoodie->top, Jumpsuit/Playsuit and Dungarees->dress."
+  ],
+  "default_role": "exclude",
+  "product_type_role": {
+    "Trousers": {
+      "role": "bottom"
+    },
+    "Shorts": {
+      "role": "bottom"
+    },
+    "Skirt": {
+      "role": "bottom"
+    },
+    "Leggings/Tights": {
+      "role": "bottom",
+      "review": false,
+      "note": "Decided (Claude, 2026-12-04): bottom. Hosiery tights add a little noise; acceptable."
+    },
+    "Outdoor trousers": {
+      "role": "exclude",
+      "review": false,
+      "note": "Decided: exclude (ski/rain wear is not paired like everyday bottoms)."
+    },
+    "T-shirt": {
+      "role": "top"
+    },
+    "Shirt": {
+      "role": "top"
+    },
+    "Blouse": {
+      "role": "top"
+    },
+    "Top": {
+      "role": "top",
+      "review": false,
+      "note": "Decided: top."
+    },
+    "Vest top": {
+      "role": "top"
+    },
+    "Sweater": {
+      "role": "top"
+    },
+    "Hoodie": {
+      "role": "top",
+      "note": "Shop labels hoodies as top."
+    },
+    "Polo shirt": {
+      "role": "top"
+    },
+    "Tunic": {
+      "role": "top",
+      "review": false,
+      "note": "Decided: top."
+    },
+    "Bodysuit": {
+      "role": "top",
+      "review": false,
+      "note": "Decided: top."
+    },
+    "Cardigan": {
+      "role": "outer",
+      "review": false,
+      "note": "Decided: outer, same as the shop."
+    },
+    "Jacket": {
+      "role": "outer"
+    },
+    "Coat": {
+      "role": "outer"
+    },
+    "Blazer": {
+      "role": "outer"
+    },
+    "Gilet": {
+      "role": "outer",
+      "review": false,
+      "note": "Decided: outer."
+    },
+    "Waistcoat": {
+      "role": "outer",
+      "review": false,
+      "note": "Decided: outer."
+    },
+    "Tailored Waistcoat": {
+      "role": "outer",
+      "review": false,
+      "note": "Decided: outer."
+    },
+    "Outdoor Waistcoat": {
+      "role": "outer",
+      "review": false,
+      "note": "Decided: outer."
+    },
+    "Cape": {
+      "role": "outer",
+      "review": false,
+      "note": "Decided: outer."
+    },
+    "Poncho": {
+      "role": "outer",
+      "review": false,
+      "note": "Decided: outer."
+    },
+    "Dress": {
+      "role": "dress"
+    },
+    "Jumpsuit/Playsuit": {
+      "role": "dress",
+      "review": false,
+      "note": "Decided: dress, same as the shop."
+    },
+    "Dungarees": {
+      "role": "dress",
+      "review": false,
+      "note": "Decided: dress, same as the shop."
+    },
+    "Outdoor overall": {
+      "role": "exclude",
+      "review": false,
+      "note": "Decided: exclude."
+    },
+    "Underdress": {
+      "role": "exclude",
+      "review": false,
+      "note": "Decided: exclude."
+    },
+    "Garment Set": {
+      "role": "exclude",
+      "review": false,
+      "note": "Decided: exclude."
+    },
+    "Pyjama set": {
+      "role": "other"
+    },
+    "Pyjama bottom": {
+      "role": "other"
+    },
+    "Pyjama jumpsuit/playsuit": {
+      "role": "other"
+    },
+    "Night gown": {
+      "role": "other"
+    },
+    "Nightgown": {
+      "role": "other"
+    },
+    "Robe": {
+      "role": "other"
+    },
+    "Bathrobe": {
+      "role": "other"
+    },
+    "Swimwear bottom": {
+      "role": "other"
+    },
+    "Swimwear top": {
+      "role": "other"
+    },
+    "Swimwear set": {
+      "role": "other"
+    },
+    "Swimsuit": {
+      "role": "other"
+    },
+    "Bikini top": {
+      "role": "other"
+    },
+    "Sarong": {
+      "role": "other"
+    },
+    "Long John": {
+      "role": "other"
+    },
+    "Bra": {
+      "role": "exclude"
+    },
+    "Bra extender": {
+      "role": "exclude"
+    },
+    "Underwear bottom": {
+      "role": "exclude"
+    },
+    "Underwear body": {
+      "role": "exclude"
+    },
+    "Underwear Tights": {
+      "role": "exclude"
+    },
+    "Underwear corset": {
+      "role": "exclude"
+    },
+    "Nipple covers": {
+      "role": "exclude"
+    },
+    "Socks": {
+      "role": "exclude"
+    },
+    "Tights": {
+      "role": "exclude"
+    },
+    "Stockings": {
+      "role": "exclude"
+    },
+    "Leg warmers": {
+      "role": "exclude"
+    },
+    "Sleep Bag": {
+      "role": "exclude"
+    },
+    "Sleeping sack": {
+      "role": "exclude"
+    },
+    "Kids Underwear top": {
+      "role": "exclude"
+    },
+    "Baby Bib": {
+      "role": "exclude"
+    },
+    "Costumes": {
+      "role": "exclude"
+    },
+    "Bag": {
+      "role": "exclude"
+    },
+    "Backpack": {
+      "role": "exclude"
+    },
+    "Bumbag": {
+      "role": "exclude"
+    },
+    "Cross-body bag": {
+      "role": "exclude"
+    },
+    "Shoulder bag": {
+      "role": "exclude"
+    },
+    "Tote bag": {
+      "role": "exclude"
+    },
+    "Weekend/Gym bag": {
+      "role": "exclude"
+    },
+    "Wallet": {
+      "role": "exclude"
+    },
+    "Belt": {
+      "role": "exclude"
+    },
+    "Braces": {
+      "role": "exclude"
+    },
+    "Tie": {
+      "role": "exclude"
+    },
+    "Scarf": {
+      "role": "exclude"
+    },
+    "Gloves": {
+      "role": "exclude"
+    },
+    "Hat/beanie": {
+      "role": "exclude"
+    },
+    "Hat/brim": {
+      "role": "exclude"
+    },
+    "Beanie": {
+      "role": "exclude"
+    },
+    "Cap": {
+      "role": "exclude"
+    },
+    "Cap/peaked": {
+      "role": "exclude"
+    },
+    "Bucket hat": {
+      "role": "exclude"
+    },
+    "Felt hat": {
+      "role": "exclude"
+    },
+    "Straw hat": {
+      "role": "exclude"
+    },
+    "Hair clip": {
+      "role": "exclude"
+    },
+    "Hair string": {
+      "role": "exclude"
+    },
+    "Hair ties": {
+      "role": "exclude"
+    },
+    "Hair/alice band": {
+      "role": "exclude"
+    },
+    "Alice band": {
+      "role": "exclude"
+    },
+    "Headband": {
+      "role": "exclude"
+    },
+    "Earring": {
+      "role": "exclude"
+    },
+    "Earrings": {
+      "role": "exclude"
+    },
+    "Necklace": {
+      "role": "exclude"
+    },
+    "Bracelet": {
+      "role": "exclude"
+    },
+    "Ring": {
+      "role": "exclude"
+    },
+    "Sunglasses": {
+      "role": "exclude"
+    },
+    "Eyeglasses": {
+      "role": "exclude"
+    },
+    "Watch": {
+      "role": "exclude"
+    },
+    "Umbrella": {
+      "role": "exclude"
+    },
+    "Other accessories": {
+      "role": "exclude"
+    },
+    "Accessories set": {
+      "role": "exclude"
+    },
+    "Mobile case": {
+      "role": "exclude"
+    },
+    "Wireless earphone case": {
+      "role": "exclude"
+    },
+    "Water bottle": {
+      "role": "exclude"
+    },
+    "Sneakers": {
+      "role": "exclude"
+    },
+    "Boots": {
+      "role": "exclude"
+    },
+    "Bootie": {
+      "role": "exclude"
+    },
+    "Sandals": {
+      "role": "exclude"
+    },
+    "Heels": {
+      "role": "exclude"
+    },
+    "Heeled sandals": {
+      "role": "exclude"
+    },
+    "Pumps": {
+      "role": "exclude"
+    },
+    "Flat shoe": {
+      "role": "exclude"
+    },
+    "Flat shoes": {
+      "role": "exclude"
+    },
+    "Flip flop": {
+      "role": "exclude"
+    },
+    "Ballerinas": {
+      "role": "exclude"
+    },
+    "Slippers": {
+      "role": "exclude"
+    },
+    "Wedge": {
+      "role": "exclude"
+    },
+    "Other shoe": {
+      "role": "exclude"
+    },
+    "Moccasins": {
+      "role": "exclude"
+    },
+    "Fine cosmetics": {
+      "role": "exclude"
+    },
+    "Chem. cosmetics": {
+      "role": "exclude"
+    },
+    "Clothing mist": {
+      "role": "exclude"
+    },
+    "Nailpolish": {
+      "role": "exclude"
+    },
+    "Giftbox": {
+      "role": "exclude"
+    },
+    "Soft Toys": {
+      "role": "exclude"
+    },
+    "Towel": {
+      "role": "exclude"
+    },
+    "Blanket": {
+      "role": "exclude"
+    },
+    "Cushion": {
+      "role": "exclude"
+    },
+    "Dog Wear": {
+      "role": "exclude"
+    },
+    "Marker pen": {
+      "role": "exclude"
+    },
+    "Unknown": {
+      "role": "exclude"
+    }
+  },
+  "index_group_gender": {
+    "_comment": "Adult shop population only. Gender is by index_group_name (one value per product_code).",
+    "Ladieswear": {
+      "gender": "women"
+    },
+    "Divided": {
+      "gender": "women",
+      "review": false,
+      "note": "Decided: women (majority of Divided). Mis-gendered men's cuts are a known source of noise; check the share with section_name in the probe before trusting L1 gender splits."
+    },
+    "Menswear": {
+      "gender": "men"
+    },
+    "Baby/Children": {
+      "gender": "exclude"
+    },
+    "Sport": {
+      "gender": "exclude",
+      "review": false,
+      "note": "Decided: exclude (no clean gender)."
+    }
+  }
+}

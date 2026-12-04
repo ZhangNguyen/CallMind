@@ -42,7 +42,18 @@ export type ProductDetail = z.infer<typeof ProductDetail>;
 
 export const Outfit = z.object({
 	base: ProductSummary,
-	items: z.array(z.object({ product: ProductSummary, color: z.string(), reason: z.string() })).max(3),
+	combos: z
+		.array(
+			z.object({
+				items: z.array(z.object({ product: ProductSummary, color: z.string(), role: z.enum(["top", "bottom", "dress", "outer", "other"]), reason: z.string() })),
+				total: z.number(), // base price + every item in this combo (VND)
+			}),
+		)
+		.max(3),
+	page: z.number().int().min(1),
+	more: z.boolean(),
+	// Only with max_total and no combo within it: total of the cheapest combo the same rules would build without the budget.
+	cheapest: z.object({ total: z.number() }).optional(),
 });
 export type Outfit = z.infer<typeof Outfit>;
 
@@ -57,6 +68,9 @@ export const ProductQuery = z.object({
 	max_price: z.coerce.number().optional(),
 	occasion: z.string().optional(),
 	season: z.string().optional(),
+	style: z.enum(["casual", "smart", "formal"]).optional(), // formality 1 | 2 | 3
+	exclude_colors: z.string().optional(), // comma-separated colour names (vi or en)
+	include_sold_out: z.enum(["0", "1"]).optional(), // "1": also list products with no stock at all (default hides them)
 	lang: z.enum(["vi", "en"]).optional(),
 	sort: z.enum(["newest", "price_asc", "price_desc"]).optional(),
 	page: z.coerce.number().int().min(1).default(1),

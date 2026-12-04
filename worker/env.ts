@@ -2,6 +2,7 @@ export interface Env {
 	DB: D1Database;
 	IMAGES: R2Bucket;
 	VOICE_LIMITER: RateLimit;
+	BRAIN_LIMITER: RateLimit;
 	// Secrets (.dev.vars locally, `wrangler secret put` in production)
 	OPENAI_API_KEY: string;
 	ADMIN_PASSWORD: string;
@@ -10,6 +11,7 @@ export interface Env {
 	// Plain vars from wrangler.jsonc
 	VOICE_MODEL: string;
 	VOICE_NAME: string;
+	BRAIN_MODEL: string;
 	SUMMARY_MODEL: string;
 	JEV_MODEL: string;
 	JEV_MIN_SCORE: string;

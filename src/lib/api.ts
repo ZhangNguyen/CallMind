@@ -33,7 +33,8 @@ export const api = {
 	getProduct: (slug: string) => request<ProductDetail>(`/api/products/${encodeURIComponent(slug)}?${qs({ lang: lang() })}`),
 	getProductById: (id: number) => request<ProductDetail>(`/api/products/by-id/${id}?${qs({ lang: lang() })}`),
 	listCategories: () => request<{ slug: string; name: string }[]>(`/api/categories?${qs({ lang: lang() })}`),
-	getOutfit: (id: number, color?: string, occasion?: string) => request<Outfit>(`/api/products/${id}/outfit?${qs({ color, occasion, lang: lang() })}`),
+	getOutfit: (id: number, color?: string, occasion?: string, page?: number, maxTotal?: number, outer?: boolean) =>
+		request<Outfit>(`/api/products/${id}/outfit?${qs({ color, occasion, page, max_total: maxTotal, outer: outer === undefined ? undefined : outer ? "1" : "0", lang: lang() })}`),
 	createOrder: (input: OrderInput) =>
 		request<{ code: string; total: number }>("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) }),
 	getOrder: (code: string, phone: string) => request<Order>(`/api/orders/${encodeURIComponent(code)}?${qs({ phone })}`),

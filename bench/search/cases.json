@@ -1,0 +1,53 @@
+{
+  "about": "Search benchmark cases. `truth` says which catalog products count as a right answer (checked against local D1). `ideal` is the search_products call a good stylist model should make. Levels: 1 simple, 2 two-three filters, 3 synonyms / colour families / vague words, 4 needs outside the filters, 5 we do not sell it, en = English.",
+  "truth_rules": {
+    "cat": "category slug is one of the list",
+    "gender": "product gender (unisex also passes)",
+    "colors": "some colour of the product starts with one of these accent-free families (\"xanh\" = xanh navy, xanh reu, ...)",
+    "season": "winter = seasons has mua-dong, or quanh-nam and category ao-khoac/ao-len; summer = seasons has mua-he, or quanh-nam and not ao-khoac/ao-len",
+    "occasion": "occasions has this value",
+    "name_any": "accent-free name or tags contain one of these",
+    "name_none": "accent-free name contains none of these",
+    "max_price": "price <= value",
+    "none": "we do not sell this: the right answer is nothing on screen"
+  },
+  "cases": [
+    { "id": "L1-01", "level": 1, "say": "áo sơ mi trắng nam", "truth": { "cat": ["ao-so-mi"], "gender": "men", "colors": ["trang"] }, "ideal": { "query": "sơ mi", "gender": "men", "color": "trắng" } },
+    { "id": "L1-02", "level": 1, "say": "quần jean nữ", "truth": { "cat": ["quan"], "gender": "women", "name_any": ["jean", "denim"] }, "ideal": { "query": "quần jean", "gender": "women" } },
+    { "id": "L1-03", "level": 1, "say": "váy màu đen", "truth": { "cat": ["vay-dam"], "colors": ["den"] }, "ideal": { "query": "váy", "color": "đen" } },
+    { "id": "L1-04", "level": 1, "say": "đồ ngủ nam", "truth": { "cat": ["do-ngu"], "gender": "men" }, "ideal": { "query": "đồ ngủ", "gender": "men" } },
+    { "id": "L1-05", "level": 1, "say": "đồ bơi nữ", "truth": { "cat": ["do-boi"], "gender": "women" }, "ideal": { "query": "đồ bơi", "gender": "women" } },
+    { "id": "L1-06", "level": 1, "say": "áo hoodie", "truth": { "cat": ["ao-len"], "name_any": ["hoodie", "co mu"] }, "ideal": { "query": "hoodie" } },
+    { "id": "L1-07", "level": 1, "say": "quần legging", "truth": { "cat": ["legging"] }, "ideal": { "query": "legging" } },
+
+    { "id": "L2-01", "level": 2, "say": "áo sơ mi trắng nam dưới năm trăm nghìn", "truth": { "cat": ["ao-so-mi"], "gender": "men", "colors": ["trang"], "max_price": 500000 }, "ideal": { "query": "sơ mi", "gender": "men", "color": "trắng", "max_price": 500000 } },
+    { "id": "L2-02", "level": 2, "say": "áo khoác mùa đông", "truth": { "cat": ["ao-khoac"], "season": "winter" }, "ideal": { "query": "áo khoác", "season": "mua-dong" } },
+    { "id": "L2-03", "level": 2, "say": "áo khoác nam mùa đông dưới bảy trăm nghìn", "truth": { "cat": ["ao-khoac"], "gender": "men", "season": "winter", "max_price": 700000 }, "ideal": { "query": "áo khoác", "gender": "men", "season": "mua-dong", "max_price": 700000 } },
+    { "id": "L2-04", "level": 2, "say": "váy dự tiệc màu đen", "truth": { "cat": ["vay-dam"], "occasion": "du-tiec", "colors": ["den"] }, "ideal": { "query": "váy", "occasion": "du-tiec", "color": "đen" } },
+    { "id": "L2-05", "level": 2, "say": "đồ đi làm cho nữ màu be", "truth": { "gender": "women", "occasion": "di-lam", "colors": ["be"] }, "ideal": { "gender": "women", "occasion": "di-lam", "color": "be" } },
+    { "id": "L2-06", "level": 2, "say": "áo len nữ màu kem", "truth": { "cat": ["ao-len"], "gender": "women", "colors": ["kem"] }, "ideal": { "query": "áo len", "gender": "women", "color": "kem" } },
+    { "id": "L2-07", "level": 2, "say": "quần short nam đi chơi", "truth": { "cat": ["quan"], "gender": "men", "occasion": "di-choi", "name_any": ["short"] }, "ideal": { "query": "quần short", "gender": "men", "occasion": "di-choi" } },
+    { "id": "L2-08", "level": 2, "say": "đồ tập gym cho nữ", "truth": { "gender": "women", "occasion": "the-thao" }, "ideal": { "query": "đồ tập", "gender": "women", "occasion": "the-thao" } },
+    { "id": "L2-09", "level": 2, "say": "jumpsuit đi chơi mùa hè", "truth": { "cat": ["jumpsuit"], "occasion": "di-choi", "season": "summer" }, "ideal": { "query": "jumpsuit", "occasion": "di-choi", "season": "mua-he" } },
+
+    { "id": "L3-01", "level": 3, "say": "áo phao", "truth": { "cat": ["ao-khoac"], "name_any": ["phao", "chan bong", "do bong", "long vu"] }, "ideal": { "query": "áo phao" } },
+    { "id": "L3-02", "level": 3, "say": "đầm đi biển", "truth": { "cat": ["vay-dam"], "season": "summer", "occasion": "di-choi" }, "ideal": { "query": "đầm", "occasion": "di-choi", "season": "mua-he" } },
+    { "id": "L3-03", "level": 3, "say": "áo khoác ấm cho nam", "truth": { "cat": ["ao-khoac"], "gender": "men", "season": "winter" }, "ideal": { "query": "áo khoác", "gender": "men", "season": "mua-dong" } },
+    { "id": "L3-04", "level": 3, "say": "đồ mặc nhà mùa đông cho nam", "truth": { "gender": "men", "occasion": "o-nha", "name_any": ["ni", "flannel", "len", "dai tay", "waffle", "chan bong"] }, "ideal": { "query": "đồ mặc nhà ấm", "gender": "men", "occasion": "o-nha" } },
+    { "id": "L3-05", "level": 3, "say": "áo thun màu xanh", "truth": { "cat": ["ao-thun"], "colors": ["xanh"] }, "ideal": { "query": "áo thun xanh" } },
+    { "id": "L3-06", "level": 3, "say": "quần ống rộng nữ", "truth": { "cat": ["quan"], "gender": "women", "name_any": ["ong rong", "ong suong", "suong", "wide"] }, "ideal": { "query": "quần ống rộng", "gender": "women" } },
+    { "id": "L3-07", "level": 3, "say": "áo croptop", "truth": { "cat": ["ao-thun", "ao-so-mi", "ao-len"], "name_any": ["crop", "dang ngan", "ho eo"] }, "ideal": { "query": "croptop" } },
+
+    { "id": "L4-01", "level": 4, "say": "đồ đi làm cho mùa đông màu trắng xanh không quá dài", "truth": { "occasion": "di-lam", "colors": ["trang", "xanh"], "season": "winter", "name_none": ["dang dai", "maxi", "dai toi"] }, "ideal": { "query": "áo len áo khoác ngắn trắng xanh", "occasion": "di-lam", "season": "mua-dong" } },
+    { "id": "L4-02", "level": 4, "say": "tôi đi đám cưới bạn, muốn đồ lịch sự mà không nóng, khoảng sáu trăm nghìn", "truth": { "occasion": "du-tiec", "max_price": 700000, "season": "summer" }, "ideal": { "query": "đồ dự tiệc thoáng mát", "occasion": "du-tiec", "max_price": 700000 } },
+    { "id": "L4-03", "level": 4, "say": "áo sơ mi nam đi làm, màu gì cũng được trừ màu trắng", "truth": { "cat": ["ao-so-mi"], "gender": "men", "occasion": "di-lam", "colors": ["xanh", "den", "xam", "be", "hong", "nau"] }, "ideal": { "query": "sơ mi", "gender": "men", "occasion": "di-lam" } },
+    { "id": "L4-04", "level": 4, "say": "mua đồ cho bạn gái đi Đà Lạt chơi", "truth": { "gender": "women", "season": "winter" }, "ideal": { "query": "áo khoác áo len", "gender": "women", "season": "mua-dong" } },
+
+    { "id": "L5-01", "level": 5, "say": "giày thể thao nam", "truth": { "none": true }, "ideal": { "query": "giày", "gender": "men" } },
+    { "id": "L5-02", "level": 5, "say": "túi xách nữ", "truth": { "none": true }, "ideal": { "query": "túi xách", "gender": "women" } },
+    { "id": "L5-03", "level": 5, "say": "kính râm", "truth": { "none": true }, "ideal": { "query": "kính râm" } },
+
+    { "id": "EN-01", "level": "en", "lang": "en", "say": "black party dress", "truth": { "cat": ["vay-dam"], "occasion": "du-tiec", "colors": ["den"] }, "ideal": { "query": "dress", "occasion": "du-tiec", "color": "black" } },
+    { "id": "EN-02", "level": "en", "lang": "en", "say": "men's winter jacket under one million", "truth": { "cat": ["ao-khoac"], "gender": "men", "season": "winter", "max_price": 1000000 }, "ideal": { "query": "jacket", "gender": "men", "season": "mua-dong", "max_price": 1000000 } }
+  ]
+}

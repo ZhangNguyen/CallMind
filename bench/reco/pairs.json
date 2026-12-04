@@ -1,0 +1,930 @@
+{
+ "seed": 20261204,
+ "note": "aIs: which algorithm is on the LEFT side ('algo' = production-style best partners on the left, 'random' = left is random, so the algorithm is on the right).",
+ "items": [
+  {
+   "id": 1,
+   "base": {
+    "name": "Chân váy xếp ly satin dài nữ dây rút tua",
+    "image": "/products/865907-dark-blue.webp",
+    "color": "xanh navy"
+   },
+   "left": [
+    {
+     "name": "Áo blouse nữ trễ vai tay bèo chuông",
+     "image": "/products/607712-white.webp",
+     "color": "trắng",
+     "role": "top"
+    }
+   ],
+   "right": [
+    {
+     "name": "Áo sơ mi nữ ôm nhẹ khuy ẩn",
+     "image": "/products/507910-pink.webp",
+     "color": "hồng",
+     "role": "top"
+    }
+   ],
+   "aIs": "random",
+   "_baseId": 865907,
+   "_role": "bottom",
+   "_gender": "women"
+  },
+  {
+   "id": 2,
+   "base": {
+    "name": "Áo thun nam dài tay lưới cotton pha",
+    "image": "/products/590376-black.webp",
+    "color": "đen"
+   },
+   "left": [
+    {
+     "name": "Quần jean nam skinny giữ mát COOLMAX",
+     "image": "/products/606381-black.webp",
+     "color": "đen",
+     "role": "bottom"
+    }
+   ],
+   "right": [
+    {
+     "name": "Quần jogger nam cotton twill rút dây",
+     "image": "/products/212766-greenish-khaki.webp",
+     "color": "xanh rêu",
+     "role": "bottom"
+    }
+   ],
+   "aIs": "random",
+   "_baseId": 590376,
+   "_role": "top",
+   "_gender": "men"
+  },
+  {
+   "id": 3,
+   "base": {
+    "name": "Đầm nữ dài tay jersey viscose xếp nhún",
+    "image": "/products/600791-dark-blue.webp",
+    "color": "xanh navy"
+   },
+   "left": [
+    {
+     "name": "Áo khoác nữ dáng dài cổ shawl",
+     "image": "/products/300908-dark-red.webp",
+     "color": "đỏ đô",
+     "role": "outer"
+    }
+   ],
+   "right": [
+    {
+     "name": "Áo cardigan len nữ dáng dài không cúc",
+     "image": "/products/734140-dark-green.webp",
+     "color": "xanh lá đậm",
+     "role": "outer"
+    }
+   ],
+   "aIs": "algo",
+   "_baseId": 600791,
+   "_role": "dress",
+   "_gender": "women"
+  },
+  {
+   "id": 4,
+   "base": {
+    "name": "Áo blazer nam slim fit vải melange",
+    "image": "/products/427558-dark-blue.webp",
+    "color": "xanh navy"
+   },
+   "left": [
+    {
+     "name": "Áo thun nam dài tay cotton pha co giãn",
+     "image": "/products/640882-white.webp",
+     "color": "trắng",
+     "role": "top"
+    },
+    {
+     "name": "Quần short nỉ nam dáng harem",
+     "image": "/products/275362-beige.webp",
+     "color": "be xám",
+     "role": "bottom"
+    }
+   ],
+   "right": [
+    {
+     "name": "Áo sơ mi nam cổ button-down túi ngực",
+     "image": "/products/497787-blue.webp",
+     "color": "xanh nhạt",
+     "role": "top"
+    },
+    {
+     "name": "Quần chino nam ống đứng bo gấu",
+     "image": "/products/559820-black.webp",
+     "color": "đen",
+     "role": "bottom"
+    }
+   ],
+   "aIs": "random",
+   "_baseId": 427558,
+   "_role": "outer",
+   "_gender": "men"
+  },
+  {
+   "id": 5,
+   "base": {
+    "name": "Áo parka nữ dáng dài có mũ rút dây",
+    "image": "/products/393447-black.webp",
+    "color": "đen"
+   },
+   "left": [
+    {
+     "name": "Áo hoodie nữ nhung kangaroo",
+     "image": "/products/520508-dark-pink.webp",
+     "color": "hồng sen",
+     "role": "top"
+    },
+    {
+     "name": "Quần jean nữ skinny rách nhẹ",
+     "image": "/products/252298-dark-red.webp",
+     "color": "đỏ đô",
+     "role": "bottom"
+    }
+   ],
+   "right": [
+    {
+     "name": "Đầm ngắn jacquard tay phồng hở lưng",
+     "image": "/products/913088-off-white.webp",
+     "color": "trắng ngà",
+     "role": "dress"
+    }
+   ],
+   "aIs": "algo",
+   "_baseId": 393447,
+   "_role": "outer",
+   "_gender": "women"
+  },
+  {
+   "id": 6,
+   "base": {
+    "name": "Quần short jean nam ống rộng dài đến gối",
+    "image": "/products/881957-black.webp",
+    "color": "đen"
+   },
+   "left": [
+    {
+     "name": "Áo polo nam cotton piqué cao cấp",
+     "image": "/products/569516-black.webp",
+     "color": "đen",
+     "role": "top"
+    }
+   ],
+   "right": [
+    {
+     "name": "Áo thun nam cổ tròn cotton cao cấp",
+     "image": "/products/386859-dark-blue.webp",
+     "color": "xanh petrol",
+     "role": "top"
+    }
+   ],
+   "aIs": "random",
+   "_baseId": 881957,
+   "_role": "bottom",
+   "_gender": "men"
+  },
+  {
+   "id": 7,
+   "base": {
+    "name": "Áo len nữ oversized vai rơi xẻ tà",
+    "image": "/products/662905-black.webp",
+    "color": "đen"
+   },
+   "left": [
+    {
+     "name": "Quần legging nữ jersey co giãn",
+     "image": "/products/189634-dark-green.webp",
+     "color": "xanh lá đậm",
+     "role": "bottom"
+    }
+   ],
+   "right": [
+    {
+     "name": "Chân váy jean ngắn nữ 5 túi",
+     "image": "/products/823324-black.webp",
+     "color": "đen",
+     "role": "bottom"
+    }
+   ],
+   "aIs": "algo",
+   "_baseId": 662905,
+   "_role": "top",
+   "_gender": "women"
+  },
+  {
+   "id": 8,
+   "base": {
+    "name": "Quần legging nữ lửng 3/4 jersey gân lưng thun rộng",
+    "image": "/products/762913-dark-grey.webp",
+    "color": "xám đậm"
+   },
+   "left": [
+    {
+     "name": "Áo thun nữ tay lật jersey",
+     "image": "/products/203027-yellow.webp",
+     "color": "vàng nghệ",
+     "role": "top"
+    }
+   ],
+   "right": [
+    {
+     "name": "Áo sát nách nữ cotton mỏng cổ V bèo peplum",
+     "image": "/products/816934-black.webp",
+     "color": "đen",
+     "role": "top"
+    }
+   ],
+   "aIs": "algo",
+   "_baseId": 762913,
+   "_role": "bottom",
+   "_gender": "women"
+  },
+  {
+   "id": 9,
+   "base": {
+    "name": "Áo sơ mi nam tay ngắn slim fit",
+    "image": "/products/394798-white.webp",
+    "color": "trắng"
+   },
+   "left": [
+    {
+     "name": "Quần chinos nam twill co giãn ống skinny",
+     "image": "/products/731142-greenish-khaki.webp",
+     "color": "xanh rêu",
+     "role": "bottom"
+    }
+   ],
+   "right": [
+    {
+     "name": "Quần jean nam ống skinny Tencel",
+     "image": "/products/801890-dark-blue.webp",
+     "color": "xanh navy",
+     "role": "bottom"
+    }
+   ],
+   "aIs": "algo",
+   "_baseId": 394798,
+   "_role": "top",
+   "_gender": "men"
+  },
+  {
+   "id": 10,
+   "base": {
+    "name": "Jumpsuit denim nữ dài sát nách cổ V ống rộng",
+    "image": "/products/747355-black.webp",
+    "color": "đen"
+   },
+   "left": [
+    {
+     "name": "Áo parka nữ dáng dài có mũ rút dây",
+     "image": "/products/393447-black.webp",
+     "color": "đen",
+     "role": "outer"
+    }
+   ],
+   "right": [
+    {
+     "name": "Áo khoác biker nữ da giả khóa chéo",
+     "image": "/products/316657-greenish-khaki.webp",
+     "color": "xanh rêu",
+     "role": "outer"
+    }
+   ],
+   "aIs": "random",
+   "_baseId": 747355,
+   "_role": "dress",
+   "_gender": "women"
+  },
+  {
+   "id": 11,
+   "base": {
+    "name": "Áo khoác denim nam dài tay cổ bẻ",
+    "image": "/products/700801-black.webp",
+    "color": "đen"
+   },
+   "left": [
+    {
+     "name": "Áo len nam cổ lọ gân cotton pha",
+     "image": "/products/656491-white.webp",
+     "color": "trắng",
+     "role": "top"
+    },
+    {
+     "name": "Quần jean nam ống skinny Tencel",
+     "image": "/products/801890-blue.webp",
+     "color": "xanh jeans",
+     "role": "bottom"
+    }
+   ],
+   "right": [
+    {
+     "name": "Áo thun nam cổ tròn cotton cao cấp",
+     "image": "/products/386859-dark-blue.webp",
+     "color": "xanh petrol",
+     "role": "top"
+    },
+    {
+     "name": "Quần short chino nam",
+     "image": "/products/366859-light-blue.webp",
+     "color": "xanh nhạt",
+     "role": "bottom"
+    }
+   ],
+   "aIs": "random",
+   "_baseId": 700801,
+   "_role": "outer",
+   "_gender": "men"
+  },
+  {
+   "id": 12,
+   "base": {
+    "name": "Áo khoác dạ nữ có len cổ lông giả tháo rời",
+    "image": "/products/662644-beige.webp",
+    "color": "be"
+   },
+   "left": [
+    {
+     "name": "Áo tunic nữ cotton poplin tay bồng",
+     "image": "/products/876415-white.webp",
+     "color": "trắng",
+     "role": "top"
+    },
+    {
+     "name": "Quần legging nữ jersey chắc chắn",
+     "image": "/products/189616-black.webp",
+     "color": "đen",
+     "role": "bottom"
+    }
+   ],
+   "right": [
+    {
+     "name": "Áo sơ mi nữ ôm nhẹ khuy ẩn",
+     "image": "/products/507910-pink.webp",
+     "color": "hồng",
+     "role": "top"
+    },
+    {
+     "name": "Quần tây nữ ống ôm khóa hông",
+     "image": "/products/519914-dark-pink.webp",
+     "color": "hồng sen",
+     "role": "bottom"
+    }
+   ],
+   "aIs": "random",
+   "_baseId": 662644,
+   "_role": "outer",
+   "_gender": "women"
+  },
+  {
+   "id": 13,
+   "base": {
+    "name": "Quần jogger nam nỉ chần bông bo gấu",
+    "image": "/products/454544-black.webp",
+    "color": "đen"
+   },
+   "left": [
+    {
+     "name": "Áo thun nam cổ tròn cotton cao cấp",
+     "image": "/products/386859-dark-blue.webp",
+     "color": "xanh petrol",
+     "role": "top"
+    }
+   ],
+   "right": [
+    {
+     "name": "Áo len nam cotton cao cấp dệt kim mịn",
+     "image": "/products/637346-yellowish-brown.webp",
+     "color": "nâu caramel",
+     "role": "top"
+    }
+   ],
+   "aIs": "algo",
+   "_baseId": 454544,
+   "_role": "bottom",
+   "_gender": "men"
+  },
+  {
+   "id": 14,
+   "base": {
+    "name": "Áo len nữ vặn thừng dáng boxy",
+    "image": "/products/809757-white.webp",
+    "color": "trắng"
+   },
+   "left": [
+    {
+     "name": "Quần tây nữ ống suông ly cạp cao",
+     "image": "/products/926825-black.webp",
+     "color": "đen",
+     "role": "bottom"
+    }
+   ],
+   "right": [
+    {
+     "name": "Chân váy ngắn thun jersey",
+     "image": "/products/189654-red.webp",
+     "color": "đỏ",
+     "role": "bottom"
+    }
+   ],
+   "aIs": "random",
+   "_baseId": 809757,
+   "_role": "top",
+   "_gender": "women"
+  },
+  {
+   "id": 15,
+   "base": {
+    "name": "Quần nữ cạp cao ống rộng ly nổi",
+    "image": "/products/692653-black.webp",
+    "color": "đen"
+   },
+   "left": [
+    {
+     "name": "Áo kiểu nữ cotton voile tay cánh bướm",
+     "image": "/products/892663-light-pink.webp",
+     "color": "hồng nhạt",
+     "role": "top"
+    }
+   ],
+   "right": [
+    {
+     "name": "Áo kiểu nữ tay cánh tiên rộng",
+     "image": "/products/505071-light-blue.webp",
+     "color": "xanh nhạt",
+     "role": "top"
+    }
+   ],
+   "aIs": "random",
+   "_baseId": 692653,
+   "_role": "bottom",
+   "_gender": "women"
+  },
+  {
+   "id": 16,
+   "base": {
+    "name": "Áo len nam lụa pha cotton tay raglan",
+    "image": "/products/674493-black.webp",
+    "color": "đen"
+   },
+   "left": [
+    {
+     "name": "Quần chinos nam twill co giãn ống skinny",
+     "image": "/products/731142-greenish-khaki.webp",
+     "color": "xanh rêu",
+     "role": "bottom"
+    }
+   ],
+   "right": [
+    {
+     "name": "Quần chinos nam dài đến mắt cá cotton twill ống suông",
+     "image": "/products/794969-black.webp",
+     "color": "đen",
+     "role": "bottom"
+    }
+   ],
+   "aIs": "algo",
+   "_baseId": 674493,
+   "_role": "top",
+   "_gender": "men"
+  },
+  {
+   "id": 17,
+   "base": {
+    "name": "Đầm ngắn jacquard tay phồng hở lưng",
+    "image": "/products/913088-black.webp",
+    "color": "đen"
+   },
+   "left": [
+    {
+     "name": "Áo cardigan len nữ dáng dài không cúc",
+     "image": "/products/734140-dark-green.webp",
+     "color": "xanh lá đậm",
+     "role": "outer"
+    }
+   ],
+   "right": [
+    {
+     "name": "Áo khoác nữ dáng dài cổ shawl",
+     "image": "/products/300908-dark-red.webp",
+     "color": "đỏ đô",
+     "role": "outer"
+    }
+   ],
+   "aIs": "random",
+   "_baseId": 913088,
+   "_role": "dress",
+   "_gender": "women"
+  },
+  {
+   "id": 18,
+   "base": {
+    "name": "Áo khoác bomber nam bông nylon khóa kéo",
+    "image": "/products/788170-black.webp",
+    "color": "đen"
+   },
+   "left": [
+    {
+     "name": "Áo thun nam cổ tròn cotton cao cấp",
+     "image": "/products/386859-dark-blue.webp",
+     "color": "xanh petrol",
+     "role": "top"
+    },
+    {
+     "name": "Quần short chino nam",
+     "image": "/products/366859-light-blue.webp",
+     "color": "xanh nhạt",
+     "role": "bottom"
+    }
+   ],
+   "right": [
+    {
+     "name": "Áo len nam cotton cao cấp dệt kim mịn",
+     "image": "/products/637346-yellowish-brown.webp",
+     "color": "nâu caramel",
+     "role": "top"
+    },
+    {
+     "name": "Quần jogger nam nỉ melange đường may phối",
+     "image": "/products/645994-turquoise.webp",
+     "color": "xám xanh",
+     "role": "bottom"
+    }
+   ],
+   "aIs": "algo",
+   "_baseId": 788170,
+   "_role": "outer",
+   "_gender": "men"
+  },
+  {
+   "id": 19,
+   "base": {
+    "name": "Áo khoác denim nữ cổ bẻ túi ngực",
+    "image": "/products/684908-black.webp",
+    "color": "đen"
+   },
+   "left": [
+    {
+     "name": "Áo kiểu nữ dáng rộng cổ trụ nhún tay raglan",
+     "image": "/products/760281-yellow.webp",
+     "color": "vàng nghệ",
+     "role": "top"
+    },
+    {
+     "name": "Quần short nữ nỉ mỏng lưng thun dây rút",
+     "image": "/products/772349-black.webp",
+     "color": "đen",
+     "role": "bottom"
+    }
+   ],
+   "right": [
+    {
+     "name": "Áo hoodie nữ nhung kangaroo",
+     "image": "/products/520508-dark-pink.webp",
+     "color": "hồng sen",
+     "role": "top"
+    },
+    {
+     "name": "Quần jean nữ skinny rách nhẹ",
+     "image": "/products/252298-dark-red.webp",
+     "color": "đỏ đô",
+     "role": "bottom"
+    }
+   ],
+   "aIs": "random",
+   "_baseId": 684908,
+   "_role": "outer",
+   "_gender": "women"
+  },
+  {
+   "id": 20,
+   "base": {
+    "name": "Quần jogger nam nỉ melange đường may phối",
+    "image": "/products/645994-dark-grey.webp",
+    "color": "xám đậm"
+   },
+   "left": [
+    {
+     "name": "Áo thun nam cotton cổ bo gân vai rơi nhẹ",
+     "image": "/products/701496-white.webp",
+     "color": "trắng",
+     "role": "top"
+    }
+   ],
+   "right": [
+    {
+     "name": "Áo thun nam cổ tròn cotton cao cấp",
+     "image": "/products/386859-dark-blue.webp",
+     "color": "xanh petrol",
+     "role": "top"
+    }
+   ],
+   "aIs": "random",
+   "_baseId": 645994,
+   "_role": "bottom",
+   "_gender": "men"
+  },
+  {
+   "id": 21,
+   "base": {
+    "name": "Áo sát nách nữ cotton mỏng cổ V bèo peplum",
+    "image": "/products/816934-black.webp",
+    "color": "đen"
+   },
+   "left": [
+    {
+     "name": "Quần jean nữ lửng cạp cao ống suông",
+     "image": "/products/400296-black.webp",
+     "color": "đen",
+     "role": "bottom"
+    }
+   ],
+   "right": [
+    {
+     "name": "Chân váy ngắn thun jersey",
+     "image": "/products/189654-red.webp",
+     "color": "đỏ",
+     "role": "bottom"
+    }
+   ],
+   "aIs": "random",
+   "_baseId": 816934,
+   "_role": "top",
+   "_gender": "women"
+  },
+  {
+   "id": 22,
+   "base": {
+    "name": "Quần legging nữ gân ít đường may",
+    "image": "/products/926015-black.webp",
+    "color": "đen"
+   },
+   "left": [
+    {
+     "name": "Áo thun nữ tay lật jersey",
+     "image": "/products/203027-yellow.webp",
+     "color": "vàng nghệ",
+     "role": "top"
+    }
+   ],
+   "right": [
+    {
+     "name": "Áo sơ mi nữ lanh thoáng dài tay",
+     "image": "/products/873003-light-blue.webp",
+     "color": "xanh nhạt",
+     "role": "top"
+    }
+   ],
+   "aIs": "algo",
+   "_baseId": 926015,
+   "_role": "bottom",
+   "_gender": "women"
+  },
+  {
+   "id": 23,
+   "base": {
+    "name": "Áo polo nam cotton piqué cao cấp",
+    "image": "/products/569516-black.webp",
+    "color": "đen"
+   },
+   "left": [
+    {
+     "name": "Quần chinos nam twill co giãn ống skinny",
+     "image": "/products/731142-greenish-khaki.webp",
+     "color": "xanh rêu",
+     "role": "bottom"
+    }
+   ],
+   "right": [
+    {
+     "name": "Quần jeans nam ống slim wash 5 túi",
+     "image": "/products/751994-black.webp",
+     "color": "đen",
+     "role": "bottom"
+    }
+   ],
+   "aIs": "algo",
+   "_baseId": 569516,
+   "_role": "top",
+   "_gender": "men"
+  },
+  {
+   "id": 24,
+   "base": {
+    "name": "Jumpsuit yếm nữ dài ống rộng cổ V",
+    "image": "/products/896338-black.webp",
+    "color": "đen"
+   },
+   "left": [
+    {
+     "name": "Áo măng tô nữ len pha marled túi lớn",
+     "image": "/products/683147-dark-blue.webp",
+     "color": "xanh navy",
+     "role": "outer"
+    }
+   ],
+   "right": [
+    {
+     "name": "Áo khoác biker nữ da giả khóa chéo",
+     "image": "/products/316657-greenish-khaki.webp",
+     "color": "xanh rêu",
+     "role": "outer"
+    }
+   ],
+   "aIs": "random",
+   "_baseId": 896338,
+   "_role": "dress",
+   "_gender": "women"
+  },
+  {
+   "id": 25,
+   "base": {
+    "name": "Áo trench coat nam một hàng khuy cầu vai",
+    "image": "/products/758626-black.webp",
+    "color": "đen"
+   },
+   "left": [
+    {
+     "name": "Áo thun nam dáng dài cotton slub",
+     "image": "/products/366686-dark-beige.webp",
+     "color": "nâu lạc đà",
+     "role": "top"
+    },
+    {
+     "name": "Quần jeans nam ống rộng baggy 5 túi",
+     "image": "/products/675647-blue.webp",
+     "color": "xanh jeans",
+     "role": "bottom"
+    }
+   ],
+   "right": [
+    {
+     "name": "Áo sơ mi nam cổ button-down túi ngực",
+     "image": "/products/497787-blue.webp",
+     "color": "xanh nhạt",
+     "role": "top"
+    },
+    {
+     "name": "Quần chino nam ống đứng bo gấu",
+     "image": "/products/559820-black.webp",
+     "color": "đen",
+     "role": "bottom"
+    }
+   ],
+   "aIs": "random",
+   "_baseId": 758626,
+   "_role": "outer",
+   "_gender": "men"
+  },
+  {
+   "id": 26,
+   "base": {
+    "name": "Áo măng tô nữ len pha marled túi lớn",
+    "image": "/products/683147-dark-blue.webp",
+    "color": "xanh navy"
+   },
+   "left": [
+    {
+     "name": "Áo len nữ ôm cổ V thắt nút trước ngực",
+     "image": "/products/715665-dark-pink.webp",
+     "color": "hồng tro",
+     "role": "top"
+    },
+    {
+     "name": "Chân váy nữ ngắn có lót đường may trang trí",
+     "image": "/products/537742-dark-red.webp",
+     "color": "đỏ đô",
+     "role": "bottom"
+    }
+   ],
+   "right": [
+    {
+     "name": "Đầm ngắn chiffon xếp ly hai dây chữ A",
+     "image": "/products/890845-light-orange.webp",
+     "color": "hồng đào",
+     "role": "dress"
+    }
+   ],
+   "aIs": "algo",
+   "_baseId": 683147,
+   "_role": "outer",
+   "_gender": "women"
+  },
+  {
+   "id": 27,
+   "base": {
+    "name": "Quần jean nam skinny cạp thấp wash sờn",
+    "image": "/products/607286-black.webp",
+    "color": "đen"
+   },
+   "left": [
+    {
+     "name": "Áo sơ mi nam poplin slim fit",
+     "image": "/products/408104-dark-blue.webp",
+     "color": "xanh tím than",
+     "role": "top"
+    }
+   ],
+   "right": [
+    {
+     "name": "Áo thun nam cổ tròn cotton cao cấp",
+     "image": "/products/386859-dark-blue.webp",
+     "color": "xanh petrol",
+     "role": "top"
+    }
+   ],
+   "aIs": "random",
+   "_baseId": 607286,
+   "_role": "bottom",
+   "_gender": "men"
+  },
+  {
+   "id": 28,
+   "base": {
+    "name": "Áo kiểu nữ cotton voile tay cánh bướm",
+    "image": "/products/892663-white.webp",
+    "color": "trắng"
+   },
+   "left": [
+    {
+     "name": "Quần legging chạy bộ nữ vải khô nhanh",
+     "image": "/products/663743-black.webp",
+     "color": "đen",
+     "role": "bottom"
+    }
+   ],
+   "right": [
+    {
+     "name": "Quần tregging nữ lưng thun",
+     "image": "/products/299668-blue.webp",
+     "color": "xanh jeans",
+     "role": "bottom"
+    }
+   ],
+   "aIs": "random",
+   "_baseId": 892663,
+   "_role": "top",
+   "_gender": "women"
+  },
+  {
+   "id": 29,
+   "base": {
+    "name": "Quần jean nữ lửng cạp cao ống suông",
+    "image": "/products/400296-black.webp",
+    "color": "đen"
+   },
+   "left": [
+    {
+     "name": "Áo thun nữ tay lật jersey",
+     "image": "/products/203027-yellow.webp",
+     "color": "vàng nghệ",
+     "role": "top"
+    }
+   ],
+   "right": [
+    {
+     "name": "Áo thun nữ dáng dài tay lật",
+     "image": "/products/240670-light-orange.webp",
+     "color": "hồng đào",
+     "role": "top"
+    }
+   ],
+   "aIs": "algo",
+   "_baseId": 400296,
+   "_role": "bottom",
+   "_gender": "women"
+  },
+  {
+   "id": 30,
+   "base": {
+    "name": "Áo sơ mi nam cổ cutaway phối họa tiết",
+    "image": "/products/395127-white.webp",
+    "color": "trắng"
+   },
+   "left": [
+    {
+     "name": "Quần tây nam dáng slim có ly",
+     "image": "/products/714026-blue.webp",
+     "color": "xanh jeans",
+     "role": "bottom"
+    }
+   ],
+   "right": [
+    {
+     "name": "Quần tây nam len pha siêu co giãn slim fit",
+     "image": "/products/892337-dark-grey.webp",
+     "color": "xám đậm",
+     "role": "bottom"
+    }
+   ],
+   "aIs": "algo",
+   "_baseId": 395127,
+   "_role": "top",
+   "_gender": "men"
+  }
+ ]
+}

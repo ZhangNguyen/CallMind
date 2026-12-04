@@ -18,7 +18,20 @@ export interface VoiceState {
 	caption: { role: "user" | "assistant"; text: string; cut: boolean } | null;
 	/** The stylist's current sentence while it streams. */
 	assistantDraft: string;
+	/** Token usage summed over the call's responses (from `response.done`). Reset in startCall; never sent to the admin. */
+	usage: VoiceUsage;
 }
+
+export interface VoiceUsage {
+	input: number;
+	cached: number;
+	output: number;
+	audioIn: number;
+	audioOut: number;
+	responses: number;
+}
+
+export const emptyUsage: VoiceUsage = { input: 0, cached: 0, output: 0, audioIn: 0, audioOut: 0, responses: 0 };
 
 export const initialVoice: VoiceState = {
 	status: "idle",
@@ -31,6 +44,7 @@ export const initialVoice: VoiceState = {
 	levels: { user: 0, ai: 0 },
 	caption: null,
 	assistantDraft: "",
+	usage: emptyUsage,
 };
 
 export const useVoice = create<VoiceState>(() => initialVoice);

@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import type { ApiError } from "../shared/contracts";
 import type { Env } from "./env";
 import { admin } from "./routes/admin";
+import { brain } from "./routes/brain";
 import { catalog } from "./routes/catalog";
 import { orders } from "./routes/orders";
 import { voice } from "./routes/voice";
@@ -14,6 +15,7 @@ app.route("/api", catalog);
 app.route("/api/orders", orders);
 app.route("/api/admin", admin);
 app.route("/api", voice);
+app.route("/api", brain);
 
 app.notFound((c) => c.json<ApiError>({ error: "NOT_FOUND" }, 404));
 

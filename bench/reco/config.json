@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "note": "Frozen settings of the reco evaluation (spec 2026-12-04-reco-eval-design.md). Fold S dates are derived from max(t_dat) by build_eval.py and written to .cache/reco/manifest.json.",
+  "data": {
+    "first_date": "2018-09-20",
+    "last_date": "2020-09-22"
+  },
+  "folds": {
+    "S": {
+      "mode": "last_weeks",
+      "test_weeks": 13,
+      "valid_weeks": 13
+    },
+    "W": {
+      "mode": "fixed",
+      "valid": [
+        "2019-09-01",
+        "2019-10-31"
+      ],
+      "test": [
+        "2019-11-01",
+        "2020-01-31"
+      ]
+    }
+  },
+  "pool_weeks": 4,
+  "max_queries_per_customer": 3,
+  "max_queries_per_fold": 20000,
+  "lift_min_support": 3,
+  "seed": 20261204,
+  "random_seed": 20261206,
+  "bootstrap": {
+    "resamples": 1000,
+    "seed": 20261205,
+    "ci": 0.95
+  },
+  "k_list": [
+    3,
+    10
+  ],
+  "levels": [
+    "L1",
+    "L2"
+  ],
+  "partner_roles": {
+    "top": [
+      "bottom",
+      "outer"
+    ],
+    "bottom": [
+      "top",
+      "outer"
+    ],
+    "dress": [
+      "outer"
+    ],
+    "outer": [
+      "top",
+      "bottom",
+      "dress"
+    ]
+  },
+  "models": {
+    "note": "Settings of the learned models (embeddings.py, candidates.py, train_ranker.py, run_models.py). Frozen with the evaluation; change them only with a note in docs/cv-metrics.md.",
+    "seed": 20261207,
+    "min_basket": 2,
+    "max_basket": 30,
+    "item2vec": {
+      "vector_size": 64,
+      "window": 30,
+      "epochs": 10,
+      "negative": 5,
+      "min_count": 1,
+      "sample": 0,
+      "sg": 1,
+      "alpha": 0.025,
+      "workers": 1,
+      "shuffle_within_basket": true
+    },
+    "svd": {
+      "dim": 64,
+      "cds_alpha": 0.75
+    },
+    "prior_alpha": 1.0,
+    "stage1": {
+      "per_source": 50,
+      "cap": 200,
+      "sources": [
+        "popularity",
+        "lift",
+        "item2vec",
+        "svd",
+        "item2vec_dot",
+        "svd_dot",
+        "attr_prior"
+      ]
+    },
+    "ranker": {
+      "holdout_customer_pct": 20,
+      "early_stopping_rounds": 50,
+      "lgbm": {
+        "n_estimators": 1000,
+        "learning_rate": 0.05,
+        "num_leaves": 31,
+        "min_child_samples": 50,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.8,
+        "reg_lambda": 1.0,
+        "eval_at": 10
+      },
+      "logreg": {
+        "l2": 1.0,
+        "max_iter": 30
+      }
+    }
+  }
+}

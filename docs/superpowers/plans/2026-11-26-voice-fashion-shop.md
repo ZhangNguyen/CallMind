@@ -84,6 +84,9 @@
 | 25 | Voice core: store, tool log, data tools (+ lookup_order) | voice | 17, 24 |
 | 26 | Voice core: UI tools, tap bridge, prompt | voice | 25 |
 | 27 | Voice session wiring + real-API spike | voice | 26 |
+| 27b | Brain agent: voice speaks, gpt-6.1-terra decides (spec §7.12) | voice | 27 |
+| 27c | Voice-led: voice talks and acts on screen, luna picker agent fetches (spec §7.13) | voice | 27b |
+| V0-V5 | Voice-only stylist, no picker agent (spec §7.14), see `2026-12-03-voice-only.md` | voice | 27c |
 | 28 | Voice UI: orb, subtitles, dock | voice | 27 |
 | 29 | Voice UI: read-back highlight, tool log hand-off | voice | 28 |
 | 29b | "Watch the demo" replay | voice | 29 |
@@ -578,6 +581,40 @@ Spec §7.11. Owner decision 2026-12-02 after "sơ mi trắng" / "quần jean" re
 - [ ] **Step 4:** Commit `feat(voice): realtime session wiring`.
 
 **Bạn kiểm tra:** đây là lần đầu bạn nói chuyện được với AI. Mở `/`, bấm nút "Gọi thử", nói "tìm áo sơ mi trắng nam dưới năm trăm nghìn" rồi nghe nó trả lời; thử gõ một câu và chạm một thẻ giữa cuộc gọi.
+
+### Task 27b: Brain agent (spec §7.12)
+
+**Files:** Create `src/voice/brain.ts`; Modify `src/voice/session.ts`, `src/voice/prompt.ts` (split into `VOICE_INSTRUCTIONS` and `BRAIN_INSTRUCTIONS`), `src/voice/tools/ui.ts` (+ `show_all`, `filter_results`), `src/voice/tools/index.ts`, `vite.config.ts` (dev route `/api/brain/codex`), `worker/routes/voice.ts` or a new `worker/routes/brain.ts` + `worker/index.ts` (prod route `/api/brain`), `worker/env.ts` + `wrangler.jsonc` (`BRAIN_MODEL: "gpt-6.1-terra"`).
+
+**Interfaces:** `think(text: string, signal: AbortSignal): Promise<{ say?: string; results?: { name: string; output: unknown }[] }>` in `brain.ts`. Responses API request: `{ model, instructions: BRAIN_INSTRUCTIONS, input, tools, tool_choice: "auto", parallel_tool_calls: true, reasoning: { effort: "low" }, store: false, stream: true }`; tools are `buildTools()` function tools mapped to `{ type: "function", name, description, parameters, strict }`; tool outputs go back as `function_call_output` items. Dev URL `/api/brain/codex`, prod `/api/brain`. Voice side: `RealtimeAgent` with `tools: []`, `instructions: VOICE_INSTRUCTIONS`, `turnDetection.createResponse: false`; user speech text from transport event `conversation.item.input_audio_transcription.completed`; typed lines and tap notes become a user `conversation.item.create` (no response) plus a brain turn; the voice speaks via `transport.sendEvent({ type: "response.create", response: { instructions } })`.
+
+- [ ] **Step 1:** Implement (owner: no tests). Existing suite and `tsc -b` pass.
+- [ ] **Step 2:** Controller smoke on `/` (Codex routes): "áo sơ mi trắng nam dưới năm trăm nghìn" searches at once; "cho xem hết" and "áo này có mấy màu" answer without an API call; "giày thể thao" says the shop sells clothes only; brain and filler latency recorded.
+
+**Bạn kiểm tra:** bấm "Gọi thử", nói "áo sơ mi trắng nam dưới năm trăm nghìn": AI nói một câu chờ rồi đọc 3 món, không hỏi "cho dịp nào". Nói "áo này có mấy màu" và "cho xem hết" để nghe nó trả lời ngay.
+
+### Task 27c: Voice-led stylist + picker agent (spec §7.13)
+
+**Files:** Create `src/voice/tools/voice.ts` (voice tools), `src/voice/screen.ts` (screen summary for the voice); Modify `src/voice/session.ts`, `src/voice/brain.ts` (agent: request in, results / ask / cannot out), `src/voice/prompt.ts` (`VOICE_INSTRUCTIONS`, `AGENT_INSTRUCTIONS`), `src/voice/tools/ui.ts`, `src/voice/tools/index.ts`; tests in `bench/voice/`.
+
+**Interfaces:** `RealtimeAgent({ instructions: VOICE_INSTRUCTIONS, tools: voiceTools })`, `turnDetection.createResponse: true`; `ask_agent({ request })` → `think(request, signal)` → `{ results } | { cannot: true }`; screen summary pushed with `session.update` on stage/bag change (debounced); typed lines and tap notes are user messages that trigger a response.
+
+- [ ] **Step 1:** Implement (owner: no unit tests). Existing suite and `tsc -b` pass.
+- [ ] **Step 2:** Controller runs the multi-turn cases through a live call (typed lines, Codex routes): open by number, colour change, gender ask, add to bag without size, order lookup, small talk, cannot-do; latency recorded.
+
+**Bạn kiểm tra:** bấm "Gọi thử", nói "hello" rồi "tìm áo khoác": AI hỏi nam hay nữ. Nói "nữ", rồi "coi mẫu số 3", rồi "màu đen": AI nói đang đổi và ảnh đổi màu ngay. Hỏi "giao hàng sang Mỹ được không": AI xin lỗi không làm được.
+
+### Task 27d: Complete combos, grid via code mode, card numbers (spec §7.8 combos, §7.13 positions/grid)
+
+**Files:** Modify `worker/db/outfit.ts` (slot combos, pages), `worker/routes/catalog.ts` (`page`), `shared/contracts.ts` (`Outfit`), `src/lib/api.ts`, `src/shop/stage/{store.ts,actions.ts}` (grid flag, absolute positions, one shown-range helper), `src/voice/{screen.ts,brain.ts,prompt.ts}`, `src/voice/tools/{data.ts,ui.ts,voice.ts}`, `src/shop/views/{Outfit.tsx,Results.tsx}`, `worker/test/outfit.test.ts`, `bench/voice/{cases.js,run.js}`.
+
+**Interfaces:** `GET /api/products/:id/outfit?color=&occasion=&page=&lang=` → `{ base, combos: { items: { product, color, role, reason }[] }[], page, more }`; `suggest_outfit({ product_id | query + filters, page })`; `run_code` `{ show }` → grid of ≤ 12; positions = card numbers everywhere.
+
+- [ ] **Step 1:** Logic (Sonnet): combos, base via search, positions, grid state. Existing tests updated; `tsc -b` and `vitest` pass.
+- [ ] **Step 2:** UI (Opus): combo rows, grid layout.
+- [ ] **Step 3:** Controller runs the live voice cases incl. page-2 numbers, grid and combos.
+
+**Bạn kiểm tra:** gọi, nói "gợi ý bộ đồ đi làm đẹp cho nữ": màn hình có món gốc và 3 dòng Combo 1/2/3, mỗi combo đủ áo + quần (hoặc váy); nói "thêm combo khác" ra combo mới. Tìm "áo sơ mi nam", nói "xem thêm" rồi "mở mẫu số 5": mở đúng thẻ số 5. Nói "cho xem hết các mẫu": lưới hiện tất cả.
 
 ### Task 28: Voice UI: orb, subtitles, dock
 

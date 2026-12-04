@@ -44,7 +44,14 @@ catalog.get("/products/:id/outfit", async (c) => {
 	const id = c.req.param("id");
 	const { color, occasion } = c.req.query();
 	if (occasion !== undefined && !OCCASIONS.includes(occasion)) return c.json<ApiError>({ error: "VALIDATION", details: [{ path: ["occasion"], message: `one of ${OCCASIONS.join(", ")}` }] }, 400);
-	const r = /^\d+$/.test(id) ? await suggestOutfit(c.env.DB, Number(id), { color, occasion, lang: lang(c) }) : null;
+	const { page } = c.req.query();
+	if (page !== undefined && !/^[1-3]$/.test(page)) return c.json<ApiError>({ error: "VALIDATION", details: [{ path: ["page"], message: "integer 1..3" }] }, 400);
+	const { max_total, outer } = c.req.query();
+	if (max_total !== undefined && !/^[1-9]\d{0,11}$/.test(max_total)) return c.json<ApiError>({ error: "VALIDATION", details: [{ path: ["max_total"], message: "positive integer (VND)" }] }, 400);
+	if (outer !== undefined && !/^[01]$/.test(outer)) return c.json<ApiError>({ error: "VALIDATION", details: [{ path: ["outer"], message: "0 or 1" }] }, 400);
+	const r = /^\d+$/.test(id)
+		? await suggestOutfit(c.env.DB, Number(id), { color, occasion, page: page ? Number(page) : undefined, lang: lang(c), maxTotal: max_total ? Number(max_total) : undefined, outer: outer === undefined ? undefined : outer === "1" })
+		: null;
 	if (!r) return notFound(c);
 	return "invalid" in r ? c.json<ApiError>({ error: "VALIDATION", details: [{ path: ["color"], message: `one of ${r.invalid.join(", ")}` }] }, 400) : c.json(r);
 });

@@ -1,10 +1,12 @@
 import { AnimatePresence } from "motion/react";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useCart } from "../../cart/store";
 import { translate } from "../../i18n";
 import { api } from "../../lib/api";
 import { Stage } from "../../stage/Stage";
+import { sendText } from "../../voice/session";
 import { actions } from "../stage/actions";
+import { startBagAutoClose } from "../stage/bagAutoClose";
 import { useStage, type StageState } from "../stage/store";
 import { Checkout } from "../views/Checkout";
 import { Focus } from "../views/Focus";
@@ -21,6 +23,8 @@ import { TopBar } from "./TopBar";
 
 /** Until voice exists (and when voice is paused, spec §7.5) a typed line runs the same search. */
 async function typedSearch(text: string) {
+	// during a call the typed line goes to the stylist instead
+	if (useStage.getState().callLive) return sendText(text);
 	try {
 		const { items } = await api.listProducts({ q: text, page: 1, limit: 48 });
 		actions.showResults(items, { word: text });
@@ -71,6 +75,8 @@ function Scenes() {
 export function StageShell() {
 	const bagOpen = useCart((s) => s.open);
 	const bagRef = useRef<HTMLButtonElement>(null);
+	// a screen change closes the bag sheet
+	useEffect(() => startBagAutoClose(), []);
 	return (
 		<Stage>
 			<SetWord />

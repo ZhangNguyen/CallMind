@@ -92,6 +92,87 @@ describe("GET /api/products", () => {
 		expect(rows.results).toEqual([]);
 	});
 
+	it("style maps casual/smart/formal to formality 1/2/3", async () => {
+		for (const [style, f] of [["casual", 1], ["smart", 2], ["formal", 3]] as const) {
+			const { body } = await get(`?style=${style}&limit=48`);
+			const expected = (await env.DB.prepare("SELECT COUNT(*) AS n FROM products WHERE is_active = 1 AND formality = ?").bind(f).first<{ n: number }>())!.n;
+			expect(body.total, style).toBe(expected);
+			expect(body.total).toBeGreaterThan(0);
+			const ids = body.items.map((p) => p.id);
+			const bad = await env.DB.prepare(`SELECT id FROM products WHERE id IN (${ids.map(() => "?").join(",")}) AND formality != ?`).bind(...ids, f).all();
+			expect(bad.results, style).toEqual([]);
+		}
+		expect((await get("?style=wild")).res.status).toBe(400);
+	});
+
+	it("exclude_colors keeps only products with an in-stock variant in another colour (vi or en, accent-insensitive)", async () => {
+		const all = (await get("?limit=48")).body.total;
+		const vi = await get("?exclude_colors=" + encodeURIComponent("đen, trắng") + "&limit=48");
+		const en = await get("?exclude_colors=black,white&limit=48");
+		expect(vi.body.total).toBeLessThan(all);
+		expect(en.body.total).toBe(vi.body.total);
+		const ids = vi.body.items.map((p) => p.id);
+		const bad = await env.DB.prepare(
+			`SELECT p.id FROM products p WHERE p.id IN (${ids.map(() => "?").join(",")})
+			 AND NOT EXISTS (SELECT 1 FROM variants v WHERE v.product_id = p.id AND v.stock > 0 AND v.color NOT IN ('đen', 'trắng'))`,
+		).bind(...ids).all();
+		expect(bad.results).toEqual([]);
+		expect((await get("?exclude_colors=nosuchcolour&limit=48")).body.total).toBe(all); // unknown names exclude nothing
+	});
+
+	it("exclude_colors does not count a sold-out colour as an alternative", async () => {
+		const p = (await env.DB.prepare("SELECT p.id, p.price, c.slug FROM products p JOIN categories c ON c.id = p.category_id WHERE (SELECT COUNT(DISTINCT color) FROM variants WHERE product_id = p.id) >= 2 LIMIT 1").first<{ id: number; price: number; slug: string }>())!;
+		const colors = (await env.DB.prepare("SELECT DISTINCT color FROM variants WHERE product_id = ? ORDER BY color").bind(p.id).all<{ color: string }>()).results.map((r) => r.color);
+		const saved = (await env.DB.prepare("SELECT id, stock FROM variants WHERE product_id = ?").bind(p.id).all<{ id: number; stock: number }>()).results;
+		const listed = async (exclude: string) => (await get(`?category=${p.slug}&min_price=${p.price}&max_price=${p.price}&exclude_colors=${encodeURIComponent(exclude)}&limit=48`)).body.items.map((i) => i.id);
+		try {
+			await env.DB.prepare("UPDATE variants SET stock = 5 WHERE product_id = ?").bind(p.id).run();
+			expect(await listed(colors[0])).toContain(p.id); // the other colour is in stock
+			await env.DB.prepare("UPDATE variants SET stock = 0 WHERE product_id = ? AND color != ?").bind(p.id, colors[0]).run();
+			expect(await listed(colors[0])).not.toContain(p.id); // the only other colour is sold out
+		} finally {
+			for (const v of saved) await env.DB.prepare("UPDATE variants SET stock = ? WHERE id = ?").bind(v.stock, v.id).run();
+		}
+	});
+
+	it("sold-out products are hidden by default and listed with include_sold_out=1", async () => {
+		const before = (await get("?limit=1")).body.total;
+		const id = (await env.DB.prepare("SELECT MIN(id) AS id FROM products").first<{ id: number }>())!.id;
+		const stocks = await env.DB.prepare("SELECT id, stock FROM variants WHERE product_id = ?").bind(id).all<{ id: number; stock: number }>();
+		await env.DB.prepare("UPDATE variants SET stock = 0 WHERE product_id = ?").bind(id).run();
+		try {
+			expect((await get("?limit=1")).body.total).toBe(before - 1);
+			expect((await get("?limit=48&include_sold_out=0")).body.items.map((p) => p.id)).not.toContain(id);
+			const shown = await get("?limit=1&include_sold_out=1");
+			expect(shown.body.total).toBe(before);
+			const row = (await env.DB.prepare("SELECT p.price, c.slug FROM products p JOIN categories c ON c.id = p.category_id WHERE p.id = ?").bind(id).first<{ price: number; slug: string }>())!;
+			const one = await get(`?category=${row.slug}&min_price=${row.price}&max_price=${row.price}&include_sold_out=1&limit=48`);
+			expect(one.body.items.find((p) => p.id === id)?.inStock).toBe(false);
+		} finally {
+			for (const v of stocks.results) await env.DB.prepare("UPDATE variants SET stock = ? WHERE id = ?").bind(v.stock, v.id).run();
+		}
+	});
+
+	it("sort=price_asc / price_desc also order a q search (BM25 path)", async () => {
+		const asc = (await get("?q=quan%20jean&sort=price_asc&limit=48")).body.items.map((p) => p.price);
+		const desc = (await get("?q=quan%20jean&sort=price_desc&limit=48")).body.items.map((p) => p.price);
+		expect(asc.length).toBeGreaterThan(1);
+		expect(asc).toEqual([...asc].sort((a, b) => a - b));
+		expect(desc).toEqual([...desc].sort((a, b) => b - a));
+		const relevance = (await get("?q=quan%20jean&limit=48")).body.items.map((p) => p.id);
+		expect(new Set((await get("?q=quan%20jean&sort=price_asc&limit=48")).body.items.map((p) => p.id))).toEqual(new Set(relevance));
+		expect((await get("?q=quan%20jean&sort=newest&limit=48")).body.items.map((p) => p.id)).toEqual(relevance); // newest = rerank order
+	});
+
+	it("q matches the fit text (accent-insensitive, both languages)", async () => {
+		const skinny = await get("?q=skinny&limit=48");
+		expect(skinny.body.total).toBeGreaterThan(0);
+		const oversized = await get("?q=oversized&limit=48");
+		expect(oversized.body.total).toBeGreaterThan(0);
+		const vi = await get("?q=" + encodeURIComponent("ôm dáng") + "&limit=48");
+		expect(vi.body.total).toBeGreaterThan(0);
+	});
+
 	it("lang=en returns English names", async () => {
 		const vi = await get("?category=ao-khoac&limit=1");
 		const en = await get("?category=ao-khoac&limit=1&lang=en");

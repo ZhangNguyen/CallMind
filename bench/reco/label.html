@@ -1,0 +1,255 @@
+<!doctype html>
+<!-- Outfit rating uses pooled graded judgments (pool.json, from make_pool.mjs). The old blind A/B files pairs.json and make_pairs.mjs are kept in place but are no longer used by this page. -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CallMind: gán nhãn đánh giá gợi ý</title>
+<style>
+	:root { --bg:#f6f5f2; --card:#fff; --ink:#222; --mut:#777; --line:#e2dfd8; --acc:#2f5d50; --acc2:#e8f0ed; }
+	* { box-sizing: border-box; }
+	body { margin:0; font:15px/1.5 system-ui,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }
+	header { background:var(--card); border-bottom:1px solid var(--line); padding:12px 24px; display:flex; gap:16px; align-items:center; position:sticky; top:0; z-index:5; }
+	header h1 { font-size:17px; margin:0 16px 0 0; }
+	.tab { border:0; background:none; padding:8px 14px; font:inherit; cursor:pointer; border-radius:6px; color:var(--mut); }
+	.tab.on { background:var(--acc2); color:var(--acc); font-weight:600; }
+	main { max-width:1100px; margin:0 auto; padding:20px 24px 60px; }
+	button.btn { font:inherit; padding:8px 16px; border:1px solid var(--line); background:var(--card); border-radius:6px; cursor:pointer; }
+	button.btn:hover { border-color:var(--acc); }
+	button.pri { background:var(--acc); color:#fff; border-color:var(--acc); }
+	.bar { display:flex; gap:16px; align-items:center; flex-wrap:wrap; margin:0 0 14px; }
+	.count { font-weight:600; color:var(--acc); }
+	table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); margin-bottom:24px; }
+	th,td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+	th { background:#faf9f6; font-size:13px; color:var(--mut); }
+	tr.done { background:#f1f7f4; }
+	td.note { color:var(--mut); font-size:13px; max-width:480px; }
+	select { font:inherit; padding:4px 6px; }
+	h2 { font-size:16px; margin:24px 0 8px; }
+	.hidden { display:none !important; }
+	/* pool tab */
+	.base { display:flex; gap:16px; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:12px; }
+	.base img { height:200px; max-width:40%; object-fit:contain; background:#fff; border-radius:8px; }
+	.base .t { font-size:17px; font-weight:600; }
+	.cap { font-size:13px; color:var(--mut); }
+	.instr { color:var(--mut); margin:0 0 12px; }
+	.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px; }
+	.cardc { background:var(--card); border:2px solid var(--line); border-radius:10px; padding:8px; outline:none; }
+	.cardc:focus { border-color:var(--acc); box-shadow:0 0 0 3px var(--acc2); }
+	.cardc img { width:100%; height:250px; object-fit:contain; background:#fafafa; border-radius:6px; }
+	.cardc .nm { font-size:13px; margin-top:4px; min-height:2.8em; }
+	.rate { display:flex; gap:4px; margin-top:6px; }
+	.rate button { flex:1; font:inherit; font-size:12px; padding:6px 2px; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; }
+	.cardc.l2 { background:#e6f4ea; border-color:#5aa56f; } .cardc.l1 { background:#fff6dd; border-color:#d9a92b; } .cardc.l0 { background:#fbe9e7; border-color:#d46a5e; }
+	.rate button.sel { color:#fff; font-weight:700; border-color:transparent; }
+	.rate button.b2.sel { background:#2e8b57; } .rate button.b1.sel { background:#c9951a; } .rate button.b0.sel { background:#c8463a; }
+	.nav { display:flex; gap:12px; align-items:center; justify-content:center; color:var(--mut); margin-top:16px; }
+	.nav input { width:min(520px,60%); font:inherit; padding:7px 10px; border:1px solid var(--line); border-radius:6px; }
+	.hint { text-align:center; color:var(--mut); font-size:12px; margin-top:8px; }
+	.summary { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px; }
+</style>
+</head>
+<body>
+<header>
+	<h1>CallMind: gán nhãn</h1>
+	<button class="tab on" data-tab="roles">Vai trò sản phẩm</button>
+	<button class="tab" data-tab="pairs">Chấm combo</button>
+</header>
+<main>
+<section id="roles">
+	<div class="bar">
+		<label><input type="checkbox" id="onlyReview"> chỉ hiện mục cần duyệt (hiện tại không còn mục nào)</label>
+		<span class="count" id="roleCount"></span>
+		<button class="btn pri" id="dlRoles">Tải role_map.json</button>
+		<button class="btn" id="resetRoles">Làm lại từ đầu</button>
+	</div>
+	<h2>Loại sản phẩm (product_type_name)</h2>
+	<table><thead><tr><th>Đã duyệt</th><th>Loại</th><th>Vai trò</th><th>Ghi chú</th></tr></thead><tbody id="typeRows"></tbody></table>
+	<h2>Nhóm chỉ mục sang giới tính (index_group_name)</h2>
+	<table><thead><tr><th>Đã duyệt</th><th>Nhóm</th><th>Giới tính</th><th>Ghi chú</th></tr></thead><tbody id="genderRows"></tbody></table>
+</section>
+
+<section id="pairs" class="hidden">
+	<div class="bar">
+		<span class="count" id="progress"></span>
+		<button class="btn pri" id="dlRatings">Tải kết quả chấm</button>
+		<button class="btn" id="resetPairs">Làm lại từ đầu</button>
+	</div>
+	<p class="instr">Chấm từng món: mặc chung với món gốc có hợp không? Không cần so sánh các món với nhau.</p>
+	<div id="pairBody"></div>
+</section>
+</main>
+
+<script>
+const ROLE_LABELS = { top:"áo", bottom:"quần/váy dưới", dress:"đầm/jumpsuit", outer:"áo khoác", other:"khác", exclude:"loại bỏ" };
+const GENDER_LABELS = { women:"nữ", men:"nam", exclude:"loại bỏ" };
+const LS = { roles:"callmind.label.roles.v1", pairs:"callmind.label.pairs.v1" };
+const store = {
+	get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+	set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+	del(k) { try { localStorage.removeItem(k); } catch {} },
+};
+const $ = (s) => document.querySelector(s);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); kids.flat().forEach((k) => e.append(k)); return e; };
+function download(name, data) {
+	const a = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })), download: name });
+	document.body.append(a); a.click(); a.remove();
+}
+
+// tabs
+document.querySelectorAll(".tab").forEach((b) => b.onclick = () => {
+	document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === b));
+	for (const id of ["roles", "pairs"]) $("#" + id).classList.toggle("hidden", id !== b.dataset.tab);
+});
+
+/* ---------------- roles ---------------- */
+let roleMap = null, roleState = {}; // roleState["type|name"] = { value, reviewed }
+const rkey = (kind, name) => kind + "|" + name;
+
+async function initRoles() {
+	roleMap = await (await fetch("role_map.json")).json();
+	roleState = store.get(LS.roles) || {};
+	renderRoles();
+}
+function entries(kind) { return Object.entries(kind === "type" ? roleMap.product_type_role : roleMap.index_group_gender).filter(([k]) => !k.startsWith("_")); }
+function stateOf(kind, name, e) {
+	const s = roleState[rkey(kind, name)];
+	return { value: s?.value ?? (kind === "type" ? e.role : e.gender), reviewed: s ? s.reviewed : !e.review };
+}
+function renderRoles() {
+	const only = $("#onlyReview").checked;
+	let total = 0, done = 0;
+	for (const kind of ["type", "gender"]) {
+		const body = $(kind === "type" ? "#typeRows" : "#genderRows");
+		body.replaceChildren();
+		const labels = kind === "type" ? ROLE_LABELS : GENDER_LABELS;
+		for (const [name, e] of entries(kind)) {
+			const st = stateOf(kind, name, e);
+			const needs = !!e.review;
+			if (needs) { total++; if (st.reviewed) done++; }
+			if (only && !needs) continue;
+			const cb = el("input", { type: "checkbox", checked: st.reviewed });
+			const sel = el("select", {}, Object.entries(labels).map(([v, l]) => el("option", { value: v, textContent: `${l} (${v})`, selected: v === st.value })));
+			const save = () => { roleState[rkey(kind, name)] = { value: sel.value, reviewed: cb.checked }; store.set(LS.roles, roleState); renderRoles(); };
+			cb.onchange = save;
+			sel.onchange = () => { cb.checked = true; save(); };
+			body.append(el("tr", { className: st.reviewed ? "done" : "" }, el("td", {}, cb), el("td", { textContent: name }), el("td", {}, sel), el("td", { className: "note", textContent: e.note || "" })));
+		}
+	}
+	$("#roleCount").textContent = `đã duyệt ${done}/${total}`;
+}
+$("#onlyReview").onchange = renderRoles;
+$("#resetRoles").onclick = () => { if (confirm("Xóa mọi thay đổi vai trò?")) { roleState = {}; store.del(LS.roles); renderRoles(); } };
+$("#dlRoles").onclick = () => {
+	const out = JSON.parse(JSON.stringify(roleMap));
+	for (const kind of ["type", "gender"]) {
+		const m = kind === "type" ? out.product_type_role : out.index_group_gender;
+		for (const [name, e] of Object.entries(m)) {
+			if (name.startsWith("_")) continue;
+			const st = stateOf(kind, name, e);
+			if (kind === "type") e.role = st.value; else e.gender = st.value;
+			if (st.reviewed && "review" in e) e.review = false;
+		}
+	}
+	download("role_map.json", out);
+};
+
+/* ---------------- pooled judgments ---------------- */
+const LABELS = { 2: "✅ Hợp", 1: "🆗 Tạm được", 0: "❌ Không hợp" };
+let bases = [], sources = {}, judg = {}, notes = {}, idx = 0, focusI = 0; // judg[key] = {base, partner, label, ts}
+async function initPairs() {
+	const pool = await (await fetch("pool.json")).json();
+	bases = pool.bases; sources = pool.sources;
+	const saved = store.get(LS.pairs) || {};
+	judg = saved.judg || {}; notes = saved.notes || {};
+	idx = Math.min(saved.idx || 0, bases.length);
+	renderBase();
+}
+const save = () => store.set(LS.pairs, { judg, notes, idx });
+const allCands = () => bases.flatMap((b) => b.candidates);
+const ratedCount = () => allCands().filter((c) => judg[c.key]).length;
+const baseDone = (b) => b.candidates.every((c) => judg[c.key]);
+function updateProgress() {
+	const b = bases[Math.min(idx, bases.length - 1)];
+	$("#progress").textContent = idx >= bases.length ? `Xong · đã chấm ${ratedCount()}/${allCands().length}` : `Món gốc ${idx + 1}/${bases.length} · đã chấm ${ratedCount()}/${allCands().length}`;
+}
+function renderBase() {
+	const body = $("#pairBody");
+	body.replaceChildren();
+	updateProgress();
+	if (idx >= bases.length) return renderSummary(body);
+	const b = bases[idx];
+	body.append(el("div", { className: "base" }, el("img", { src: b.base.image, alt: b.base.name }), el("div", {}, el("div", { className: "t", textContent: b.base.name }), el("div", { className: "cap", textContent: `Màu: ${b.base.color} · ${b.base.role}` }))));
+	const grid = el("div", { className: "grid" });
+	const cards = b.candidates.map((c, i) => {
+		const btns = [2, 1, 0].map((v) => el("button", { className: "b" + v, textContent: LABELS[v], tabIndex: -1, onclick: (e) => { e.stopPropagation(); rate(i, v); } }));
+		const card = el("div", { className: "cardc", tabIndex: 0, onfocus: () => { focusI = i; } },
+			el("img", { src: c.image, alt: c.name, loading: "lazy" }),
+			el("div", { className: "nm", textContent: c.name }),
+			el("div", { className: "cap", textContent: `${c.color} · ${(c.price || 0).toLocaleString("vi-VN")}₫` }),
+			el("div", { className: "rate" }, btns));
+		card._btns = btns;
+		return card;
+	});
+	cards.forEach((c) => grid.append(c));
+	body.append(grid);
+	const paint = () => b.candidates.forEach((c, i) => {
+		const l = judg[c.key]?.label;
+		cards[i].className = "cardc" + (l == null ? "" : " l" + l);
+		cards[i]._btns.forEach((bt, k) => bt.classList.toggle("sel", l === [2, 1, 0][k]));
+	});
+	paint();
+	function rate(i, v) {
+		const c = b.candidates[i];
+		judg[c.key] = { base: b.baseProductId, partner: +c.key.split(":")[1], label: v, ts: new Date().toISOString() };
+		save(); paint(); updateProgress();
+		if (i + 1 < cards.length) cards[i + 1].focus(); else cards[i].focus();
+		next.disabled = !baseDone(b);
+	}
+	const note = el("input", { type: "text", placeholder: "Ghi chú cho món gốc này (không bắt buộc)", value: notes[b.baseProductId] || "", oninput: (e) => { notes[b.baseProductId] = e.target.value; save(); } });
+	const next = el("button", { className: "btn pri", textContent: idx === bases.length - 1 ? "Xong →" : "Món gốc tiếp →", disabled: !baseDone(b), onclick: () => go(1) });
+	body.append(el("div", { className: "nav" }, el("button", { className: "btn", textContent: "← Quay lại", disabled: idx === 0, onclick: () => go(-1) }), note, next));
+	body.append(el("div", { className: "hint", textContent: "Phím tắt: ←/→/↑/↓ chuyển món, 1 = Hợp, 2 = Tạm được, 3 = Không hợp, Enter = món gốc tiếp (khi đã chấm hết)" }));
+	window._rate = rate; window._cards = cards; window._next = () => baseDone(b) && go(1);
+	if (cards[0]) cards[Math.min(focusI, cards.length - 1)].focus({ preventScroll: true });
+}
+function go(d) { idx = Math.max(0, Math.min(bases.length, idx + d)); focusI = 0; save(); renderBase(); window.scrollTo(0, 0); }
+function renderSummary(body) {
+	const open = allCands().length - ratedCount();
+	const box = el("div", { className: "summary" });
+	if (open) box.append(el("div", { textContent: `Còn ${open} món chưa chấm. Quay lại để chấm nốt, kết quả sơ bộ chỉ hiện khi xong hết.` }));
+	else {
+		const per = {};
+		for (const [key, srcs] of Object.entries(sources)) for (const s of srcs) { const l = judg[key]?.label; if (l == null) continue; (per[s.system] ??= []).push(l); }
+		const rows = ["algo", "cobuy", "colour", "rule", "random"].filter((k) => per[k]).map((k) => {
+			const ls = per[k];
+			return el("tr", {}, el("td", { textContent: k }), el("td", { textContent: ls.length }), el("td", { textContent: (ls.filter((l) => l === 2).length / ls.length).toFixed(2) }), el("td", { textContent: (ls.reduce((a, b) => a + b, 0) / ls.length).toFixed(2) }));
+		});
+		box.append(el("h2", { textContent: "Kết quả sơ bộ (chỉ để xem)" }),
+			el("table", {}, el("thead", {}, el("tr", {}, ["Hệ thống", "Số món đề xuất", "precision@k (tỉ lệ ✅)", "Điểm TB (0-2)"].map((h) => el("th", { textContent: h })))), el("tbody", {}, rows)));
+	}
+	box.append(el("div", { className: "nav" }, el("button", { className: "btn", textContent: "← Quay lại", onclick: () => go(-1) }), el("button", { className: "btn pri", textContent: "Tải kết quả chấm", onclick: downloadRatings })));
+	body.append(box);
+}
+function downloadRatings() {
+	const out = allCands().filter((c) => judg[c.key]).map((c) => judg[c.key]);
+	const n = {};
+	for (const b of bases) if (notes[b.baseProductId]) n[b.baseProductId] = notes[b.baseProductId];
+	download("judgments.json", { judgments: out, notes: n });
+}
+$("#dlRatings").onclick = downloadRatings;
+$("#resetPairs").onclick = () => { if (confirm("Xóa mọi kết quả chấm?")) { judg = {}; notes = {}; idx = 0; focusI = 0; store.del(LS.pairs); renderBase(); } };
+document.addEventListener("keydown", (e) => {
+	if ($("#pairs").classList.contains("hidden") || e.target.tagName === "INPUT" || idx >= bases.length || e.ctrlKey || e.metaKey || e.altKey) return;
+	const n = window._cards.length, cols = Math.max(1, getComputedStyle(window._cards[0].parentElement).gridTemplateColumns.split(" ").length);
+	const mv = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols }[e.key];
+	if (mv) { e.preventDefault(); const t = Math.max(0, Math.min(n - 1, focusI + mv)); window._cards[t].focus(); }
+	else if (e.key === "1" || e.key === "2" || e.key === "3") { e.preventDefault(); window._rate(focusI, { 1: 2, 2: 1, 3: 0 }[e.key]); }
+	else if (e.key === "Enter") { e.preventDefault(); window._next(); }
+});
+
+initRoles().catch((e) => { $("#roleCount").textContent = "Lỗi tải role_map.json: " + e.message; });
+initPairs().catch((e) => { $("#progress").textContent = "Lỗi tải pool.json: " + e.message; });
+</script>
+</body>
+</html>

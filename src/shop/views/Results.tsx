@@ -1,4 +1,5 @@
 import { m } from "motion/react";
+import { useEffect, useRef } from "react";
 import type { ProductSummary } from "../../../shared/contracts";
 import { ProductCard } from "../../design";
 import { translate, useT } from "../../i18n";
@@ -8,14 +9,22 @@ import { cx } from "../../design/cx";
 import { Materialise } from "../../stage/Stage";
 import { announce } from "../layout/Announcer";
 import { actions } from "../stage/actions";
-import { useStage, type StageState } from "../stage/store";
+import { PAGE, shownCards, useStage, type StageState } from "../stage/store";
 
 /** Every stage thread is ink (owner ruling 2026-12-02); the number tags carry the colour. */
 export const THREAD = "var(--color-ink)";
-export const PAGE = 3;
 
-/** The cards on stage now: positions 1-3 or 4-6 of the last search. */
-export const onStage = (r: StageState["results"]) => r?.items.slice(r.page * PAGE, r.page * PAGE + PAGE) ?? [];
+/** The cards on stage now: positions 1-3 or 4-6 of the last search, or all of them in the grid. */
+export const onStage = (r: StageState["results"]) => shownCards({ view: "results", results: r, outfit: null }).map((c) => c.product);
+
+/** Brings the card the stylist points at into view: up to 12 grid or 10 outfit cards do not fit one screen. */
+export function useScrollToHighlight<T extends HTMLElement>(highlighted: number | null) {
+	const root = useRef<T>(null);
+	useEffect(() => {
+		if (highlighted !== null) root.current?.querySelector(`[data-pos="${highlighted}"]`)?.scrollIntoView?.({ block: "nearest" });
+	}, [highlighted]);
+	return root;
+}
 
 /** Tap = say "number n": highlight, load the detail, focus it in the colour the card shows. */
 let pickSeq = 0;
@@ -26,7 +35,7 @@ async function pick(n: number, p: ProductSummary, image: string) {
 	const current = () => mine === pickSeq && useStage.getState().results === results;
 	actions.highlight(n);
 	const color = p.colors.find((c) => c.image === image)?.name;
-	await tap("get_product", { product_id: p.id }, `số ${n}, ${p.name}`, async () => {
+	await tap("open_item", { position: n, color: null }, `số ${n}, ${p.name}`, async () => {
 		try {
 			const detail = await api.getProductById(p.id);
 			if (current()) actions.focusProduct(detail, color);
@@ -47,17 +56,26 @@ export function Results({ results, highlighted, focusId }: Props) {
 	const t = useT();
 	const strip = focusId !== undefined;
 	const cards = onStage(results);
-	const more = Math.max(0, results.items.length - (results.page + 1) * PAGE);
+	const grid = results.grid && !strip;
+	const root = useScrollToHighlight<HTMLDivElement>(strip ? null : highlighted);
+	const more = results.grid ? 0 : Math.max(0, results.items.length - (results.page + 1) * PAGE);
 	const copy = { label: (n: number, name: string, price: string) => t("card.label", { n, name, price }) };
 	return (
 		<>
-			<div className={cx("mx-auto flex w-full justify-center", strip ? "gap-3.5" : "max-w-3xl gap-3.5 md:gap-9")}>
+			<div
+				ref={root}
+				className={cx(
+					"mx-auto w-full",
+					strip ? "flex justify-center gap-3.5" : grid ? "grid max-w-5xl grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 md:grid-cols-4 md:gap-x-7 xl:grid-cols-6" : "flex max-w-3xl justify-center gap-3.5 md:gap-9",
+					strip && results.grid && "flex-wrap",
+				)}
+			>
 				{cards.map((p, i) => {
-					const n = results.page * PAGE + i + 1;
+					const n = (results.grid ? 0 : results.page * PAGE) + i + 1;
 					const image = results.images[p.id] ?? p.image;
 					return (
-						<Materialise key={p.id} i={i} thread={THREAD} className={strip ? "w-13.5" : "min-w-0 flex-1 md:max-w-55"}>
-							<div data-card={p.id}>
+						<Materialise key={p.id} i={i} thread={THREAD} className={strip ? "w-13.5" : grid ? "min-w-0" : "min-w-0 flex-1 md:max-w-55"}>
+							<div data-card={p.id} data-pos={n}>
 								<ProductCard
 									product={p}
 									position={n}

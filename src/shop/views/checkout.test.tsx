@@ -66,11 +66,18 @@ const CUSTOMER = { name: "Nguyễn Văn A", phone: "0912345678", address: "12 L�
 
 const OUTFIT: Outfit = {
 	base: summary(1, "Áo sơ mi trắng"),
-	items: [
-		{ product: summary(11, "Quần tây đen"), color: "đen", reason: "Quần tối màu cân áo sáng" },
-		{ product: summary(12, "Giày loafer nâu"), color: "trắng", reason: "Lịch sự mà vẫn thoải mái" },
-		{ product: summary(13, "Thắt lưng da"), color: "đen", reason: "Hợp tông với giày" },
+	combos: [
+		{
+			items: [
+				{ product: summary(11, "Quần tây đen"), color: "đen", role: "bottom", reason: "Quần tối màu cân áo sáng" },
+				{ product: summary(12, "Giày loafer nâu"), color: "trắng", role: "other", reason: "Lịch sự mà vẫn thoải mái" },
+				{ product: summary(13, "Thắt lưng da"), color: "đen", role: "other", reason: "Hợp tông với giày" },
+			],
+			total: 1250000,
+		},
 	],
+	page: 1,
+	more: false,
 };
 
 const ORDER: Order = {
@@ -204,13 +211,15 @@ describe("outfit, bag and checkout", () => {
 		expect(base.textContent).toContain("đen");
 		expect(base.textContent).toContain("L");
 		expect(within(base).getByRole("img")).toBeTruthy();
-		const partners = screen.getAllByRole("button", { name: /^Mẫu \d/ });
+		expect(within(base).getByRole("button").getAttribute("aria-label")).toBe("Mẫu 1: Áo sơ mi trắng, 400.000₫");
+		expect(screen.getByRole("heading", { name: "Combo 1" })).toBeTruthy();
+		const partners = screen.getAllByRole("button", { name: /^Mẫu \d/ }).slice(1);
 		expect(partners.map((p) => p.getAttribute("aria-label"))).toEqual([
-			"Mẫu 1: Quần tây đen, 400.000₫",
-			"Mẫu 2: Giày loafer nâu, 400.000₫",
-			"Mẫu 3: Thắt lưng da, 400.000₫",
+			"Mẫu 2: Quần tây đen, 400.000₫",
+			"Mẫu 3: Giày loafer nâu, 400.000₫",
+			"Mẫu 4: Thắt lưng da, 400.000₫",
 		]);
-		OUTFIT.items.forEach((it, i) => expect(partners[i].textContent).toContain(it.reason));
+		OUTFIT.combos[0].items.forEach((it, i) => expect(partners[i].textContent).toContain(it.reason));
 		expect(within(partners[0]).getByText("Stylist gợi ý")).toBeTruthy();
 		expect(within(partners[1]).queryByText("Stylist gợi ý")).toBeNull();
 		expect(within(partners[2]).queryByText("Stylist gợi ý")).toBeNull();
@@ -219,7 +228,7 @@ describe("outfit, bag and checkout", () => {
 	it("tapping an outfit partner focuses it in that partner's colour", async () => {
 		actions.showOutfit(OUTFIT);
 		render(<StageShell />);
-		fireEvent.click(screen.getByRole("button", { name: /^Mẫu 3:/ }));
+		fireEvent.click(screen.getByRole("button", { name: /^Mẫu 4:/ }));
 		await waitFor(() => expect(useStage.getState().focus?.product.id).toBe(13));
 		expect(api.getProductById).toHaveBeenCalledWith(13);
 		expect(useStage.getState().view).toBe("focus");
@@ -234,7 +243,7 @@ describe("outfit, bag and checkout", () => {
 	});
 
 	it("tap path: an empty outfit leaves the focus view", async () => {
-		vi.mocked(api.getOutfit).mockResolvedValueOnce({ base: summary(2, "Áo sơ mi 2"), items: [] });
+		vi.mocked(api.getOutfit).mockResolvedValueOnce({ base: summary(2, "Áo sơ mi 2"), combos: [], page: 1, more: false });
 		await focusAndAdd();
 		await waitFor(() => expect(api.getOutfit).toHaveBeenCalled());
 		await act(async () => {});

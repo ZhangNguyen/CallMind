@@ -230,7 +230,7 @@ for (const p of catalog) {
 
 	const categoryIndex = Object.keys(CATEGORIES).indexOf(category) + 1;
 	const slug = `${normalizeVi(vi.name).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-${p.productCode}`;
-	const input = { name: vi.name, nameEn: vi.nameEn, description: vi.description, descriptionEn: vi.descriptionEn, material: vi.material, materialEn: vi.materialEn, category: cat.name, categoryEn: cat.nameEn, colors: colours, tags: vi.tags };
+	const input = { name: vi.name, nameEn: vi.nameEn, description: vi.description, descriptionEn: vi.descriptionEn, material: vi.material, materialEn: vi.materialEn, fit: vi.fit, fitEn: vi.fitEn, category: cat.name, categoryEn: cat.nameEn, colors: colours, tags: vi.tags };
 	const searchText = searchTextOf(input);
 	out += insert("products", "id, slug, name, description, category_id, gender, price, material, fit, occasions, search_text, name_en, description_en, material_en, fit_en, seasons, role, formality, pattern, tags", [
 		[p.productCode, slug, vi.name, vi.description, categoryIndex, p.gender, price(p.productCode, cat.price), vi.material, vi.fit, JSON.stringify(vi.occasions), searchText,

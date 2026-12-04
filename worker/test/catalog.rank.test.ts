@@ -84,7 +84,7 @@ INSERT INTO products_fts (rowid, title, body) VALUES
 describe("BM25 weighting", () => {
 	beforeAll(() => resetDb(env, fixture));
 	it("bm25 ranks a name match above a description-only match", async () => {
-		const { body } = await get("?q=so%20mi%20trang");
+		const { body } = await get("?q=so%20mi%20trang&include_sold_out=1"); // the fixture has no variants
 		expect(body.items.map((p) => p.id)).toEqual([2, 1]);
 	});
 });

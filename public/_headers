@@ -1,0 +1,2 @@
+/sandbox-worker.js
+  Content-Security-Policy: default-src 'none'; script-src 'unsafe-eval'

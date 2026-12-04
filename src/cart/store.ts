@@ -33,6 +33,8 @@ interface CartState {
 	lastAdded: CartLine | null;
 	add: (line: CartLine) => void;
 	setQty: (variantId: number, qty: number) => void;
+	/** Moves a line to another variant of the same product, keeping its qty; merges into an existing line of that variant (qty capped). */
+	swapVariant: (variantId: number, next: CartLine) => void;
 	clear: () => void;
 	subtotal: () => number;
 	setOpen: (open: boolean) => void;
@@ -55,10 +57,22 @@ export const useCart = create<CartState>((set, get) => ({
 		set((s) => ({
 			lines: qty <= 0 ? s.lines.filter((l) => l.variantId !== variantId) : s.lines.map((l) => (l.variantId === variantId ? { ...l, qty: Math.min(MAX_QTY, qty) } : l)),
 		})),
+	swapVariant: (variantId, next) =>
+		set((s) => {
+			const from = s.lines.find((l) => l.variantId === variantId);
+			if (!from) return {};
+			const into = next.variantId !== variantId ? s.lines.find((l) => l.variantId === next.variantId) : undefined;
+			if (!into) return { lines: s.lines.map((l) => (l === from ? { ...next, qty: from.qty } : l)) };
+			return { lines: s.lines.filter((l) => l !== from).map((l) => (l === into ? { ...l, qty: Math.min(MAX_QTY, l.qty + from.qty) } : l)) };
+		}),
 	clear: () => set({ lines: [] }),
 	subtotal: () => get().lines.reduce((sum, l) => sum + l.unitPrice * l.qty, 0),
 	setOpen: (open) => set({ open }),
 }));
+
+/** Identifies the bag contents (variant and qty per line): place_order refuses when it differs from the one the order was read back for. */
+export const bagSignature = () =>
+	useCart.getState().lines.map((l) => `${l.variantId}:${l.qty}`).sort().join(",");
 
 useCart.subscribe((s, prev) => {
 	if (s.lines === prev.lines) return;

@@ -1,0 +1,2309 @@
+{
+ "seed": 20261204,
+ "bases": [
+  {
+   "id": 1,
+   "baseProductId": 257667,
+   "base": {
+    "name": "Áo thun nữ cổ V vải rủ nhẹ",
+    "image": "/products/257667-light-orange.webp",
+    "color": "hồng đào",
+    "role": "top"
+   },
+   "candidates": [
+    {
+     "key": "1:327310",
+     "name": "Chân váy ngắn quấn jersey",
+     "image": "/products/327310-light-grey.webp",
+     "color": "xám nhạt",
+     "role": "bottom",
+     "price": 669000
+    },
+    {
+     "key": "1:763617",
+     "name": "Quần nữ ống rộng nỉ cotton cạp cao lưng thun",
+     "image": "/products/763617-dark-orange.webp",
+     "color": "đỏ gạch",
+     "role": "bottom",
+     "price": 679000
+    },
+    {
+     "key": "1:252298",
+     "name": "Quần jean nữ skinny rách nhẹ",
+     "image": "/products/252298-black.webp",
+     "color": "đen",
+     "role": "bottom",
+     "price": 599000
+    },
+    {
+     "key": "1:764994",
+     "name": "Quần short nữ cạp cao có đai vải dệt thoi",
+     "image": "/products/764994-dark-orange.webp",
+     "color": "đỏ gạch",
+     "role": "bottom",
+     "price": 569000
+    },
+    {
+     "key": "1:189654",
+     "name": "Chân váy ngắn thun jersey",
+     "image": "/products/189654-black.webp",
+     "color": "đen",
+     "role": "bottom",
+     "price": 709000
+    },
+    {
+     "key": "1:305304",
+     "name": "Quần short jean nữ lưng thấp",
+     "image": "/products/305304-black.webp",
+     "color": "đen",
+     "role": "bottom",
+     "price": 369000
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "baseProductId": 815572,
+   "base": {
+    "name": "Đầm ngắn nữ cổ V quấn trước dây D-ring",
+    "image": "/products/815572-black.webp",
+    "color": "đen",
+    "role": "dress"
+   },
+   "candidates": [
+    {
+     "key": "2:684908",
+     "name": "Áo khoác denim nữ cổ bẻ túi ngực",
+     "image": "/products/684908-red.webp",
+     "color": "đỏ",
+     "role": "outer",
+     "price": 859000
+    },
+    {
+     "key": "2:393447",
+     "name": "Áo parka nữ dáng dài có mũ rút dây",
+     "image": "/products/393447-greenish-khaki.webp",
+     "color": "kaki",
+     "role": "outer",
+     "price": 569000
+    },
+    {
+     "key": "2:312878",
+     "name": "Áo măng tô len nữ có mũ thắt eo",
+     "image": "/products/312878-greenish-khaki.webp",
+     "color": "xanh rêu",
+     "role": "outer",
+     "price": 1319000
+    },
+    {
+     "key": "2:316657",
+     "name": "Áo khoác biker nữ da giả khóa chéo",
+     "image": "/products/316657-greenish-khaki.webp",
+     "color": "xanh rêu",
+     "role": "outer",
+     "price": 779000
+    },
+    {
+     "key": "2:584992",
+     "name": "Áo trench coat nữ ngắn Tencel",
+     "image": "/products/584992-black.webp",
+     "color": "đen",
+     "role": "outer",
+     "price": 979000
+    },
+    {
+     "key": "2:639576",
+     "name": "Áo khoác nữ dáng dài ve tròn không lót",
+     "image": "/products/639576-light-blue.webp",
+     "color": "xanh nhạt",
+     "role": "outer",
+     "price": 1109000
+    },
+    {
+     "key": "2:300908",
+     "name": "Áo khoác nữ dáng dài cổ shawl",
+     "image": "/products/300908-dark-red.webp",
+     "color": "đỏ đô",
+     "role": "outer",
+     "price": 1229000
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "baseProductId": 395127,
+   "base": {
+    "name": "Áo sơ mi nam cổ cutaway phối họa tiết",
+    "image": "/products/395127-white.webp",
+    "color": "trắng",
+    "role": "top"
+   },
+   "candidates": [
+    {
+     "key": "3:783217",
+     "name": "Quần tây nam dài đến mắt cá co giãn dáng skinny",
+     "image": "/products/783217-black.webp",
+     "color": "đen",
+     "role": "bottom",
+     "price": 579000
+    },
+    {
+     "key": "3:570241",
+     "name": "Quần tây nam lanh cotton ống slim lật gấu",
+     "image": "/products/570241-dark-blue.webp",
+     "color": "xanh navy",
+     "role": "bottom",
+     "price": 689000
+    },
+    {
+     "key": "3:575293",
+     "name": "Quần tây nam cotton co giãn skinny",
+     "image": "/products/575293-black.webp",
+     "color": "đen",
+     "role": "bottom",
+     "price": 529000
+    },
+    {
+     "key": "3:714026",
+     "name": "Quần tây nam dáng slim có ly",
+     "image": "/products/714026-blue.webp",
+     "color": "xanh jeans",
+     "role": "bottom",
+     "price": 319000
+    },
+    {
+     "key": "3:731142",
+     "name": "Quần chinos nam twill co giãn ống skinny",
+     "image": "/products/731142-greenish-khaki.webp",
+     "color": "xanh rêu",
+     "role": "bottom",
+     "price": 699000
+    },
+    {
+     "key": "3:212766",
+     "name": "Quần jogger nam cotton twill rút dây",
+     "image": "/products/212766-greenish-khaki.webp",
+     "color": "xanh rêu",
+     "role": "bottom",
+     "price": 619000
+    },
+    {
+     "key": "3:219075",
+     "name": "Quần cargo nam túi hộp",
+     "image": "/products/219075-greenish-khaki.webp",
+     "color": "xanh rêu",
+     "role": "bottom",
+     "price": 679000
+    },
+    {
+     "key": "3:606381",
+     "name": "Quần jean nam skinny giữ mát COOLMAX",
+     "image": "/products/606381-blue.webp",
+     "color": "xanh jeans",
+     "role": "bottom",
+     "price": 579000
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "baseProductId": 663743,
+   "base": {
+    "name": "Quần legging chạy bộ nữ vải khô nhanh",
+    "image": "/products/663743-black.webp",
+    "color": "đen",
+    "role": "bottom"
+   },
+   "candidates": [
+    {
+     "key": "4:731385",
+     "name": "Áo khoác nữ chui đầu có mũ rút dây vải dệt thoáng",
+     "image": "/products/731385-red.webp",
+     "color": "đỏ",
+     "role": "top",
+     "price": 689000
+    },
+    {
+     "key": "4:215337",
+     "name": "Áo thun nữ cổ tròn có túi ngực",
+     "image": "/products/215337-dark-purple.webp",
+     "color": "tím đậm",
+     "role": "top",
+     "price": 209000
+    },
+    {
+     "key": "4:203027",
+     "name": "Áo thun nữ tay lật jersey",
+     "image": "/products/203027-yellow.webp",
+     "color": "vàng nghệ",
+     "role": "top",
+     "price": 159000
+    },
+    {
+     "key": "4:691764",
+     "name": "Áo len nữ cổ lọ dệt vặn thừng",
+     "image": "/products/691764-dark-blue.webp",
+     "color": "xanh navy",
+     "role": "top",
+     "price": 629000
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "baseProductId": 366859,
+   "base": {
+    "name": "Quần short chino nam",
+    "image": "/products/366859-beige.webp",
+    "color": "be",
+    "role": "bottom"
+   },
+   "candidates": [
+    {
+     "key": "5:536491",
+     "name": "Áo thun nam cổ V cotton viền thô",
+     "image": "/products/536491-greenish-khaki.webp",
+     "color": "xanh rêu",
+     "role": "top",
+     "price": 339000
+    },
+    {
+     "key": "5:449263",
+     "name": "Áo thun nam cổ rộng viền thô",
+     "image": "/products/449263-red.webp",
+     "color": "đỏ gạch",
+     "role": "top",
+     "price": 339000
+    },
+    {
+     "key": "5:634555",
+     "name": "Áo polo nam cotton melange không cúc",
+     "image": "/products/634555-dark-red.webp",
+     "color": "đỏ đô",
+     "role": "top",
+     "price": 339000
+    },
+    {
+     "key": "5:636378",
+     "name": "Áo sơ mi nam lanh pha cotton slim fit",
+     "image": "/products/636378-blue.webp",
+     "color": "xanh jeans",
+     "role": "top",
+     "price": 339000
+    },
+    {
+     "key": "5:514182",
+     "name": "Áo thun nam dáng dài xẻ tà",
+     "image": "/products/514182-light-pink.webp",
+     "color": "hồng nhạt",
+     "role": "top",
+     "price": 259000
+    },
+    {
+     "key": "5:392938",
+     "name": "Áo sơ mi nam slim fit cotton co giãn",
+     "image": "/products/392938-light-blue.webp",
+     "color": "xanh nhạt",
+     "role": "top",
+     "price": 429000
+    },
+    {
+     "key": "5:609813",
+     "name": "Áo sơ mi nam tay ngắn cổ resort cupro",
+     "image": "/products/609813-dark-green.webp",
+     "color": "xanh lá đậm",
+     "role": "top",
+     "price": 499000
+    },
+    {
+     "key": "5:386859",
+     "name": "Áo thun nam cổ tròn cotton cao cấp",
+     "image": "/products/386859-dark-blue.webp",
+     "color": "xanh petrol",
+     "role": "top",
+     "price": 159000
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "baseProductId": 876125,
+   "base": {
+    "name": "Jumpsuit dài nữ jersey cổ V xoắn hở eo",
+    "image": "/products/876125-black.webp",
+    "color": "đen",
+    "role": "dress"
+   },
+   "candidates": [
+    {
+     "key": "6:316657",
+     "name": "Áo khoác biker nữ da giả khóa chéo",
+     "image": "/products/316657-greenish-khaki.webp",
+     "color": "xanh rêu",
+     "role": "outer",
+     "price": 779000
+    },
+    {
+     "key": "6:300908",
+     "name": "Áo khoác nữ dáng dài cổ shawl",
+     "image": "/products/300908-dark-red.webp",
+     "color": "đỏ đô",
+     "role": "outer",
+     "price": 1229000
+    },
+    {
+     "key": "6:766951",
+     "name": "Áo cardigan nữ dệt kim rộng tay dơi không cúc",
+     "image": "/products/766951-dark-green.webp",
+     "color": "xanh olive",
+     "role": "outer",
+     "price": 689000
+    },
+    {
+     "key": "6:312878",
+     "name": "Áo măng tô len nữ có mũ thắt eo",
+     "image": "/products/312878-greenish-khaki.webp",
+     "color": "xanh rêu",
+     "role": "outer",
+     "price": 1319000
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "baseProductId": 410024,
+   "base": {
+    "name": "Áo khoác bomber nam độn bông",
+    "image": "/products/410024-black.webp",
+    "color": "đen",
+    "role": "outer"
+   },
+   "candidates": [
+    {
+     "key": "7:219075",
+     "name": "Quần cargo nam túi hộp",
+     "image": "/products/219075-greenish-khaki.webp",
+     "color": "xanh rêu",
+     "role": "bottom",
+     "price": 679000
+    },
+    {
+     "key": "7:212766",
+     "name": "Quần jogger nam cotton twill rút dây",
+     "image": "/products/212766-greenish-khaki.webp",
+     "color": "xanh rêu",
+     "role": "bottom",
+     "price": 619000
+    },
+    {
+     "key": "7:454544",
+     "name": "Quần jogger nam nỉ chần bông bo gấu",
+     "image": "/products/454544-dark-red.webp",
+     "color": "đỏ đô",
+     "role": "bottom",
+     "price": 299000
+    },
+    {
+     "key": "7:443078",
+     "name": "Áo sơ mi nam cổ cutaway dễ ủi",
+     "image": "/products/443078-light-blue.webp",
+     "color": "xanh nhạt",
+     "role": "top",
+     "price": 329000
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "baseProductId": 408104,
+   "base": {
+    "name": "Áo sơ mi nam poplin slim fit",
+    "image": "/products/408104-white.webp",
+    "color": "trắng",
+    "role": "top"
+   },
+   "candidates": [
+    {
+     "key": "8:570241",
+     "name": "Quần tây nam lanh cotton ống slim lật gấu",
+     "image": "/products/570241-dark-blue.webp",
+     "color": "xanh navy",
+     "role": "bottom",
+     "price": 689000
+    },
+    {
+     "key": "8:212766",
+     "name": "Quần jogger nam cotton twill rút dây",
+     "image": "/products/212766-greenish-khaki.webp",
+     "color": "xanh rêu",
+     "role": "bottom",
+     "price": 619000
+    },
+    {
+     "key": "8:714026",
+     "name": "Quần tây nam dáng slim có ly",
+     "image": "/products/714026-blue.webp",
+     "color": "xanh jeans",
+     "role": "bottom",
+     "price": 319000
+    },
+    {
+     "key": "8:755643",
+     "name": "Quần tây nam len co giãn dáng skinny",
+     "image": "/products/755643-black.webp",
+     "color": "đen",
+     "role": "bottom",
+     "price": 599000
+    },
+    {
+     "key": "8:575293",
+     "name": "Quần tây nam cotton co giãn skinny",
+     "image": "/products/575293-black.webp",
+     "color": "đen",
+     "role": "bottom",
+     "price": 529000
+    },
+    {
+     "key": "8:751994",
+     "name": "Quần jeans nam ống slim wash 5 túi",
+     "image": "/products/751994-blue.webp",
+     "color": "xanh jeans",
+     "role": "bottom",
+     "price": 329000
+    },
+    {
+     "key": "8:219075",
+     "name": "Quần cargo nam túi hộp",
+     "image": "/products/219075-greenish-khaki.webp",
+     "color": "xanh rêu",
+     "role": "bottom",
+     "price": 679000
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "baseProductId": 505071,
+   "base": {
+    "name": "Áo kiểu nữ tay cánh tiên rộng",
+    "image": "/products/505071-white.webp",
+    "color": "trắng",
+    "role": "top"
+   },
+   "candidates": [
+    {
+     "key": "9:537742",
+     "name": "Chân váy nữ ngắn có lót đường may trang trí",
+     "image": "/products/537742-dark-red.webp",
+     "color": "đỏ đô",
+     "role": "bottom",
+     "price": 879000
+    },
+    {
+     "key": "9:519914",
+     "name": "Quần tây nữ ống ôm khóa hông",
+     "image": "/products/519914-dark-pink.webp",
+     "color": "hồng sen",
+     "role": "bottom",
+     "price": 629000
+    },
+    {
+     "key": "9:189616",
+     "name": "Quần legging nữ jersey chắc chắn",
+     "image": "/products/189616-black.webp",
+     "color": "đen",
+     "role": "bottom",
+     "price": 309000
+    },
+    {
+     "key": "9:189654",
+     "name": "Chân váy ngắn thun jersey",
+     "image": "/products/189654-red.webp",
+     "color": "đỏ",
+     "role": "bottom",
+     "price": 709000
+    },
+    {
+     "key": "9:189634",
+     "name": "Quần legging nữ jersey co giãn",
+     "image": "/products/189634-dark-green.webp",
+     "color": "xanh lá đậm",
+     "role": "bottom",
+     "price": 199000
+    },
+    {
+     "key": "9:299668",
+     "name": "Quần tregging nữ lưng thun",
+     "image": "/products/299668-blue.webp",
+     "color": "xanh jeans",
+     "role": "bottom",
+     "price": 679000
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "baseProductId": 873552,
+   "base": {
+    "name": "Áo hai dây lanh jersey nữ cổ V dáng rộng",
+    "image": "/products/873552-black.webp",
+    "color": "đen",
+    "role": "top"
+   },
+   "candidates": [
+    {
+     "key": "10:189634",
+     "name": "Quần legging nữ jersey co giãn",
+     "image": "/products/189634-dark-green.webp",
+     "color": "xanh lá đậm",
+     "role": "bottom",
+     "price": 199000
+    },
+    {
+     "key": "10:808840",
+     "name": "Chân váy dài quấn viscose xẻ lệch",
+     "image": "/products/808840-greenish-khaki.webp",
+     "color": "xanh rêu",
+     "role": "bottom",
+     "price": 469000
+    },
+    {
+     "key": "10:129085",
+     "name": "Quần legging nữ lửng 3/4",
+     "image": "/products/129085-black.webp",
+     "color": "đen",
+     "role": "bottom",
+     "price": 229000
+    },
+    {
+     "key": "10:746994",
+     "name": "Quần short jeans nữ cạp cao lật gấu",
+     "image": "/products/746994-blue.webp",
+     "color": "xanh jeans",
+     "role": "bottom",
+     "price": 389000
+    },
+    {
+     "key": "10:305304",
+     "name": "Quần short jean nữ lưng thấp",
+     "image": "/products/305304-light-blue.webp",
+     "color": "xanh nhạt",
+     "role": "bottom",
+     "price": 369000
+    },
+    {
+     "key": "10:856109",
+     "name": "Quần nỉ nữ ống côn cạp cao",
+     "image": "/products/856109-greenish-khaki.webp",
+     "color": "xanh rêu",
+     "role": "bottom",
+     "price": 589000
+    },
+    {
+     "key": "10:189616",
+     "name": "Quần legging nữ jersey chắc chắn",
+     "image": "/products/189616-black.webp",
+     "color": "đen",
+     "role": "bottom",
+     "price": 309000
+    },
+    {
+     "key": "10:189654",
+     "name": "Chân váy ngắn thun jersey",
+     "image": "/products/189654-red.webp",
+     "color": "đỏ",
+     "role": "bottom",
+     "price": 709000
+    },
+    {
+     "key": "10:252298",
+     "name": "Quần jean nữ skinny rách nhẹ",
+     "image": "/products/252298-dark-red.webp",
+     "color": "đỏ đô",
+     "role": "bottom",
+     "price": 599000
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "baseProductId": 220094,
+   "base": {
+    "name": "Đầm maxi quây xẻ tà",
+    "image": "/products/220094-black.webp",
+    "color": "đen",
+    "role": "dress"
+   },
+   "candidates": [
+    {
+     "key": "11:696628",
+     "name": "Áo trench coat nữ hai hàng khuy có lót",
+     "image": "/products/696628-black.webp",
+     "color": "đen",
+     "role": "outer",
+     "price": 739000
+    },
+    {
+     "key": "11:519718",
+     "name": "Áo cardigan nữ dáng dài không nút",
+     "image": "/products/519718-dark-pink.webp",
+     "color": "hồng sen",
+     "role": "outer",
+     "price": 629000
+    },
+    {
+     "key": "11:316657",
+     "name": "Áo khoác biker nữ da giả khóa chéo",
+     "image": "/products/316657-greenish-khaki.webp",
+     "color": "xanh rêu",
+     "role": "outer",
+     "price": 779000
+    },
+    {
+     "key": "11:724626",
+     "name": "Áo blazer nữ lanh pha viscose không ve tay lửng",
+     "image": "/products/724626-black.webp",
+     "color": "đen",
+     "role": "outer",
+     "price": 989000
+    },
+    {
+     "key": "11:300908",
+     "name": "Áo khoác nữ dáng dài cổ shawl",
+     "image": "/products/300908-dark-red.webp",
+     "color": "đỏ đô",
+     "role": "outer",
+     "price": 1229000
+    },
+    {
+     "key": "11:831654",
+     "name": "Áo khoác biker da lộn nữ khóa chéo",
+     "image": "/products/831654-black.webp",
+     "color": "đen",
+     "role": "outer",
+     "price": 629000
+    },
+    {
+     "key": "11:684908",
+     "name": "Áo khoác denim nữ cổ bẻ túi ngực",
+     "image": "/products/684908-red.webp",
+     "color": "đỏ",
+     "role": "outer",
+     "price": 859000
+    },
+    {
+     "key": "11:312878",
+     "name": "Áo măng tô len nữ có mũ thắt eo",
+     "image": "/products/312878-greenish-khaki.webp",
+     "color": "xanh rêu",
+     "role": "outer",
+     "price": 1319000
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "baseProductId": 683147,
+   "base": {
+    "name": "Áo măng tô nữ len pha marled túi lớn",
+    "image": "/products/683147-dark-blue.webp",
+    "color": "xanh navy",
+    "role": "outer"
+   },
+   "candidates": [
+    {
+     "key": "12:660327",
+     "name": "Áo blouse nữ viscose thoáng ren thêu",
+     "image": "/products/660327-dark-purple.webp",
+     "color": "tím đậm",
+     "role": "top",
+     "price": 529000
+    },
+    {
+     "key": "12:189634",
+     "name": "Quần legging nữ jersey co giãn",
+     "image": "/products/189634-dark-green.webp",
+     "color": "xanh lá đậm",
+     "role": "bottom",
+     "price": 199000
+    },
+    {
+     "key": "12:307656",
+     "name": "Quần short nỉ nữ rút dây",
+     "image": "/products/307656-pink.webp",
+     "color": "hồng đất",
+     "role": "bottom",
+     "price": 569000
+    },
+    {
+     "key": "12:891050",
+     "name": "Áo thun nữ viscose cổ rộng gấu tròn",
+     "image": "/products/891050-light-pink.webp",
+     "color": "hồng nhạt",
+     "role": "top",
+     "price": 229000
+    },
+    {
+     "key": "12:301656",
+     "name": "Đầm sơ mi dài denim Tencel",
+     "image": "/products/301656-blue.webp",
+     "color": "xanh jeans",
+     "role": "dress",
+     "price": 519000
+    },
+    {
+     "key": "12:662917",
+     "name": "Áo len nữ dệt kim mịn cổ lọ rũ",
+     "image": "/products/662917-light-orange.webp",
+     "color": "hồng đào",
+     "role": "top",
+     "price": 669000
+    },
+    {
+     "key": "12:519914",
+     "name": "Quần tây nữ ống ôm khóa hông",
+     "image": "/products/519914-dark-pink.webp",
+     "color": "hồng sen",
+     "role": "bottom",
+     "price": 629000
+    },
+    {
+     "key": "12:189654",
+     "name": "Chân váy ngắn thun jersey",
+     "image": "/products/189654-red.webp",
+     "color": "đỏ",
+     "role": "bottom",
+     "price": 709000
+    },
+    {
+     "key": "12:299668",
+     "name": "Quần tregging nữ lưng thun",
+     "image": "/products/299668-blue.webp",
+     "color": "xanh jeans",
+     "role": "bottom",
+     "price": 679000
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "baseProductId": 640882,
+   "base": {
+    "name": "Áo thun nam dài tay cotton pha co giãn",
+    "image": "/products/640882-black.webp",
+    "color": "đen",
+    "role": "top"
+   },
+   "candidates": [
+    {
+     "key": "13:212766",
+     "name": "Quần jogger nam cotton twill rút dây",
+     "image": "/products/212766-greenish-khaki.webp",
+     "color": "xanh rêu",
+     "role": "bottom",
+     "price": 619000
+    },
+    {
+     "key": "13:366859",
+     "name": "Quần short chino nam",
+     "image": "/products/366859-light-blue.webp",
+     "color": "xanh nhạt",
+     "role": "bottom",
+     "price": 549000
+    },
+    {
+     "key": "13:751994",
+     "name": "Quần jeans nam ống slim wash 5 túi",
+     "image": "/products/751994-blue.webp",
+     "color": "xanh jeans",
+     "role": "bottom",
+     "price": 329000
+    },
+    {
+     "key": "13:454544",
+     "name": "Quần jogger nam nỉ chần bông bo gấu",
+     "image": "/products/454544-dark-red.webp",
+     "color": "đỏ đô",
+     "role": "bottom",
+     "price": 299000
+    },
+    {
+     "key": "13:219075",
+     "name": "Quần cargo nam túi hộp",
+     "image": "/products/219075-greenish-khaki.webp",
+     "color": "xanh rêu",
+     "role": "bottom",
+     "price": 679000
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "baseProductId": 826689,
+   "base": {
+    "name": "Áo khoác phao lông vũ nam có mũ rời",
+    "image": "/products/826689-black.webp",
+    "color": "đen",
+    "role": "outer"
+   },
+   "candidates": [
+    {
+     "key": "14:666508",
+     "name": "Áo sơ mi jean nam cổ button-down",
+     "image": "/products/666508-blue.webp",
+     "color": "xanh jeans",
+     "role": "top",
+     "price": 519000
+    },
+    {
+     "key": "14:212766",
+     "name": "Quần jogger nam cotton twill rút dây",
+     "image": "/products/212766-greenish-khaki.webp",
+     "color": "xanh rêu",
+     "role": "bottom",
+     "price": 619000
+    },
+    {
+     "key": "14:495733",
+     "name": "Áo sơ mi flannel nam có túi ngực",
+     "image": "/products/495733-grey.webp",
+     "color": "xám",
+     "role": "top",
+     "price": 529000
+    },
+    {
+     "key": "14:606381",
+     "name": "Quần jean nam skinny giữ mát COOLMAX",
+     "image": "/products/606381-blue.webp",
+     "color": "xanh jeans",
+     "role": "bottom",
+     "price": 579000
+    },
+    {
+     "key": "14:219075",
+     "name": "Quần cargo nam túi hộp",
+     "image": "/products/219075-greenish-khaki.webp",
+     "color": "xanh rêu",
+     "role": "bottom",
+     "price": 679000
+    },
+    {
+     "key": "14:739402",
+     "name": "Áo cổ lọ nam dài tay cotton gân ôm body",
+     "image": "/products/739402-black.webp",
+     "color": "đen",
+     "role": "top",
+     "price": 539000
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "baseProductId": 823324,
+   "base": {
+    "name": "Chân váy jean ngắn nữ 5 túi",
+    "image": "/products/823324-black.webp",
+    "color": "đen",
+    "role": "bottom"
+   },
+   "candidates": [
+    {
+     "key": "15:240670",
+     "name": "Áo thun nữ dáng dài tay lật",
+     "image": "/products/240670-light-orange.webp",
+     "color": "hồng đào",
+     "role": "top",
+     "price": 289000
+    },
+    {
+     "key": "15:884174",
+     "name": "Áo sát nách nữ jersey crêpe cổ đứng",
+     "image": "/products/884174-dark-turquoise.webp",
+     "color": "xanh than",
+     "role": "top",
+     "price": 339000
+    },
+    {
+     "key": "15:215337",
+     "name": "Áo thun nữ cổ tròn có túi ngực",
+     "image": "/products/215337-dark-purple.webp",
+     "color": "tím đậm",
+     "role": "top",
+     "price": 209000
+    },
+    {
+     "key": "15:818032",
+     "name": "Áo sát nách viscose phối ren vai nữ",
+     "image": "/products/818032-black.webp",
+     "color": "đen",
+     "role": "top",
+     "price": 309000
+    },
+    {
+     "key": "15:203027",
+     "name": "Áo thun nữ tay lật jersey",
+     "image": "/products/203027-yellow.webp",
+     "color": "vàng nghệ",
+     "role": "top",
+     "price": 159000
+    },
+    {
+     "key": "15:817086",
+     "name": "Áo kiểu nữ lanh pha cotton tay lửng",
+     "image": "/products/817086-black.webp",
+     "color": "đen",
+     "role": "top",
+     "price": 299000
+    },
+    {
+     "key": "15:873552",
+     "name": "Áo hai dây lanh jersey nữ cổ V dáng rộng",
+     "image": "/products/873552-black.webp",
+     "color": "đen",
+     "role": "top",
+     "price": 209000
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "baseProductId": 559820,
+   "base": {
+    "name": "Quần chino nam ống đứng bo gấu",
+    "image": "/products/559820-black.webp",
+    "color": "đen",
+    "role": "bottom"
+   },
+   "candidates": [
+    {
+     "key": "16:636378",
+     "name": "Áo sơ mi nam lanh pha cotton slim fit",
+     "image": "/products/636378-blue.webp",
+     "color": "xanh jeans",
+     "role": "top",
+     "price": 339000
+    },
+    {
+     "key": "16:674493",
+     "name": "Áo len nam lụa pha cotton tay raglan",
+     "image": "/products/674493-dark-red.webp",
+     "color": "đỏ đô",
+     "role": "top",
+     "price": 329000
+    },
+    {
+     "key": "16:392938",
+     "name": "Áo sơ mi nam slim fit cotton co giãn",
+     "image": "/products/392938-light-blue.webp",
+     "color": "xanh nhạt",
+     "role": "top",
+     "price": 429000
+    },
+    {
+     "key": "16:394798",
+     "name": "Áo sơ mi nam tay ngắn slim fit",
+     "image": "/products/394798-white.webp",
+     "color": "trắng",
+     "role": "top",
+     "price": 549000
+    },
+    {
+     "key": "16:634555",
+     "name": "Áo polo nam cotton melange không cúc",
+     "image": "/products/634555-dark-red.webp",
+     "color": "đỏ đô",
+     "role": "top",
+     "price": 339000
+    },
+    {
+     "key": "16:386859",
+     "name": "Áo thun nam cổ tròn cotton cao cấp",
+     "image": "/products/386859-dark-blue.webp",
+     "color": "xanh petrol",
+     "role": "top",
+     "price": 159000
+    },
+    {
+     "key": "16:497787",
+     "name": "Áo sơ mi nam cổ button-down túi ngực",
+     "image": "/products/497787-blue.webp",
+     "color": "xanh nhạt",
+     "role": "top",
+     "price": 509000
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "baseProductId": 715084,
+   "base": {
+    "name": "Áo blazer nam skinny một hàng khuy có lót",
+    "image": "/products/715084-beige.webp",
+    "color": "be",
+    "role": "outer"
+   },
+   "candidates": [
+    {
+     "key": "17:392938",
+     "name": "Áo sơ mi nam slim fit cotton co giãn",
+     "image": "/products/392938-light-blue.webp",
+     "color": "xanh nhạt",
+     "role": "top",
+     "price": 429000
+    },
+    {
+     "key": "17:714026",
+     "name": "Quần tây nam dáng slim có ly",
+     "image": "/products/714026-blue.webp",
+     "color": "xanh jeans",
+     "role": "bottom",
+     "price": 319000
+    },
+    {
+     "key": "17:219075",
+     "name": "Quần cargo nam túi hộp",
+     "image": "/products/219075-greenish-khaki.webp",
+     "color": "xanh rêu",
+     "role": "bottom",
+     "price": 679000
+    },
+    {
+     "key": "17:212766",
+     "name": "Quần jogger nam cotton twill rút dây",
+     "image": "/products/212766-greenish-khaki.webp",
+     "color": "xanh rêu",
+     "role": "bottom",
+     "price": 619000
+    },
+    {
+     "key": "17:794969",
+     "name": "Quần chinos nam dài đến mắt cá cotton twill ống suông",
+     "image": "/products/794969-black.webp",
+     "color": "đen",
+     "role": "bottom",
+     "price": 579000
+    },
+    {
+     "key": "17:394522",
+     "name": "Áo sơ mi nam cotton dễ ủi",
+     "image": "/products/394522-light-blue.webp",
+     "color": "xanh nhạt",
+     "role": "top",
+     "price": 319000
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "baseProductId": 630084,
+   "base": {
+    "name": "Quần short cargo nam lưng thun dây rút",
+    "image": "/products/630084-black.webp",
+    "color": "đen",
+    "role": "bottom"
+   },
+   "candidates": [
+    {
+     "key": "18:386859",
+     "name": "Áo thun nam cổ tròn cotton cao cấp",
+     "image": "/products/386859-dark-blue.webp",
+     "color": "xanh petrol",
+     "role": "top",
+     "price": 159000
+    },
+    {
+     "key": "18:392938",
+     "name": "Áo sơ mi nam slim fit cotton co giãn",
+     "image": "/products/392938-light-blue.webp",
+     "color": "xanh nhạt",
+     "role": "top",
+     "price": 429000
+    },
+    {
+     "key": "18:514182",
+     "name": "Áo thun nam dáng dài xẻ tà",
+     "image": "/products/514182-light-pink.webp",
+     "color": "hồng nhạt",
+     "role": "top",
+     "price": 259000
+    },
+    {
+     "key": "18:686564",
+     "name": "Áo sơ mi Oxford nam cổ button-down tay dài",
+     "image": "/products/686564-blue.webp",
+     "color": "xanh jeans",
+     "role": "top",
+     "price": 479000
+    },
+    {
+     "key": "18:366686",
+     "name": "Áo thun nam dáng dài cotton slub",
+     "image": "/products/366686-dark-grey.webp",
+     "color": "xám đậm",
+     "role": "top",
+     "price": 239000
+    },
+    {
+     "key": "18:869498",
+     "name": "Áo polo nam cotton slub cổ cài nút",
+     "image": "/products/869498-dark-grey.webp",
+     "color": "xám đậm",
+     "role": "top",
+     "price": 289000
+    },
+    {
+     "key": "18:449263",
+     "name": "Áo thun nam cổ rộng viền thô",
+     "image": "/products/449263-red.webp",
+     "color": "đỏ gạch",
+     "role": "top",
+     "price": 339000
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "baseProductId": 212629,
+   "base": {
+    "name": "Đầm maxi hai dây jersey",
+    "image": "/products/212629-dark-green.webp",
+    "color": "xanh lá đậm",
+    "role": "dress"
+   },
+   "candidates": [
+    {
+     "key": "19:312878",
+     "name": "Áo măng tô len nữ có mũ thắt eo",
+     "image": "/products/312878-black.webp",
+     "color": "đen",
+     "role": "outer",
+     "price": 1319000
+    },
+    {
+     "key": "19:519718",
+     "name": "Áo cardigan nữ dáng dài không nút",
+     "image": "/products/519718-grey.webp",
+     "color": "xám",
+     "role": "outer",
+     "price": 629000
+    },
+    {
+     "key": "19:300908",
+     "name": "Áo khoác nữ dáng dài cổ shawl",
+     "image": "/products/300908-black.webp",
+     "color": "đen",
+     "role": "outer",
+     "price": 1229000
+    },
+    {
+     "key": "19:684908",
+     "name": "Áo khoác denim nữ cổ bẻ túi ngực",
+     "image": "/products/684908-black.webp",
+     "color": "đen",
+     "role": "outer",
+     "price": 859000
+    },
+    {
+     "key": "19:316657",
+     "name": "Áo khoác biker nữ da giả khóa chéo",
+     "image": "/products/316657-black.webp",
+     "color": "đen",
+     "role": "outer",
+     "price": 779000
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "baseProductId": 305304,
+   "base": {
+    "name": "Quần short jean nữ lưng thấp",
+    "image": "/products/305304-light-blue.webp",
+    "color": "xanh nhạt",
+    "role": "bottom"
+   },
+   "candidates": [
+    {
+     "key": "20:240670",
+     "name": "Áo thun nữ dáng dài tay lật",
+     "image": "/products/240670-dark-blue.webp",
+     "color": "xanh navy",
+     "role": "top",
+     "price": 289000
+    },
+    {
+     "key": "20:677121",
+     "name": "Áo nữ dài tay cổ V rút dây phía trước",
+     "image": "/products/677121-black.webp",
+     "color": "đen",
+     "role": "top",
+     "price": 159000
+    },
+    {
+     "key": "20:814246",
+     "name": "Áo hai dây ôm vải gân nữ",
+     "image": "/products/814246-black.webp",
+     "color": "đen",
+     "role": "top",
+     "price": 209000
+    },
+    {
+     "key": "20:884174",
+     "name": "Áo sát nách nữ jersey crêpe cổ đứng",
+     "image": "/products/884174-dark-turquoise.webp",
+     "color": "xanh than",
+     "role": "top",
+     "price": 339000
+    },
+    {
+     "key": "20:818032",
+     "name": "Áo sát nách viscose phối ren vai nữ",
+     "image": "/products/818032-black.webp",
+     "color": "đen",
+     "role": "top",
+     "price": 309000
+    },
+    {
+     "key": "20:817086",
+     "name": "Áo kiểu nữ lanh pha cotton tay lửng",
+     "image": "/products/817086-black.webp",
+     "color": "đen",
+     "role": "top",
+     "price": 299000
+    },
+    {
+     "key": "20:215337",
+     "name": "Áo thun nữ cổ tròn có túi ngực",
+     "image": "/products/215337-white.webp",
+     "color": "trắng",
+     "role": "top",
+     "price": 209000
+    },
+    {
+     "key": "20:203027",
+     "name": "Áo thun nữ tay lật jersey",
+     "image": "/products/203027-off-white.webp",
+     "color": "trắng ngà",
+     "role": "top",
+     "price": 159000
+    }
+   ]
+  }
+ ],
+ "sources": {
+  "1:327310": [
+   {
+    "system": "random",
+    "rank": 1
+   }
+  ],
+  "1:763617": [
+   {
+    "system": "colour",
+    "rank": 1
+   }
+  ],
+  "1:252298": [
+   {
+    "system": "algo",
+    "rank": 2
+   },
+   {
+    "system": "rule",
+    "rank": 2
+   }
+  ],
+  "1:764994": [
+   {
+    "system": "colour",
+    "rank": 2
+   }
+  ],
+  "1:189654": [
+   {
+    "system": "algo",
+    "rank": 1
+   },
+   {
+    "system": "rule",
+    "rank": 1
+   }
+  ],
+  "1:305304": [
+   {
+    "system": "algo",
+    "rank": 3
+   }
+  ],
+  "2:684908": [
+   {
+    "system": "algo",
+    "rank": 3
+   }
+  ],
+  "2:393447": [
+   {
+    "system": "random",
+    "rank": 1
+   }
+  ],
+  "2:312878": [
+   {
+    "system": "colour",
+    "rank": 2
+   }
+  ],
+  "2:316657": [
+   {
+    "system": "algo",
+    "rank": 1
+   },
+   {
+    "system": "rule",
+    "rank": 1
+   }
+  ],
+  "2:584992": [
+   {
+    "system": "rule",
+    "rank": 2
+   }
+  ],
+  "2:639576": [
+   {
+    "system": "algo",
+    "rank": 2
+   }
+  ],
+  "2:300908": [
+   {
+    "system": "colour",
+    "rank": 1
+   }
+  ],
+  "3:783217": [
+   {
+    "system": "cobuy",
+    "rank": 2
+   }
+  ],
+  "3:570241": [
+   {
+    "system": "algo",
+    "rank": 2
+   },
+   {
+    "system": "rule",
+    "rank": 1
+   }
+  ],
+  "3:575293": [
+   {
+    "system": "algo",
+    "rank": 3
+   },
+   {
+    "system": "rule",
+    "rank": 2
+   }
+  ],
+  "3:714026": [
+   {
+    "system": "algo",
+    "rank": 1
+   },
+   {
+    "system": "cobuy",
+    "rank": 1
+   }
+  ],
+  "3:731142": [
+   {
+    "system": "cobuy",
+    "rank": 3
+   }
+  ],
+  "3:212766": [
+   {
+    "system": "colour",
+    "rank": 1
+   }
+  ],
+  "3:219075": [
+   {
+    "system": "colour",
+    "rank": 2
+   }
+  ],
+  "3:606381": [
+   {
+    "system": "random",
+    "rank": 1
+   }
+  ],
+  "4:731385": [
+   {
+    "system": "algo",
+    "rank": 1
+   },
+   {
+    "system": "rule",
+    "rank": 1
+   }
+  ],
+  "4:215337": [
+   {
+    "system": "algo",
+    "rank": 3
+   },
+   {
+    "system": "colour",
+    "rank": 2
+   }
+  ],
+  "4:203027": [
+   {
+    "system": "algo",
+    "rank": 2
+   },
+   {
+    "system": "colour",
+    "rank": 1
+   },
+   {
+    "system": "rule",
+    "rank": 2
+   }
+  ],
+  "4:691764": [
+   {
+    "system": "random",
+    "rank": 1
+   }
+  ],
+  "5:536491": [
+   {
+    "system": "algo",
+    "rank": 3
+   }
+  ],
+  "5:449263": [
+   {
+    "system": "rule",
+    "rank": 2
+   }
+  ],
+  "5:634555": [
+   {
+    "system": "cobuy",
+    "rank": 1
+   }
+  ],
+  "5:636378": [
+   {
+    "system": "cobuy",
+    "rank": 2
+   }
+  ],
+  "5:514182": [
+   {
+    "system": "algo",
+    "rank": 1
+   },
+   {
+    "system": "cobuy",
+    "rank": 3
+   }
+  ],
+  "5:392938": [
+   {
+    "system": "colour",
+    "rank": 2
+   }
+  ],
+  "5:609813": [
+   {
+    "system": "random",
+    "rank": 1
+   }
+  ],
+  "5:386859": [
+   {
+    "system": "algo",
+    "rank": 2
+   },
+   {
+    "system": "colour",
+    "rank": 1
+   },
+   {
+    "system": "rule",
+    "rank": 1
+   }
+  ],
+  "6:316657": [
+   {
+    "system": "algo",
+    "rank": 3
+   }
+  ],
+  "6:300908": [
+   {
+    "system": "algo",
+    "rank": 1
+   },
+   {
+    "system": "colour",
+    "rank": 1
+   },
+   {
+    "system": "rule",
+    "rank": 1
+   }
+  ],
+  "6:766951": [
+   {
+    "system": "random",
+    "rank": 1
+   }
+  ],
+  "6:312878": [
+   {
+    "system": "algo",
+    "rank": 2
+   },
+   {
+    "system": "colour",
+    "rank": 2
+   },
+   {
+    "system": "rule",
+    "rank": 2
+   }
+  ],
+  "7:219075": [
+   {
+    "system": "algo",
+    "rank": 2
+   },
+   {
+    "system": "colour",
+    "rank": 2
+   },
+   {
+    "system": "rule",
+    "rank": 2
+   }
+  ],
+  "7:212766": [
+   {
+    "system": "algo",
+    "rank": 1
+   },
+   {
+    "system": "colour",
+    "rank": 1
+   },
+   {
+    "system": "rule",
+    "rank": 1
+   }
+  ],
+  "7:454544": [
+   {
+    "system": "algo",
+    "rank": 3
+   }
+  ],
+  "7:443078": [
+   {
+    "system": "random",
+    "rank": 1
+   }
+  ],
+  "8:570241": [
+   {
+    "system": "algo",
+    "rank": 3
+   },
+   {
+    "system": "rule",
+    "rank": 1
+   }
+  ],
+  "8:212766": [
+   {
+    "system": "colour",
+    "rank": 1
+   }
+  ],
+  "8:714026": [
+   {
+    "system": "algo",
+    "rank": 2
+   },
+   {
+    "system": "cobuy",
+    "rank": 2
+   },
+   {
+    "system": "random",
+    "rank": 1
+   }
+  ],
+  "8:755643": [
+   {
+    "system": "algo",
+    "rank": 1
+   },
+   {
+    "system": "cobuy",
+    "rank": 1
+   }
+  ],
+  "8:575293": [
+   {
+    "system": "rule",
+    "rank": 2
+   }
+  ],
+  "8:751994": [
+   {
+    "system": "cobuy",
+    "rank": 3
+   }
+  ],
+  "8:219075": [
+   {
+    "system": "colour",
+    "rank": 2
+   }
+  ],
+  "9:537742": [
+   {
+    "system": "algo",
+    "rank": 3
+   }
+  ],
+  "9:519914": [
+   {
+    "system": "algo",
+    "rank": 2
+   },
+   {
+    "system": "rule",
+    "rank": 2
+   }
+  ],
+  "9:189616": [
+   {
+    "system": "random",
+    "rank": 1
+   }
+  ],
+  "9:189654": [
+   {
+    "system": "colour",
+    "rank": 2
+   }
+  ],
+  "9:189634": [
+   {
+    "system": "colour",
+    "rank": 1
+   }
+  ],
+  "9:299668": [
+   {
+    "system": "algo",
+    "rank": 1
+   },
+   {
+    "system": "rule",
+    "rank": 1
+   }
+  ],
+  "10:189634": [
+   {
+    "system": "algo",
+    "rank": 1
+   },
+   {
+    "system": "colour",
+    "rank": 1
+   }
+  ],
+  "10:808840": [
+   {
+    "system": "cobuy",
+    "rank": 3
+   }
+  ],
+  "10:129085": [
+   {
+    "system": "rule",
+    "rank": 1
+   }
+  ],
+  "10:746994": [
+   {
+    "system": "cobuy",
+    "rank": 2
+   }
+  ],
+  "10:305304": [
+   {
+    "system": "algo",
+    "rank": 3
+   },
+   {
+    "system": "random",
+    "rank": 1
+   }
+  ],
+  "10:856109": [
+   {
+    "system": "cobuy",
+    "rank": 1
+   }
+  ],
+  "10:189616": [
+   {
+    "system": "rule",
+    "rank": 2
+   }
+  ],
+  "10:189654": [
+   {
+    "system": "colour",
+    "rank": 2
+   }
+  ],
+  "10:252298": [
+   {
+    "system": "algo",
+    "rank": 2
+   }
+  ],
+  "11:696628": [
+   {
+    "system": "random",
+    "rank": 1
+   }
+  ],
+  "11:519718": [
+   {
+    "system": "algo",
+    "rank": 3
+   }
+  ],
+  "11:316657": [
+   {
+    "system": "cobuy",
+    "rank": 2
+   },
+   {
+    "system": "rule",
+    "rank": 1
+   }
+  ],
+  "11:724626": [
+   {
+    "system": "cobuy",
+    "rank": 1
+   }
+  ],
+  "11:300908": [
+   {
+    "system": "colour",
+    "rank": 1
+   }
+  ],
+  "11:831654": [
+   {
+    "system": "algo",
+    "rank": 2
+   }
+  ],
+  "11:684908": [
+   {
+    "system": "algo",
+    "rank": 1
+   },
+   {
+    "system": "rule",
+    "rank": 2
+   }
+  ],
+  "11:312878": [
+   {
+    "system": "colour",
+    "rank": 2
+   }
+  ],
+  "12:660327": [
+   {
+    "system": "cobuy",
+    "rank": 1
+   }
+  ],
+  "12:189634": [
+   {
+    "system": "colour",
+    "rank": 1
+   }
+  ],
+  "12:307656": [
+   {
+    "system": "cobuy",
+    "rank": 3
+   }
+  ],
+  "12:891050": [
+   {
+    "system": "random",
+    "rank": 1
+   }
+  ],
+  "12:301656": [
+   {
+    "system": "algo",
+    "rank": 2
+   },
+   {
+    "system": "rule",
+    "rank": 2
+   }
+  ],
+  "12:662917": [
+   {
+    "system": "cobuy",
+    "rank": 2
+   }
+  ],
+  "12:519914": [
+   {
+    "system": "algo",
+    "rank": 3
+   }
+  ],
+  "12:189654": [
+   {
+    "system": "colour",
+    "rank": 2
+   }
+  ],
+  "12:299668": [
+   {
+    "system": "algo",
+    "rank": 1
+   },
+   {
+    "system": "rule",
+    "rank": 1
+   }
+  ],
+  "13:212766": [
+   {
+    "system": "algo",
+    "rank": 1
+   },
+   {
+    "system": "cobuy",
+    "rank": 1
+   },
+   {
+    "system": "colour",
+    "rank": 1
+   },
+   {
+    "system": "rule",
+    "rank": 1
+   }
+  ],
+  "13:366859": [
+   {
+    "system": "algo",
+    "rank": 3
+   }
+  ],
+  "13:751994": [
+   {
+    "system": "random",
+    "rank": 1
+   }
+  ],
+  "13:454544": [
+   {
+    "system": "cobuy",
+    "rank": 2
+   }
+  ],
+  "13:219075": [
+   {
+    "system": "algo",
+    "rank": 2
+   },
+   {
+    "system": "colour",
+    "rank": 2
+   },
+   {
+    "system": "rule",
+    "rank": 2
+   }
+  ],
+  "14:666508": [
+   {
+    "system": "algo",
+    "rank": 3
+   }
+  ],
+  "14:212766": [
+   {
+    "system": "colour",
+    "rank": 1
+   }
+  ],
+  "14:495733": [
+   {
+    "system": "rule",
+    "rank": 2
+   }
+  ],
+  "14:606381": [
+   {
+    "system": "algo",
+    "rank": 2
+   }
+  ],
+  "14:219075": [
+   {
+    "system": "algo",
+    "rank": 1
+   },
+   {
+    "system": "colour",
+    "rank": 2
+   },
+   {
+    "system": "rule",
+    "rank": 1
+   }
+  ],
+  "14:739402": [
+   {
+    "system": "random",
+    "rank": 1
+   }
+  ],
+  "15:240670": [
+   {
+    "system": "algo",
+    "rank": 3
+   }
+  ],
+  "15:884174": [
+   {
+    "system": "cobuy",
+    "rank": 2
+   }
+  ],
+  "15:215337": [
+   {
+    "system": "algo",
+    "rank": 2
+   },
+   {
+    "system": "colour",
+    "rank": 2
+   },
+   {
+    "system": "rule",
+    "rank": 2
+   }
+  ],
+  "15:818032": [
+   {
+    "system": "cobuy",
+    "rank": 3
+   }
+  ],
+  "15:203027": [
+   {
+    "system": "algo",
+    "rank": 1
+   },
+   {
+    "system": "colour",
+    "rank": 1
+   },
+   {
+    "system": "rule",
+    "rank": 1
+   }
+  ],
+  "15:817086": [
+   {
+    "system": "random",
+    "rank": 1
+   }
+  ],
+  "15:873552": [
+   {
+    "system": "cobuy",
+    "rank": 1
+   }
+  ],
+  "16:636378": [
+   {
+    "system": "random",
+    "rank": 1
+   }
+  ],
+  "16:674493": [
+   {
+    "system": "algo",
+    "rank": 3
+   }
+  ],
+  "16:392938": [
+   {
+    "system": "colour",
+    "rank": 2
+   }
+  ],
+  "16:394798": [
+   {
+    "system": "rule",
+    "rank": 1
+   }
+  ],
+  "16:634555": [
+   {
+    "system": "algo",
+    "rank": 2
+   }
+  ],
+  "16:386859": [
+   {
+    "system": "colour",
+    "rank": 1
+   }
+  ],
+  "16:497787": [
+   {
+    "system": "algo",
+    "rank": 1
+   },
+   {
+    "system": "rule",
+    "rank": 2
+   }
+  ],
+  "17:392938": [
+   {
+    "system": "algo",
+    "rank": 1
+   },
+   {
+    "system": "cobuy",
+    "rank": 1
+   },
+   {
+    "system": "rule",
+    "rank": 1
+   }
+  ],
+  "17:714026": [
+   {
+    "system": "algo",
+    "rank": 2
+   },
+   {
+    "system": "cobuy",
+    "rank": 2
+   }
+  ],
+  "17:219075": [
+   {
+    "system": "colour",
+    "rank": 2
+   }
+  ],
+  "17:212766": [
+   {
+    "system": "colour",
+    "rank": 1
+   }
+  ],
+  "17:794969": [
+   {
+    "system": "random",
+    "rank": 1
+   }
+  ],
+  "17:394522": [
+   {
+    "system": "algo",
+    "rank": 3
+   },
+   {
+    "system": "rule",
+    "rank": 2
+   }
+  ],
+  "18:386859": [
+   {
+    "system": "algo",
+    "rank": 1
+   },
+   {
+    "system": "colour",
+    "rank": 1
+   },
+   {
+    "system": "rule",
+    "rank": 2
+   }
+  ],
+  "18:392938": [
+   {
+    "system": "colour",
+    "rank": 2
+   }
+  ],
+  "18:514182": [
+   {
+    "system": "algo",
+    "rank": 3
+   }
+  ],
+  "18:686564": [
+   {
+    "system": "cobuy",
+    "rank": 1
+   }
+  ],
+  "18:366686": [
+   {
+    "system": "rule",
+    "rank": 1
+   }
+  ],
+  "18:869498": [
+   {
+    "system": "random",
+    "rank": 1
+   }
+  ],
+  "18:449263": [
+   {
+    "system": "algo",
+    "rank": 2
+   }
+  ],
+  "19:312878": [
+   {
+    "system": "colour",
+    "rank": 2
+   },
+   {
+    "system": "random",
+    "rank": 1
+   }
+  ],
+  "19:519718": [
+   {
+    "system": "algo",
+    "rank": 2
+   },
+   {
+    "system": "rule",
+    "rank": 2
+   }
+  ],
+  "19:300908": [
+   {
+    "system": "colour",
+    "rank": 1
+   }
+  ],
+  "19:684908": [
+   {
+    "system": "algo",
+    "rank": 3
+   }
+  ],
+  "19:316657": [
+   {
+    "system": "algo",
+    "rank": 1
+   },
+   {
+    "system": "rule",
+    "rank": 1
+   }
+  ],
+  "20:240670": [
+   {
+    "system": "algo",
+    "rank": 3
+   }
+  ],
+  "20:677121": [
+   {
+    "system": "cobuy",
+    "rank": 2
+   }
+  ],
+  "20:814246": [
+   {
+    "system": "random",
+    "rank": 1
+   }
+  ],
+  "20:884174": [
+   {
+    "system": "colour",
+    "rank": 1
+   }
+  ],
+  "20:818032": [
+   {
+    "system": "cobuy",
+    "rank": 1
+   }
+  ],
+  "20:817086": [
+   {
+    "system": "cobuy",
+    "rank": 3
+   }
+  ],
+  "20:215337": [
+   {
+    "system": "algo",
+    "rank": 2
+   },
+   {
+    "system": "rule",
+    "rank": 2
+   }
+  ],
+  "20:203027": [
+   {
+    "system": "algo",
+    "rank": 1
+   },
+   {
+    "system": "colour",
+    "rank": 2
+   },
+   {
+    "system": "rule",
+    "rank": 1
+   }
+  ]
+ }
+}

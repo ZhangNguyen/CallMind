@@ -1,6 +1,6 @@
 import { useEffect, useRef, type KeyboardEvent, type RefObject } from "react";
 import { formatVnd } from "../../../shared/rules";
-import { useCart } from "../../cart/store";
+import { bagSignature, useCart } from "../../cart/store";
 import { Button } from "../../design";
 import { useT } from "../../i18n";
 import { actions } from "../stage/actions";
@@ -89,7 +89,8 @@ export function BagSheet({ returnTo }: { returnTo: RefObject<HTMLButtonElement |
 							className="mt-3 w-full rounded-full"
 							onClick={() => {
 								close();
-								actions.openCheckout({});
+								// the customer pressing this is the read-back: a later tap on "Đúng rồi" during a call must pass place_order's bag check
+								actions.openCheckout({ bagSig: bagSignature() });
 							}}
 						>
 							{t("bag.checkout")}

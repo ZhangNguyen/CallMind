@@ -17,6 +17,8 @@ const bySize = (a: string, b: string) => sizeRank(a) - sizeRank(b) || a.localeCo
 // English text falls back to Vietnamese when the _en column is NULL or empty.
 export const loc = (en: boolean, col: string) => (en ? `COALESCE(NULLIF(${col}_en, ''), ${col})` : col);
 
+const STYLE_FORMALITY = { casual: 1, smart: 2, formal: 3 };
+
 const marks = (n: number) => Array(n).fill("?").join(",");
 
 export type Row = { id: number; slug: string; name: string; category: string; gender: ProductSummary["gender"]; price: number };
@@ -67,13 +69,21 @@ export async function listProducts(env: Env, q: ProductQuery, origin = ""): Prom
 	if (q.occasion) (where.push("EXISTS (SELECT 1 FROM json_each(p.occasions) WHERE value = ?)"), args.push(q.occasion));
 	if (q.season) (where.push("EXISTS (SELECT 1 FROM json_each(p.seasons) WHERE value = ?)"), args.push(q.season));
 	if (q.size) (where.push(variantExists("v.size = ? AND v.stock > 0")), args.push(q.size.toUpperCase()));
-	if (q.color) {
-		// SQLite can't strip accents, so resolve the param to the exact stored names (either language) first.
-		const want = normalizeVi(q.color);
+	if (q.style) (where.push("p.formality = ?"), args.push(STYLE_FORMALITY[q.style]));
+	if (q.include_sold_out !== "1") where.push(variantExists("v.stock > 0"));
+	const excluded = (q.exclude_colors ?? "").split(",").map(normalizeVi).filter(Boolean);
+	if (q.color || excluded.length) {
+		// SQLite can't strip accents, so resolve the params to the exact stored names (either language) first.
 		const { results } = await db.prepare("SELECT DISTINCT color, color_en FROM variants").all<{ color: string; color_en: string }>();
-		const names = results.filter((r) => normalizeVi(r.color) === want || normalizeVi(r.color_en) === want).map((r) => r.color);
-		where.push(names.length ? variantExists(`v.color IN (${marks(names.length)})`) : "0");
-		args.push(...names);
+		const resolve = (wants: string[]) => results.filter((r) => wants.includes(normalizeVi(r.color)) || wants.includes(normalizeVi(r.color_en))).map((r) => r.color);
+		if (q.color) {
+			const names = resolve([normalizeVi(q.color)]);
+			where.push(names.length ? variantExists(`v.color IN (${marks(names.length)})`) : "0");
+			args.push(...names);
+		}
+		// Keep a product only when some in-stock variant has a colour outside the list; unknown names exclude nothing.
+		const out = resolve(excluded);
+		if (out.length) (where.push(variantExists(`v.stock > 0 AND v.color NOT IN (${marks(out.length)})`)), args.push(...out));
 	}
 
 	const cols = `p.id, p.slug, ${loc(en, "p.name")} AS name, ${loc(en, "c.name")} AS category, p.gender, p.price`;
@@ -81,7 +91,7 @@ export async function listProducts(env: Env, q: ProductQuery, origin = ""): Prom
 	let rows: Row[];
 	let total: number;
 	if (match) {
-		// BM25 candidates (title weighs 10x body); sort/page/limit apply after the rerank. shortcut: ignores q.sort, ranking is the order.
+		// BM25 candidates (title weighs 10x body); sort/page/limit apply after the rerank (price sorts only; otherwise the ranking is the order).
 		const found = await db
 			.prepare(`SELECT ${cols} FROM products_fts JOIN products p ON p.id = products_fts.rowid ${join} WHERE products_fts MATCH ? AND ${where.join(" AND ")} ORDER BY bm25(products_fts, 10, 1) LIMIT ${CANDIDATES}`)
 			.bind(match, ...args)
@@ -127,6 +137,9 @@ export async function listProducts(env: Env, q: ProductQuery, origin = ""): Prom
 		return { id: it.id, text, image: image || undefined, it };
 	});
 	const kept = (await rerank(env, q.q!, candidates, origin)).items.map((c) => c.it);
+	// price sorts apply after the rerank (stable); newest, or no sort, keeps the rerank order.
+	if (q.sort === "price_asc") kept.sort((a, b) => a.price - b.price);
+	else if (q.sort === "price_desc") kept.sort((a, b) => b.price - a.price);
 	return { items: kept.slice((q.page - 1) * q.limit, q.page * q.limit), total: kept.length };
 }
 

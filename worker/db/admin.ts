@@ -109,7 +109,7 @@ async function pairStatements(env: Env, id: number, me: OutfitItem) {
 }
 
 const searchInput = (p: AdminProductInput, cat: { name: string; name_en: string }, colors: { name: string; nameEn: string }[]): SearchInput => ({
-	name: p.name, nameEn: p.nameEn, description: p.description, descriptionEn: p.descriptionEn, material: p.material, materialEn: p.materialEn,
+	name: p.name, nameEn: p.nameEn, description: p.description, descriptionEn: p.descriptionEn, material: p.material, materialEn: p.materialEn, fit: p.fit, fitEn: p.fitEn,
 	category: cat.name, categoryEn: cat.name_en, colors, tags: p.tags,
 });
 
