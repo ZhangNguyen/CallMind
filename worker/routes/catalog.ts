@@ -59,6 +59,7 @@ catalog.get("/products/:id/outfit", async (c) => {
 	if (!r) return notFound(c);
 	if ("invalid" in r) return bad(c, "color", `one of ${r.invalid.join(", ")}`);
 	if ("invalidStyles" in r) return bad(c, "styles", `exactly 3 of ${r.invalidStyles.join(", ")}`);
+	if ("limited" in r) return c.json<ApiError>({ error: "RATE_LIMITED" }, 429);
 	if ("failed" in r) return c.json<ApiError>({ error: r.failed, details: typeof r.status === "number" ? `upstream ${r.status}` : r.reason ? `${r.status}: ${r.reason}` : r.status }, 502);
 	return c.json(r);
 });

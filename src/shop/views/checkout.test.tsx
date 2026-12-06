@@ -279,6 +279,17 @@ describe("outfit, bag and checkout", () => {
 		expect(screen.queryByRole("button", { name: /page|more/i })).toBeNull();
 	});
 
+	it("a 429 RATE_LIMITED is handled like a 502: the same short message and Retry", async () => {
+		vi.mocked(api.getOutfit).mockRejectedValueOnce(new ApiRequestError(429, "RATE_LIMITED"));
+		actions.focusProduct(detail(2), "Black");
+		render(<StageShell />);
+		fireEvent.click(await screen.findByRole("button", { name: "Style it" }));
+		const alert = await screen.findByRole("alert");
+		expect(alert.getAttribute("data-outfit-error")).toBe("RATE_LIMITED");
+		expect(alert.textContent).toContain("The stylist couldn't put outfits together this time");
+		expect(within(alert).getByRole("button", { name: "Try again" })).toBeTruthy();
+	});
+
 	it("a 502 JEV_FAILED shows a short message and Retry, no outfits; Retry asks again", async () => {
 		vi.mocked(api.getOutfit).mockRejectedValueOnce(new ApiRequestError(502, "JEV_FAILED", "upstream 500"));
 		actions.focusProduct(detail(2), "Black");

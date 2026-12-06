@@ -105,7 +105,7 @@ BM25 over accent-stripped Vietnamese/English text (name weighted 10x), top 30 â†
 **Numbers (all in `docs/cv-metrics.md`).**
 - Blind judge (gpt-6.2-sol, 80 frozen bases, 240 outfits, 2 runs): wearability 4.13 [4.08, 4.19], defect incidence 25.0% [20.6, 29.2], colour 4.13, context 4.60, novelty 2.58; both pre-registered go floors met (wearability lower bound >= 3.70, defects upper bound <= 33.9%), judge agreement kappa 0.81.
 - Text vs photo for Jev (26 non-identical pilot pairs, blind, both orders): same wearability 4.24 vs 4.24, text preferred 32/52, and photos cost 5.3x ($0.0060 vs $0.0011 per request) and about 2x the latency, so Jev gets text only.
-- Latency: cold request median 3.47 s / p90 4.23 s on 20 random bases (on the 80-base holdout the split was about 1.9 s Jev + 1.7 s step 0, 5.5 Jev calls), cached 29 ms. Cost about $0.0011 per cold request, nothing when cached.
+- Latency: cold request median 3.47 s / p90 4.23 s on 20 random bases (on the 80-base holdout the split was about 1.9 s Jev + 1.7 s step 0, 5.5 Jev calls), cached 29 ms. Jev cost about $0.0011 per cold request (measured); step 0 adds one small gpt-6-luna call (about 700 tokens), not priced here because it ran on a ChatGPT login. Nothing when cached.
 - Reliability: 20/20 live requests, 3 labelled outfits each, 111/111 photo URLs load. A failure is an explicit error with Retry, never a made-up fallback outfit.
 
 **Honest limits to say before being asked.**

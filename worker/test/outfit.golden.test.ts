@@ -63,7 +63,7 @@ describe("graph outfits equal the Python reference (golden)", () => {
 		const bad: string[] = [];
 		for (const c of golden.cases) {
 			await env.DB.prepare("DELETE FROM outfit_cache").run();
-			const e = { ...env, OPENROUTER_API_KEY: "sk-or-test", OPENAI_API_KEY: "sk-test", JEV_IMAGES: c.images ? "1" : "0" };
+			const e = { ...env, OPENROUTER_API_KEY: "sk-or-test", OPENAI_API_KEY: "sk-test", JEV_IMAGES: c.images ? "1" : "0", OUTFIT_LIMITER: { limit: async () => ({ success: true }) } as RateLimit };
 			const res = await app.request(`/api/products/${c.base}/outfit?${query(c)}`, {}, e);
 			const label = `${c.base} ${query(c)}`;
 			if (res.status !== 200) {

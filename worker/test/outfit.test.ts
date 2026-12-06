@@ -9,7 +9,9 @@ import { resetDb } from "./helpers/db";
 const BRAIN = (env as unknown as { BRAIN_MODEL: string }).BRAIN_MODEL; // a wrangler.jsonc var
 const OR = "sk-or-test-key";
 const AI = "sk-openai-test-key";
-const E = { ...env, OPENROUTER_API_KEY: OR, OPENAI_API_KEY: AI, JEV_IMAGES: "0" };
+const open = { limit: async () => ({ success: true }) } as RateLimit; // the real binding would trip: the suite makes far more than 20 misses
+const shut = { limit: async () => ({ success: false }) } as RateLimit;
+const E = { ...env, OPENROUTER_API_KEY: OR, OPENAI_API_KEY: AI, JEV_IMAGES: "0", OUTFIT_LIMITER: open };
 const get = (id: number | string, qs = "", e: object = E) => app.request(`/api/products/${id}/outfit${qs}`, {}, e as typeof env);
 
 type Body = Record<string, any>;
@@ -100,6 +102,20 @@ describe("GET /api/products/:id/outfit", () => {
 		expect(await (await get(W_TOP)).json()).toEqual(first);
 		expect(f.mock.calls.length).toBe(calls);
 		expect(await cached()).toBe(1);
+	});
+
+	it("a miss over the rate limit is 429 RATE_LIMITED: no upstream call, nothing cached; a cache hit never asks the limiter", async () => {
+		const f = stub();
+		const res = await get(W_TOP, "", { ...E, OUTFIT_LIMITER: shut });
+		expect(res.status).toBe(429);
+		expect(await res.json()).toEqual({ error: "RATE_LIMITED" });
+		expect(f).not.toHaveBeenCalled();
+		expect(await cached()).toBe(0);
+		await get(W_TOP); // fill the cache
+		const limit = vi.fn(async () => ({ success: false }));
+		const hit = await get(W_TOP, "", { ...E, OUTFIT_LIMITER: { limit } });
+		expect(hit.status).toBe(200);
+		expect(limit).not.toHaveBeenCalled();
 	});
 
 	it("given styles skip step 0, keep their order and have their own cache entry", async () => {

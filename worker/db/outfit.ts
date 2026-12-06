@@ -87,7 +87,7 @@ function resolve(probs: Record<string, number>[], cos: Map<string, number>, repe
  * given labels) are 400s, `failed` a Jev or step-0 failure (no outfits, nothing cached).
  * `styles` = the 3 the voice brain chose; without them step 0 picks (UI tap). `origin` = the request's origin, for the local dev proxy of step 0.
  */
-export async function suggestOutfitGraph(env: Env, id: number, colour: string | undefined, ctx: Ctx, styles?: string[], origin = ""): Promise<Outfit | null | { invalid: string[] } | { invalidStyles: string[] } | Failed> {
+export async function suggestOutfitGraph(env: Env, id: number, colour: string | undefined, ctx: Ctx, styles?: string[], origin = ""): Promise<Outfit | null | { invalid: string[] } | { invalidStyles: string[] } | { limited: true } | Failed> {
 	const db = env.DB;
 	const t0 = Date.now();
 	const [loaded, poolRow] = await Promise.all([loadItems(db, [id]), db.prepare("SELECT pool FROM graph_pool WHERE base_id = ?").bind(id).first<{ pool: string }>()]);
@@ -104,6 +104,8 @@ export async function suggestOutfitGraph(env: Env, id: number, colour: string | 
 	const key = await contextKey(id, bc, ctx, styles ?? null, images);
 	const hit = await db.prepare("SELECT outfits FROM outfit_cache WHERE key = ?").bind(key).first<{ outfits: string }>();
 	if (hit) return JSON.parse(hit.outfits) as Outfit;
+	// A miss pays for step 0 and up to 6 Jev calls, and any changed parameter is a miss: cap it before the first upstream call (global key, like brain).
+	if (!(await env.OUTFIT_LIMITER.limit({ key: "outfit" })).success) return { limited: true };
 
 	let call: Failed["failed"] = "STYLE_FAILED";
 	let cost = 0;

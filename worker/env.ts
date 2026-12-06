@@ -3,6 +3,7 @@ export interface Env {
 	IMAGES: R2Bucket;
 	VOICE_LIMITER: RateLimit;
 	BRAIN_LIMITER: RateLimit;
+	OUTFIT_LIMITER: RateLimit;
 	// Secrets (.dev.vars locally, `wrangler secret put` in production)
 	OPENAI_API_KEY: string;
 	ADMIN_PASSWORD: string;
