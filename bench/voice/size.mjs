@@ -16,12 +16,12 @@ if (!process.env.SIZE_CHILD) {
 	process.exit(r.status ?? 1);
 }
 
-// src/i18n touches storage and document at import.
+// the voice modules touch storage and document at import.
 const noop = () => {};
 const storage = { getItem: () => null, setItem: noop, removeItem: noop };
 globalThis.localStorage = storage;
 globalThis.sessionStorage = storage;
-globalThis.document = { documentElement: { lang: "vi", setAttribute: noop }, querySelector: () => null, addEventListener: noop };
+globalThis.document = { documentElement: { lang: "en", setAttribute: noop }, querySelector: () => null, addEventListener: noop };
 globalThis.window = globalThis;
 globalThis.addEventListener = noop;
 globalThis.removeEventListener = noop;

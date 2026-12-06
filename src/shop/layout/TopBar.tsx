@@ -1,10 +1,9 @@
 import { animate, m, useReducedMotionConfig } from "motion/react";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { formatVnd } from "../../../shared/rules";
+import { formatUsd } from "../../../shared/rules";
 import { useCart } from "../../cart/store";
 import { useT } from "../../i18n";
-import { LangToggle } from "../../i18n/LangToggle";
 import { orbAnchor } from "../../stage/anchor";
 import { pill } from "./TypeLine";
 
@@ -52,12 +51,12 @@ function useFlight(bag: RefObject<HTMLButtonElement | null>) {
 	);
 }
 
-/** Wordmark, VI/EN and the bag pill (count tag + subtotal) that opens the bag sheet. */
+/** Wordmark and the bag pill (count tag + subtotal) that opens the bag sheet. */
 export function TopBar({ bagRef }: { bagRef: RefObject<HTMLButtonElement | null> }) {
 	const t = useT();
 	const flight = useFlight(bagRef);
 	const n = useCart((s) => s.lines.reduce((sum, l) => sum + l.qty, 0));
-	const total = formatVnd(useCart((s) => s.subtotal()));
+	const total = formatUsd(useCart((s) => s.subtotal()));
 	const open = useCart((s) => s.open);
 	return (
 		<header className="flex min-h-15 items-center justify-between gap-3 px-4 md:min-h-16 md:px-10">
@@ -69,7 +68,6 @@ export function TopBar({ bagRef }: { bagRef: RefObject<HTMLButtonElement | null>
 				{t("shop.brand")}
 			</p>
 			<div className="flex items-center gap-2">
-				<LangToggle />
 				<button ref={bagRef} type="button" aria-label={t("bag.pill", { n, total })} aria-haspopup="dialog" aria-expanded={open} onClick={() => useCart.getState().setOpen(true)} className={`${pill} pr-2`}>
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="size-5" aria-hidden="true">
 						<path d="M5 8h14l-1 12H6L5 8Z" />

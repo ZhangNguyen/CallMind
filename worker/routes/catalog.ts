@@ -14,9 +14,7 @@ catalog.get("/products", async (c) => {
 	return c.json(await listProducts(c.env, parsed.data));
 });
 
-const lang = (c: { req: { query(k: string): string | undefined } }) => (c.req.query("lang") === "en" ? "en" : "vi");
-
-// Same lang rule as /products: anything but vi/en is a 400.
+// Same lang rule as /products: `lang` is accepted for old clients, but only en; anything else is a 400.
 const validLang: MiddlewareHandler = async (c, next) => {
 	const r = ProductQuery.shape.lang.safeParse(c.req.query("lang"));
 	if (!r.success) return c.json<ApiError>({ error: "VALIDATION", details: r.error.issues }, 400);
@@ -27,18 +25,18 @@ catalog.use("/products/by-id/:id", validLang);
 catalog.use("/products/:slug", validLang);
 catalog.use("/products/:id/outfit", validLang);
 
-catalog.get("/categories", async (c) => c.json(await listCategories(c.env.DB, lang(c))));
+catalog.get("/categories", async (c) => c.json(await listCategories(c.env.DB)));
 
 const notFound = (c: Context) => c.json<ApiError>({ error: "NOT_FOUND" }, 404);
 
 catalog.get("/products/by-id/:id", async (c) => {
 	const id = c.req.param("id");
-	const p = /^\d+$/.test(id) ? await getProduct(c.env.DB, "id", Number(id), lang(c)) : null;
+	const p = /^\d+$/.test(id) ? await getProduct(c.env.DB, "id", Number(id)) : null;
 	return p ? c.json(p) : notFound(c);
 });
 
 catalog.get("/products/:slug", async (c) => {
-	const p = await getProduct(c.env.DB, "slug", c.req.param("slug"), lang(c));
+	const p = await getProduct(c.env.DB, "slug", c.req.param("slug"));
 	return p ? c.json(p) : notFound(c);
 });
 

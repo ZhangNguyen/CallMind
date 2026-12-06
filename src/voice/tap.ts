@@ -14,6 +14,11 @@ export const setTapSession = (s: TapSession | null) => {
 	session = s;
 };
 
+/** During a call, tells the stylist about a tap that did not go through a tool (the SCREEN NOW item already shows the result). A no-op without a call. */
+export function tellStylist(sentence: string): void {
+	if (session?.active()) session.sendText(`(customer tapped: ${sentence})`);
+}
+
 /**
  * Tap = say. During a call the tapped voice tool (resolved from buildTools()) runs through the logged wrapper and the model gets a note of what was tapped.
  * Without a call `direct` (the view's own action/api path) runs unchanged and nothing is logged.
@@ -30,7 +35,7 @@ export async function tap(name: string, args: Record<string, unknown>, sentence:
 	} finally {
 		setTapping(false);
 	}
-	s.sendText(`(khách chạm: ${sentence})`);
+	s.sendText(`(customer tapped: ${sentence})`);
 	if (typeof out !== "string") return out;
 	try {
 		return JSON.parse(out);

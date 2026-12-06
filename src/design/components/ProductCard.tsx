@@ -6,7 +6,7 @@ import {
 	type CSSProperties,
 } from "react";
 import type { ProductSummary } from "../../../shared/contracts";
-import { formatVnd } from "../../../shared/rules";
+import { formatUsd } from "../../../shared/rules";
 import { cx } from "../cx";
 import { NumberTag, tagColor } from "./NumberTag";
 import { Price } from "./Price";
@@ -81,7 +81,7 @@ export function ProductCard({
 		<button
 			{...rest}
 			type="button"
-			aria-label={copy.label(position, product.name, formatVnd(product.price))}
+			aria-label={copy.label(position, product.name, formatUsd(product.price))}
 			aria-describedby={notes.join(" ") || undefined}
 			aria-current={highlighted || undefined}
 			onClick={(e) => {

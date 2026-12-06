@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PHONE_RE } from "./rules";
+import { normPhone, PHONE_RE } from "./rules";
 
 const Gender = z.enum(["men", "women", "unisex"]);
 
@@ -9,7 +9,7 @@ export const ProductSummary = z.object({
 	name: z.string(),
 	category: z.string(),
 	gender: Gender,
-	price: z.number(),
+	price: z.number(), // US cents
 	image: z.string(),
 	colors: z.array(z.object({ name: z.string(), hex: z.string(), image: z.string() })),
 	sizes: z.array(z.string()),
@@ -64,14 +64,14 @@ export const ProductQuery = z.object({
 	gender: Gender.optional(),
 	color: z.string().optional(),
 	size: z.string().optional(),
-	min_price: z.coerce.number().optional(),
-	max_price: z.coerce.number().optional(),
+	min_price: z.coerce.number().optional(), // US cents
+	max_price: z.coerce.number().optional(), // US cents
 	occasion: z.string().optional(),
 	season: z.string().optional(),
 	style: z.enum(["casual", "smart", "formal"]).optional(), // formality 1 | 2 | 3
-	exclude_colors: z.string().optional(), // comma-separated colour names (vi or en)
+	exclude_colors: z.string().optional(), // comma-separated colour names
 	include_sold_out: z.enum(["0", "1"]).optional(), // "1": also list products with no stock at all (default hides them)
-	lang: z.enum(["vi", "en"]).optional(),
+	lang: z.enum(["en"]).optional(), // accepted for old clients; English is the only language (anything else is a 400)
 	sort: z.enum(["newest", "price_asc", "price_desc"]).optional(),
 	page: z.coerce.number().int().min(1).default(1),
 	limit: z.coerce.number().int().min(1).max(48).default(24),
@@ -80,7 +80,7 @@ export type ProductQuery = z.infer<typeof ProductQuery>;
 
 const Customer = z.object({
 	name: z.string().min(2).max(80),
-	phone: z.string().regex(PHONE_RE),
+	phone: z.string().transform(normPhone).pipe(z.string().regex(PHONE_RE)), // stored normalised, so lookup compares like with like
 	address: z.string().min(10).max(300),
 });
 
@@ -118,11 +118,11 @@ export const Order = z.object({
 			productName: z.string(),
 			color: z.string(),
 			size: z.string(),
-			unitPrice: z.number(),
+			unitPrice: z.number(), // US cents
 			qty: z.number(),
 		}),
 	),
-	subtotal: z.number(),
+	subtotal: z.number(), // US cents
 	shippingFee: z.number(),
 	total: z.number(),
 	channel: Channel,
@@ -182,7 +182,7 @@ export const AdminProductInput = z.object({
 	fitEn: Copy(300),
 	category: z.string().min(1), // categories.slug
 	gender: Gender,
-	price: z.number().int().min(0).max(1_000_000_000),
+	price: z.number().int().min(0).max(1_000_000_000), // US cents
 	occasions: z.array(z.enum(["di-lam", "di-choi", "du-tiec", "the-thao", "o-nha"])).default([]),
 	seasons: z.array(z.enum(["mua-he", "mua-dong", "quanh-nam"])).default([]),
 	role: z.enum(["top", "bottom", "dress", "outer", "other"]),

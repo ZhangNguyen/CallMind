@@ -5,7 +5,7 @@ import { useT } from "../../i18n";
 export const pill =
 	"focus-ring inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-paper/80 px-3.5 text-sm font-medium transition-colors duration-(--duration-fast) hover:bg-paper";
 
-/** Typed line, non-modal: the keyboard button opens an input + "Gửi". `T` opens it unless focus is in a field. */
+/** Typed line, non-modal: the keyboard button opens an input + "Send". `T` opens it unless focus is in a field. */
 export function TypeLine({ onSubmit }: { onSubmit: (text: string) => void }) {
 	const t = useT();
 	const id = useId();

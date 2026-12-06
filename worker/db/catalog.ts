@@ -14,8 +14,8 @@ const LETTERS = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL"];
 const sizeRank = (s: string) => (LETTERS.includes(s) ? LETTERS.indexOf(s) : Number.isFinite(Number(s)) ? 100 + Number(s) : 1e6);
 const bySize = (a: string, b: string) => sizeRank(a) - sizeRank(b) || a.localeCompare(b);
 
-// English text falls back to Vietnamese when the _en column is NULL or empty.
-export const loc = (en: boolean, col: string) => (en ? `COALESCE(NULLIF(${col}_en, ''), ${col})` : col);
+// The shop is English only: the _en column, falling back to the base column when it is NULL or empty (an admin draft).
+export const loc = (col: string) => `COALESCE(NULLIF(${col}_en, ''), ${col})`;
 
 const STYLE_FORMALITY = { casual: 1, smart: 2, formal: 3 };
 
@@ -54,7 +54,6 @@ export function parseTags(raw: string | null): { vi: string[]; en: string[] } {
 
 export async function listProducts(env: Env, q: ProductQuery): Promise<{ items: ProductSummary[]; total: number }> {
 	const db = env.DB;
-	const en = q.lang === "en";
 	const where = ["p.is_active = 1"];
 	const args: (string | number)[] = [];
 	const variantExists = (cond: string) => `EXISTS (SELECT 1 FROM variants v WHERE v.product_id = p.id AND ${cond})`;
@@ -73,7 +72,7 @@ export async function listProducts(env: Env, q: ProductQuery): Promise<{ items: 
 	if (q.include_sold_out !== "1") where.push(variantExists("v.stock > 0"));
 	const excluded = (q.exclude_colors ?? "").split(",").map(normalizeVi).filter(Boolean);
 	if (q.color || excluded.length) {
-		// SQLite can't strip accents, so resolve the params to the exact stored names (either language) first.
+		// SQLite can't strip accents, so resolve the params to the exact stored names first.
 		const { results } = await db.prepare("SELECT DISTINCT color, color_en FROM variants").all<{ color: string; color_en: string }>();
 		const resolve = (wants: string[]) => results.filter((r) => wants.includes(normalizeVi(r.color)) || wants.includes(normalizeVi(r.color_en))).map((r) => r.color);
 		if (q.color) {
@@ -86,7 +85,7 @@ export async function listProducts(env: Env, q: ProductQuery): Promise<{ items: 
 		if (out.length) (where.push(variantExists(`v.stock > 0 AND v.color NOT IN (${marks(out.length)})`)), args.push(...out));
 	}
 
-	const cols = `p.id, p.slug, ${loc(en, "p.name")} AS name, ${loc(en, "c.name")} AS category, p.gender, p.price`;
+	const cols = `p.id, p.slug, ${loc("p.name")} AS name, ${loc("c.name")} AS category, p.gender, p.price`;
 	const join = `JOIN categories c ON c.id = p.category_id`;
 	let rows: Row[];
 	let total: number;
@@ -112,7 +111,7 @@ export async function listProducts(env: Env, q: ProductQuery): Promise<{ items: 
 	const ids = rows.map((r) => r.id);
 	const [vs, imgs] = await db.batch([
 		db
-			.prepare(`SELECT product_id, color AS vi, ${loc(en, "color")} AS color, color_hex, size, stock FROM variants WHERE product_id IN (${marks(ids.length)}) ORDER BY id`)
+			.prepare(`SELECT product_id, color AS vi, ${loc("color")} AS color, color_hex, size, stock FROM variants WHERE product_id IN (${marks(ids.length)}) ORDER BY id`)
 			.bind(...ids),
 		db.prepare(`SELECT product_id, color, url FROM product_images WHERE product_id IN (${marks(ids.length)}) ORDER BY sort, id`).bind(...ids),
 	]);
@@ -122,7 +121,7 @@ export async function listProducts(env: Env, q: ProductQuery): Promise<{ items: 
 	const items = rows.map((r) => summarize(r, variants.filter((v) => v.product_id === r.id), images.filter((i) => i.product_id === r.id)));
 	if (!match) return { items, total };
 
-	// Jev reads Vietnamese and English text, so send both languages of the fields that describe the product.
+	// Jev reads the text that describes each product.
 	const { results: extra } = await db
 		.prepare(`SELECT id, name, name_en, description, material, fit, tags FROM products WHERE id IN (${marks(ids.length)})`)
 		.bind(...ids)
@@ -132,7 +131,7 @@ export async function listProducts(env: Env, q: ProductQuery): Promise<{ items: 
 		const x = extra.find((e) => e.id === it.id)!;
 		const tags = parseTags(x.tags);
 		const colors = variants.filter((v) => v.product_id === it.id);
-		const text = [x.name, x.name_en, `category: ${it.category}`, `colours: ${[...new Set(colors.map((v) => v.color))].join(", ")}`, x.material, x.fit, [...tags.vi, ...tags.en].join(", "), x.description?.slice(0, 200)].filter(Boolean).join(" | ");
+		const text = [x.name_en || x.name, `category: ${it.category}`, `colours: ${[...new Set(colors.map((v) => v.color))].join(", ")}`, x.material, x.fit, tags.en.join(", "), x.description?.slice(0, 200)].filter(Boolean).join(" | ");
 		const image = it.colors.find((c) => wantColor && normalizeVi(c.name) === wantColor)?.image ?? it.image;
 		return { id: it.id, text, image: image || undefined, it };
 	});
@@ -145,16 +144,15 @@ export async function listProducts(env: Env, q: ProductQuery): Promise<{ items: 
 
 type DetailRow = Row & { description: string | null; material: string | null; fit: string | null; occasions: string; seasons: string; formality: number; pattern: ProductDetail["pattern"] };
 
-export async function getProduct(db: D1Database, by: "slug" | "id", key: string | number, lang?: "vi" | "en"): Promise<ProductDetail | null> {
-	const en = lang === "en";
-		const mine = `product_id = (SELECT id FROM products WHERE is_active = 1 AND ${by} = ?)`;
+export async function getProduct(db: D1Database, by: "slug" | "id", key: string | number, ): Promise<ProductDetail | null> {
+	const mine = `product_id = (SELECT id FROM products WHERE is_active = 1 AND ${by} = ?)`;
 	const [prod, vs, imgs] = await db.batch([
 		db
 			.prepare(
-				`SELECT p.id, p.slug, ${loc(en, "p.name")} AS name, ${loc(en, "c.name")} AS category, p.gender, p.price, ${loc(en, "p.description")} AS description, ${loc(en, "p.material")} AS material, ${loc(en, "p.fit")} AS fit, p.occasions, p.seasons, p.formality, p.pattern FROM products p JOIN categories c ON c.id = p.category_id WHERE p.is_active = 1 AND p.${by} = ?`,
+				`SELECT p.id, p.slug, ${loc("p.name")} AS name, ${loc("c.name")} AS category, p.gender, p.price, ${loc("p.description")} AS description, ${loc("p.material")} AS material, ${loc("p.fit")} AS fit, p.occasions, p.seasons, p.formality, p.pattern FROM products p JOIN categories c ON c.id = p.category_id WHERE p.is_active = 1 AND p.${by} = ?`,
 			)
 			.bind(key),
-		db.prepare(`SELECT id, product_id, color AS vi, ${loc(en, "color")} AS color, color_hex, size, sku, stock FROM variants WHERE ${mine} ORDER BY id`).bind(key),
+		db.prepare(`SELECT id, product_id, color AS vi, ${loc("color")} AS color, color_hex, size, sku, stock FROM variants WHERE ${mine} ORDER BY id`).bind(key),
 		db.prepare(`SELECT product_id, color, url FROM product_images WHERE ${mine} ORDER BY sort, id`).bind(key),
 	]);
 	const r = prod.results[0] as DetailRow | undefined;
@@ -162,7 +160,7 @@ export async function getProduct(db: D1Database, by: "slug" | "id", key: string 
 	const variants = vs.results as (VariantRow & { id: number; sku: string })[];
 	const images = imgs.results as ImageRow[];
 	const { description, material, fit, occasions, seasons, formality, pattern, ...row } = r;
-	const name = new Map(variants.map((v) => [v.vi, v.color])); // image colours are stored in Vietnamese
+	const name = new Map(variants.map((v) => [v.vi, v.color])); // image colours use the base column, variants may show the _en name
 	return {
 		...summarize(row, variants, images),
 		formality,
@@ -177,7 +175,7 @@ export async function getProduct(db: D1Database, by: "slug" | "id", key: string 
 	};
 }
 
-export async function listCategories(db: D1Database, lang?: "vi" | "en"): Promise<{ slug: string; name: string }[]> {
-	const { results } = await db.prepare(`SELECT slug, ${loc(lang === "en", "name")} AS name FROM categories ORDER BY sort, id`).all<{ slug: string; name: string }>();
+export async function listCategories(db: D1Database): Promise<{ slug: string; name: string }[]> {
+	const { results } = await db.prepare(`SELECT slug, ${loc("name")} AS name FROM categories ORDER BY sort, id`).all<{ slug: string; name: string }>();
 	return results;
 }

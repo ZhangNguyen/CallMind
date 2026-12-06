@@ -1,7 +1,7 @@
 import { m } from "motion/react";
 import { useEffect } from "react";
 import type { Order } from "../../../shared/contracts";
-import { formatVnd } from "../../../shared/rules";
+import { formatUsd } from "../../../shared/rules";
 import { useT } from "../../i18n";
 import { DURATION } from "../../stage/motion";
 import { useStage } from "../stage/store";
@@ -20,7 +20,7 @@ export function Success({ order }: { order: Order }) {
 		>
 			<p className="font-medium text-success-ink">{t("success.placed")}</p>
 			<p className="max-w-full font-display text-[clamp(2.25rem,12vw,4.5rem)] leading-none font-black whitespace-nowrap text-accent [font-stretch:62%]">{order.code}</p>
-			<p className="mt-2 text-lg font-medium tabular-nums">{formatVnd(order.total)}</p>
+			<p className="mt-2 text-lg font-medium tabular-nums">{formatUsd(order.total)}</p>
 			<p className="text-sm text-muted">{order.customer.address}</p>
 			<p className="mt-3 text-sm">{t("success.hint", { code: order.code })}</p>
 		</m.section>

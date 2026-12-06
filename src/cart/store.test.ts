@@ -8,7 +8,7 @@ const load = async () => {
 };
 
 const line = (o: Partial<import("./store").CartLine> = {}) => ({
-	variantId: 1, productId: 1, slug: "a", name: "A", color: "Black", colorHex: "#000000", size: "M", unitPrice: 100000, qty: 1, image: "x.webp", ...o,
+	variantId: 1, productId: 1, slug: "a", name: "A", color: "Black", colorHex: "#000000", size: "M", unitPrice: 1000, qty: 1, image: "x.webp", ...o,
 });
 
 afterEach(() => {
@@ -49,9 +49,9 @@ describe("cart", () => {
 
 	it("subtotal sums lines", async () => {
 		const useCart = await load();
-		useCart.getState().add(line({ qty: 2, unitPrice: 100000 }));
-		useCart.getState().add(line({ variantId: 2, qty: 1, unitPrice: 50000 }));
-		expect(useCart.getState().subtotal()).toBe(250000);
+		useCart.getState().add(line({ qty: 2, unitPrice: 1000 }));
+		useCart.getState().add(line({ variantId: 2, qty: 1, unitPrice: 500 }));
+		expect(useCart.getState().subtotal()).toBe(2500);
 	});
 });
 
@@ -62,6 +62,6 @@ describe("api", () => {
 		const err = await api.getProduct("nope").catch((e) => e);
 		expect(err).toBeInstanceOf(ApiRequestError);
 		expect(err).toMatchObject({ status: 404, error: "NOT_FOUND" });
-		expect(String(fetchMock.mock.calls[0][0])).toContain("lang=vi");
+		expect(String(fetchMock.mock.calls[0][0])).toBe("/api/products/nope");
 	});
 });

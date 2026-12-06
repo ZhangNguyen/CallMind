@@ -1,4 +1,4 @@
-// Dev/showcase route. UI copy goes through t(); product fixtures stand in for catalog data (localized by the API later).
+// Dev/showcase route. UI copy goes through t(); product fixtures stand in for catalog data.
 import { AnimatePresence } from "motion/react";
 import { useEffect, useState, type ReactNode } from "react";
 import type { ProductSummary } from "../../shared/contracts";
@@ -7,13 +7,12 @@ import { useOrbAnchor } from "../stage/anchor";
 import { OrbStandIn } from "../stage/OrbStandIn";
 import { Materialise, Stage } from "../stage/Stage";
 import { useT } from "../i18n";
-import { LangToggle } from "../i18n/LangToggle";
 
 const product = (id: number, name: string, price: number, colors: [string, string, string][]): ProductSummary => ({
 	id,
 	slug: String(id),
 	name,
-	category: "Áo sơ mi",
+	category: "Shirt",
 	gender: "men",
 	price,
 	image: `/products/${id}-${colors[0][2]}.webp`,
@@ -22,9 +21,9 @@ const product = (id: number, name: string, price: number, colors: [string, strin
 	inStock: true,
 });
 const PRODUCTS = [
-	product(686564, "Áo sơ mi Oxford nam cổ button-down tay dài", 479000, [["trắng", "#F4F2EE", "white"], ["xanh", "#4A6FA5", "blue"], ["đen", "#1D1B1A", "black"]]),
-	product(656609, "Áo sơ mi nam super skinny cotton co giãn", 479000, [["trắng", "#F4F2EE", "white"], ["đen", "#1D1B1A", "black"]]),
-	product(443078, "Áo sơ mi nam cổ cutaway dễ ủi", 329000, [["trắng", "#F4F2EE", "white"], ["xanh nhạt", "#A9C7E8", "light-blue"]]),
+	product(686564, "Oxford button-down shirt", 4799, [["White", "#F4F2EE", "white"], ["Blue", "#4A6FA5", "blue"], ["Black", "#1D1B1A", "black"]]),
+	product(656609, "Super skinny stretch cotton shirt", 4799, [["White", "#F4F2EE", "white"], ["Black", "#1D1B1A", "black"]]),
+	product(443078, "Easy-iron cutaway collar shirt", 3299, [["White", "#F4F2EE", "white"], ["Light Blue", "#A9C7E8", "light-blue"]]),
 ];
 // The spool and every demo thread share the ink token.
 const THREAD = "var(--color-ink)";
@@ -126,7 +125,6 @@ export default function Styleguide() {
 			<main className="mx-auto max-w-5xl px-4 pt-8 pb-20 md:px-10">
 				<div className="flex flex-wrap items-start justify-between gap-4">
 					<h1 className="font-display text-4xl font-extrabold [font-stretch:62%]">{t("sg.title")}</h1>
-					<LangToggle />
 				</div>
 				<p className="mt-2 max-w-prose text-muted">{t("sg.lede")} <code className="whitespace-nowrap">?motion=reduce</code>.</p>
 
@@ -178,7 +176,7 @@ export default function Styleguide() {
 						<Badge tone="danger">{t("badge.out")}</Badge>
 					</div>
 					<div className="mt-4 flex flex-wrap items-center gap-6">
-						<Price value={479000} />
+						<Price value={4799} />
 						<Price value={1290000} size="lg" />
 						<NumberTag n={1} />
 						<NumberTag n={2} />

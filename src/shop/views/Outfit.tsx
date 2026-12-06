@@ -1,12 +1,12 @@
 import { useEffect, useId, useRef } from "react";
 import type { Outfit as OutfitData, ProductSummary } from "../../../shared/contracts";
-import { formatVnd } from "../../../shared/rules";
+import { formatUsd } from "../../../shared/rules";
 import { useCart } from "../../cart/store";
 import { Button, ProductCard } from "../../design";
 import { cx } from "../../design/cx";
 import { translate, useT } from "../../i18n";
 import { api, ApiRequestError } from "../../lib/api";
-import { tap } from "../../voice/tap";
+import { tap, tellStylist } from "../../voice/tap";
 import { Materialise } from "../../stage/Stage";
 import { announce } from "../layout/Announcer";
 import { actions } from "../stage/actions";
@@ -29,8 +29,12 @@ export async function loadOutfit(base: ProductSummary, color: string) {
 		if (!live()) return;
 		if (o.combos.length) actions.showOutfit(o);
 		else actions.outfitFailed("EMPTY");
+		// a tap does not go through a tool: during a call the stylist hears of it once the outfits (or the failure) are on screen
+		tellStylist(o.combos.length ? `Style it on ${base.name}, ${color}: the 3 outfits are on screen` : `Style it on ${base.name}, ${color}: nothing pairs well with it`);
 	} catch (e) {
-		if (live()) actions.outfitFailed(e instanceof ApiRequestError ? e.error : "NETWORK");
+		if (!live()) return;
+		actions.outfitFailed(e instanceof ApiRequestError ? e.error : "NETWORK");
+		tellStylist(`Style it on ${base.name}, ${color}: the outfits could not be put together`);
 	}
 }
 
@@ -40,7 +44,7 @@ async function pick(n: number, product: ProductSummary, color: string | undefine
 	const mine = ++pickSeq;
 	const current = () => mine === pickSeq && useStage.getState().outfit === outfit;
 	actions.highlight(n);
-	await tap("open_item", { position: n, color: null }, `số ${n}, ${product.name}`, async () => {
+	await tap("open_item", { position: n, color: null }, `number ${n}, ${product.name}`, async () => {
 		try {
 			const detail = await api.getProductById(product.id);
 			if (current()) actions.focusProduct(detail, color);
@@ -217,7 +221,7 @@ export function Outfit({ outfit, load, highlighted }: { outfit: OutfitData | nul
 							)}
 							<p className="mt-auto border-t border-line pt-3 text-sm text-muted">
 								{t("outfit.total")}{" "}
-								<span className="font-display text-xl font-extrabold text-ink tabular-nums [font-stretch:75%]">{formatVnd(combo.total)}</span>
+								<span className="font-display text-xl font-extrabold text-ink tabular-nums [font-stretch:75%]">{formatUsd(combo.total)}</span>
 							</p>
 						</li>
 					))}

@@ -1,5 +1,4 @@
 import type { Order, OrderInput, Outfit, ProductDetail, ProductQuery, ProductSummary } from "../../shared/contracts";
-import { useLang } from "../i18n";
 
 export class ApiRequestError extends Error {
 	status: number;
@@ -26,16 +25,16 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 	return body as T;
 }
 
-const lang = () => useLang.getState().lang;
+export type OutfitOptions = { color?: string; season?: string; occasion?: string; request?: string; requestRole?: string; keywords?: string[]; maxTotal?: number; styles?: string[] };
 
 export const api = {
-	listProducts: (q: ProductQuery) => request<{ items: ProductSummary[]; total: number }>(`/api/products?${qs({ ...q, lang: lang() })}`),
-	getProduct: (slug: string) => request<ProductDetail>(`/api/products/${encodeURIComponent(slug)}?${qs({ lang: lang() })}`),
-	getProductById: (id: number) => request<ProductDetail>(`/api/products/by-id/${id}?${qs({ lang: lang() })}`),
-	listCategories: () => request<{ slug: string; name: string }[]>(`/api/categories?${qs({ lang: lang() })}`),
-	/** Up to 3 outfits around a product in `color` (the one selected on screen). `styles`: exactly 3 labels (voice); omitted, the server picks them. */
-	getOutfit: (id: number, o: { color?: string; occasion?: string; maxTotal?: number; styles?: string[] } = {}) =>
-		request<Outfit>(`/api/products/${id}/outfit?${qs({ color: o.color, occasion: o.occasion, max_total: o.maxTotal, styles: o.styles?.join(","), lang: lang() })}`),
+	listProducts: (q: ProductQuery) => request<{ items: ProductSummary[]; total: number }>(`/api/products?${qs(q)}`),
+	getProduct: (slug: string) => request<ProductDetail>(`/api/products/${encodeURIComponent(slug)}`),
+	getProductById: (id: number) => request<ProductDetail>(`/api/products/by-id/${id}`),
+	listCategories: () => request<{ slug: string; name: string }[]>("/api/categories"),
+	/** Up to 3 outfits around a product in `color` (the one selected on screen). `styles`: exactly 3 labels (voice); omitted, the server picks them. `maxTotal` is US cents. */
+	getOutfit: (id: number, o: OutfitOptions = {}) =>
+		request<Outfit>(`/api/products/${id}/outfit?${qs({ color: o.color, season: o.season, occasion: o.occasion, request: o.request, request_role: o.requestRole, keywords: o.keywords?.join(","), max_total: o.maxTotal, styles: o.styles?.join(",") })}`),
 	createOrder: (input: OrderInput) =>
 		request<{ code: string; total: number }>("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) }),
 	getOrder: (code: string, phone: string) => request<Order>(`/api/orders/${encodeURIComponent(code)}?${qs({ phone })}`),

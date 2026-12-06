@@ -1,31 +1,29 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { ProductSummary } from "../../../shared/contracts";
-import { useLang } from "../../i18n";
 import { actions } from "./actions";
 import { shownCards, useStage } from "./store";
 
 const product = (id: number, o: Partial<ProductSummary> = {}): ProductSummary => ({
 	id, slug: `p${id}`, name: `P${id}`, category: "ao-thun", gender: "unisex", price: 1, image: `default${id}.webp`,
-	colors: [{ name: "Đen", hex: "#000", image: `black${id}.webp` }, { name: "Trắng", hex: "#fff", image: `white${id}.webp` }],
+	colors: [{ name: "Black", hex: "#000", image: `black${id}.webp` }, { name: "White", hex: "#fff", image: `white${id}.webp` }],
 	sizes: ["M"], inStock: true, ...o,
 });
 const items = (n: number) => Array.from({ length: n }, (_, i) => product(i + 1));
 const detail = (id = 1) => ({ ...product(id), description: "", material: "", fit: "", occasions: [], seasons: [], formality: 1 as const, pattern: "plain" as const, images: [], variants: [] });
 
 beforeEach(() => {
-	useLang.setState({ lang: "vi" });
 	actions.resetStage();
 });
 
 describe("stage actions", () => {
 	it("showResults keeps everything, shows 3 and uses the image of the matched colour", () => {
-		actions.showResults(items(9), { color: "den", word: "áo" });
+		actions.showResults(items(9), { color: "black", word: "shirt" });
 		const s = useStage.getState();
 		expect(s.view).toBe("results");
 		expect(s.results?.items).toHaveLength(9);
 		expect(s.results?.page).toBe(0);
 		expect(s.results?.images[1]).toBe("black1.webp");
-		actions.showResults(items(2), { color: "Hồng", word: "x" });
+		actions.showResults(items(2), { color: "Pink", word: "x" });
 		expect(useStage.getState().results?.images[1]).toBe("default1.webp");
 	});
 
@@ -158,33 +156,33 @@ describe("stage actions", () => {
 	});
 
 	it("showResults stores the search and history snapshots carry it", () => {
-		actions.showResults(items(3), { word: "x", search: { query: "áo", gender: "men" } });
-		expect(useStage.getState().results?.search).toEqual({ query: "áo", gender: "men" });
+		actions.showResults(items(3), { word: "x", search: { query: "shirt", gender: "men" } });
+		expect(useStage.getState().results?.search).toEqual({ query: "shirt", gender: "men" });
 		actions.focusProduct(detail(1));
 		actions.back();
-		expect(useStage.getState().results?.search?.query).toBe("áo");
+		expect(useStage.getState().results?.search?.query).toBe("shirt");
 	});
 
 	it("setColor with an unknown colour returns the available names", () => {
 		actions.focusProduct(detail());
-		expect(actions.setColor("Hồng")).toEqual(["Đen", "Trắng"]);
-		expect(useStage.getState().focus?.color).toBe("Đen");
-		expect(actions.setColor("trang")).toBe(true);
-		expect(useStage.getState().focus?.color).toBe("Trắng");
+		expect(actions.setColor("Pink")).toEqual(["Black", "White"]);
+		expect(useStage.getState().focus?.color).toBe("Black");
+		expect(actions.setColor("white")).toBe(true);
+		expect(useStage.getState().focus?.color).toBe("White");
 	});
 
 	it("an outfit being built shows no cards, fails into an error and is never a screen to go back to", () => {
-		actions.focusProduct(detail(1), "Trắng");
-		actions.outfitLoading(product(1), "Trắng");
+		actions.focusProduct(detail(1), "White");
+		actions.outfitLoading(product(1), "White");
 		let s = useStage.getState();
 		expect(s.view).toBe("outfit");
-		expect(s.outfitLoad).toEqual({ base: product(1), color: "Trắng", error: null });
+		expect(s.outfitLoad).toEqual({ base: product(1), color: "White", error: null });
 		expect(shownCards(s)).toEqual([]);
 		expect(actions.highlight(1)).toBe(false);
 		expect(actions.outfitFailed("STYLE_FAILED")).toBe(true);
 		expect(useStage.getState().outfitLoad?.error).toBe("STYLE_FAILED");
-		actions.outfitLoading(product(1), "Trắng"); // retry
-		const outfit = { base: product(1), color: "Trắng", styles: ["A", "B", "C"], combos: [1, 2, 3].map((i) => ({ items: [{ product: product(i + 1), color: "Đen", role: "bottom" as const }], total: 2, style: "A", reason: "A" })) };
+		actions.outfitLoading(product(1), "White"); // retry
+		const outfit = { base: product(1), color: "White", styles: ["A", "B", "C"], combos: [1, 2, 3].map((i) => ({ items: [{ product: product(i + 1), color: "Black", role: "bottom" as const }], total: 2, style: "A", reason: "A" })) };
 		actions.showOutfit(outfit);
 		s = useStage.getState();
 		expect(s.outfitLoad).toBeNull();
@@ -200,24 +198,24 @@ describe("stage actions", () => {
 		actions.showResults(items(1), { word: "x".repeat(30) });
 		expect(word()).toBe("x".repeat(24));
 		actions.focusProduct(detail());
-		expect(word()).toBe("Đen");
-		actions.focusProduct(detail(), "Trắng", "L");
+		expect(word()).toBe("Black");
+		actions.focusProduct(detail(), "White", "L");
 		expect(word()).toBe("Size L?");
-		actions.setColor("Đen");
-		expect(word()).toBe("Màu Đen");
-		const outfit = { base: product(1), color: "Đen", styles: [], combos: [] };
+		actions.setColor("Black");
+		expect(word()).toBe("Black");
+		const outfit = { base: product(1), color: "Black", styles: [], combos: [] };
 		actions.showOutfit(outfit);
-		expect(word()).toBe("Phối đồ");
-		actions.showOutfit(outfit, "Đi làm");
-		expect(word()).toBe("Đi làm");
+		expect(word()).toBe("Outfit");
+		actions.showOutfit(outfit, "Work");
+		expect(word()).toBe("Work");
 		actions.openCheckout({});
 		expect(useStage.getState().view).toBe("checkout");
-		expect(word()).toBe("Đặt hàng");
+		expect(word()).toBe("Checkout");
 		const order = { code: "CM123" } as never;
 		actions.showOrder(order, "success");
-		expect(word()).toBe("Cảm ơn!");
+		expect(word()).toBe("Thank you!");
 		actions.showOrder(order, "lookup");
-		expect(word()).toBe("Đơn CM123");
+		expect(word()).toBe("Order CM123");
 		actions.resetStage();
 		expect(word()).toBe("");
 		expect(useStage.getState().view).toBe("welcome");

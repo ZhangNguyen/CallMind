@@ -27,9 +27,9 @@ describe("base controls", () => {
 	});
 
 	it("Input shows error text linked by aria-describedby", () => {
-		render(<Input label="Số điện thoại" error="Nhập đủ 10 chữ số" />);
-		const input = screen.getByLabelText("Số điện thoại");
-		const error = screen.getByText("Nhập đủ 10 chữ số");
+		render(<Input label="Phone number" error="Enter all 10 digits" />);
+		const input = screen.getByLabelText("Phone number");
+		const error = screen.getByText("Enter all 10 digits");
 		expect(input.getAttribute("aria-invalid")).toBe("true");
 		expect(error.id).not.toBe("");
 		expect(input.getAttribute("aria-describedby")).toContain(error.id);
@@ -64,8 +64,8 @@ describe("base controls", () => {
 	});
 
 	it("Badge renders tone", () => {
-		render(<Badge tone="danger">Hết hàng</Badge>);
-		const badge = screen.getByText("Hết hàng");
+		render(<Badge tone="danger">Sold out</Badge>);
+		const badge = screen.getByText("Sold out");
 		expect(badge.getAttribute("data-tone")).toBe("danger");
 		expect(badge.className).toContain("bg-danger-soft");
 	});

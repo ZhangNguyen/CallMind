@@ -37,7 +37,7 @@ export function Dock({ onType, suggestion = "", end }: DockProps) {
 					<>
 						<audio ref={audio} autoPlay />
 						<button type="button" className="focus-ring min-h-11 rounded-full bg-paper/80 px-3.5 text-sm font-medium" onClick={() => (live ? endCall() : audio.current && void startCall({ audioElement: audio.current }))}>
-							{live ? "Dừng gọi" : "Gọi thử"}
+							{live ? "End call" : "Try a call"}
 						</button>
 					</>
 				)}

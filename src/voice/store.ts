@@ -8,7 +8,7 @@ export interface VoiceState {
 	error: string | null;
 	callId: string | null;
 	muted: boolean;
-	/** Tap notes stay here as user lines starting with "(khách chạm:"; captions skip them, the admin shows them. */
+	/** Tap notes stay here as user lines starting with "(customer tapped:"; captions skip them, the admin shows them. */
 	transcript: TranscriptEntry[];
 	/** Data only: sent on hang-up and shown in the admin, never rendered in the shop. */
 	toolLog: ToolLogEntry[];

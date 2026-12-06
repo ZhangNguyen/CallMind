@@ -7,27 +7,27 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ProductSummary } from "../../../shared/contracts";
-import { formatVnd } from "../../../shared/rules";
+import { formatUsd } from "../../../shared/rules";
 import { ColorChips, NumberTag, ProductCard, SizeStock } from "..";
 import { CROSSFADE_FALLBACK_MS } from "./ProductCard";
 
 const sizeCopy = {
-	out: "hết",
-	low: "chỉ còn 1",
-	left: (n: number) => `còn ${n}`,
-	asked: "Stylist gợi ý size này",
+	out: "sold out",
+	low: "only 1 left",
+	left: (n: number) => `${n} left`,
+	asked: "The stylist is asking about this size",
 };
 const cardCopy = {
 	label: (n: number, name: string, price: string) =>
-		`Mẫu ${n}: ${name}, ${price}`,
+		`Item ${n}: ${name}, ${price}`,
 };
 const product: ProductSummary = {
 	id: 656609,
-	slug: "ao-so-mi-super-skinny",
-	name: "Áo sơ mi super skinny",
+	slug: "super-skinny-shirt",
+	name: "Super skinny shirt",
 	category: "shirts",
 	gender: "men",
-	price: 479000,
+	price: 4799,
 	image: "/img/656609-white.jpg",
 	colors: [],
 	sizes: ["S", "M", "L"],
@@ -51,22 +51,22 @@ describe("commerce components", () => {
 			/>,
 		);
 		const s = screen.getByRole("button", {
-			name: "S, hết",
+			name: "S, sold out",
 		}) as HTMLButtonElement;
 		const m = screen.getByRole("button", {
-			name: "M, chỉ còn 1",
+			name: "M, only 1 left",
 		}) as HTMLButtonElement;
 		const l = screen.getByRole("button", {
-			name: "L, còn 10",
+			name: "L, 10 left",
 		}) as HTMLButtonElement;
 		expect(s.disabled).toBe(true);
 		expect(s.innerHTML).toContain("line-through");
-		expect(s.outerHTML).not.toContain("opacity"); // "hết" keeps AA contrast
-		expect(screen.getByText("hết").className).toContain("text-muted");
+		expect(s.outerHTML).not.toContain("opacity"); // "sold out" keeps AA contrast
+		expect(screen.getByText("sold out").className).toContain("text-muted");
 		expect(m.disabled).toBe(false);
-		const low = screen.getByText("chỉ còn 1");
+		const low = screen.getByText("only 1 left");
 		expect(low.className).toContain("text-warning");
-		expect(l.textContent).toContain("còn 10");
+		expect(l.textContent).toContain("10 left");
 		fireEvent.click(l);
 		expect(onPick).toHaveBeenCalledWith("L");
 	});
@@ -93,7 +93,7 @@ describe("commerce components", () => {
 		const note = document.getElementById(
 			l.getAttribute("aria-describedby") ?? "",
 		);
-		expect(note?.textContent).toBe("Stylist gợi ý size này");
+		expect(note?.textContent).toBe("The stylist is asking about this size");
 		expect(m.hasAttribute("aria-describedby")).toBe(false);
 	});
 
@@ -112,7 +112,7 @@ describe("commerce components", () => {
 		expect(l.className).toContain("ring-offset-ink");
 	});
 
-	it("ProductCard renders price via formatVnd, the number tag and aria-current when highlighted", () => {
+	it("ProductCard renders price via formatUsd, the number tag and aria-current when highlighted", () => {
 		render(
 			<ProductCard
 				copy={cardCopy}
@@ -121,9 +121,9 @@ describe("commerce components", () => {
 				highlighted
 			/>,
 		);
-		const price = formatVnd(479000);
+		const price = formatUsd(4799);
 		const card = screen.getByRole("button", {
-			name: `Mẫu 2: Áo sơ mi super skinny, ${price}`,
+			name: `Item 2: Super skinny shirt, ${price}`,
 		});
 		expect(card.textContent).toContain(price);
 		expect(card.getAttribute("aria-current")).toBe("true");
@@ -143,18 +143,18 @@ describe("commerce components", () => {
 				copy={cardCopy}
 				product={product}
 				position={1}
-				badge="Stylist gợi ý"
-				reason="Hợp với quần tây"
+				badge="Stylist's pick"
+				reason="Goes with trousers"
 				aria-label="override"
 				type="submit"
 			/>,
 		);
-		const card = screen.getByRole("button", { name: /^Mẫu 1:/ });
+		const card = screen.getByRole("button", { name: /^Item 1:/ });
 		expect(card.getAttribute("type")).toBe("button");
 		const ids = (card.getAttribute("aria-describedby") ?? "").split(" ");
 		expect(ids.map((id) => document.getElementById(id)?.textContent)).toEqual([
-			"Stylist gợi ý",
-			"Hợp với quần tây",
+			"Stylist's pick",
+			"Goes with trousers",
 		]);
 	});
 
@@ -257,25 +257,25 @@ describe("commerce components", () => {
 		const onPick = vi.fn();
 		render(
 			<ColorChips
-				aria-label="Màu"
+				aria-label="Colour"
 				colors={[
-					{ name: "trắng", hex: "#F4F4F2" },
-					{ name: "đen", hex: "#1B1B1B" },
+					{ name: "white", hex: "#F4F4F2" },
+					{ name: "black", hex: "#1B1B1B" },
 				]}
-				value="trắng"
+				value="white"
 				onPick={onPick}
 			/>,
 		);
-		expect(screen.getByRole("group", { name: "Màu" })).toBeTruthy();
+		expect(screen.getByRole("group", { name: "Colour" })).toBeTruthy();
 		expect(
 			screen
-				.getByRole("button", { name: "trắng" })
+				.getByRole("button", { name: "white" })
 				.getAttribute("aria-pressed"),
 		).toBe("true");
-		const black = screen.getByRole("button", { name: "đen" });
+		const black = screen.getByRole("button", { name: "black" });
 		expect(black.getAttribute("aria-pressed")).toBe("false");
 		fireEvent.click(black);
-		expect(onPick).toHaveBeenCalledWith("đen");
+		expect(onPick).toHaveBeenCalledWith("black");
 	});
 
 	it("NumberTag uses ink text on coral and saffron, white on cobalt", () => {

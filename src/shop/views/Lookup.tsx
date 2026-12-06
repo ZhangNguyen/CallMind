@@ -2,7 +2,7 @@ import { m } from "motion/react";
 import { useEffect, useState, type FormEvent } from "react";
 import { useParams } from "react-router";
 import type { Order } from "../../../shared/contracts";
-import { formatVnd } from "../../../shared/rules";
+import { formatUsd } from "../../../shared/rules";
 import { Badge, Button, Input, Price } from "../../design";
 import { useT } from "../../i18n";
 import { api, ApiRequestError } from "../../lib/api";
@@ -89,7 +89,7 @@ function Card({ order }: { order: Order }) {
 							{l.productName}
 							<span className="block text-muted">{t("bag.line", { color: l.color, size: l.size, qty: l.qty })}</span>
 						</span>
-						<span className="tabular-nums">{formatVnd(l.unitPrice * l.qty)}</span>
+						<span className="tabular-nums">{formatUsd(l.unitPrice * l.qty)}</span>
 					</li>
 				))}
 			</ul>

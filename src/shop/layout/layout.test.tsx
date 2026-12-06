@@ -13,12 +13,12 @@ vi.mock("../../lib/api", () => ({ api: { listProducts: vi.fn() } }));
 const shirt: ProductSummary = {
 	id: 1,
 	slug: "ao-1",
-	name: "Áo sơ mi trắng",
-	category: "Áo sơ mi",
+	name: "White shirt",
+	category: "Shirt",
 	gender: "men",
-	price: 479000,
+	price: 4790,
 	image: "/products/1.webp",
-	colors: [{ name: "trắng", hex: "#F4F2EE", image: "/products/1.webp" }],
+	colors: [{ name: "White", hex: "#F4F2EE", image: "/products/1.webp" }],
 	sizes: ["M"],
 	inStock: true,
 };
@@ -33,27 +33,27 @@ afterEach(() => {
 	vi.clearAllMocks();
 });
 
-const bagPill = () => screen.getByRole("button", { name: /^Túi:/ });
+const bagPill = () => screen.getByRole("button", { name: /^Bag:/ });
 
 describe("stage shell", () => {
 	it("bag pill shows count and subtotal and opens the bag sheet", () => {
 		useCart.setState({
-			lines: [{ variantId: 9, productId: 1, slug: "ao-1", name: "Áo sơ mi trắng", color: "trắng", colorHex: "#fff", size: "M", unitPrice: 479000, qty: 2, image: "/p.webp" }],
+			lines: [{ variantId: 9, productId: 1, slug: "ao-1", name: "White shirt", color: "White", colorHex: "#fff", size: "M", unitPrice: 4790, qty: 2, image: "/p.webp" }],
 		});
 		render(<StageShell />);
 		const pill = bagPill();
 		expect(pill.textContent).toContain("2");
-		expect(pill.textContent).toContain("958.000₫");
-		expect(pill.getAttribute("aria-label")).toContain("958.000₫");
+		expect(pill.textContent).toContain("$95.80");
+		expect(pill.getAttribute("aria-label")).toContain("$95.80");
 		fireEvent.click(pill);
-		const sheet = screen.getByRole("dialog", { name: "Túi của bạn" });
-		expect(sheet.textContent).toContain("Áo sơ mi trắng");
+		const sheet = screen.getByRole("dialog", { name: "Your bag" });
+		expect(sheet.textContent).toContain("White shirt");
 	});
 
 	it("bag sheet traps focus and Esc closes it and returns focus to the bag pill", () => {
 		render(<StageShell />);
 		fireEvent.click(bagPill());
-		const close = screen.getByRole("button", { name: "Đóng túi" });
+		const close = screen.getByRole("button", { name: "Close bag" });
 		expect(document.activeElement).toBe(close);
 		// the close button is the sheet's only focusable (first and last): Tab either way must be held inside.
 		// fireEvent returns false when the handler called preventDefault (jsdom does not move focus on Tab itself).
@@ -73,40 +73,40 @@ describe("stage shell", () => {
 				<StageShell />
 			</>,
 		);
-		const typeBtn = screen.getByRole("button", { name: "Gõ thay vì nói" });
+		const typeBtn = screen.getByRole("button", { name: "Type instead of speaking" });
 		fireEvent.keyDown(document.body, { key: "t" });
-		const input = screen.getByRole("textbox", { name: "Gõ thay vì nói" });
+		const input = screen.getByRole("textbox", { name: "Type instead of speaking" });
 		expect(document.activeElement).toBe(input);
 		fireEvent.keyDown(input, { key: "Escape" });
-		expect(screen.queryByRole("textbox", { name: "Gõ thay vì nói" })).toBeNull();
+		expect(screen.queryByRole("textbox", { name: "Type instead of speaking" })).toBeNull();
 		expect(document.activeElement).toBe(typeBtn);
 
 		const other = screen.getByRole("textbox", { name: "other" });
 		other.focus();
 		fireEvent.keyDown(other, { key: "t" });
-		expect(screen.queryByRole("textbox", { name: "Gõ thay vì nói" })).toBeNull();
+		expect(screen.queryByRole("textbox", { name: "Type instead of speaking" })).toBeNull();
 	});
 
 	it("typed line submits the text and calls listProducts with q", async () => {
 		vi.mocked(api.listProducts).mockResolvedValue({ items: [shirt], total: 1 });
 		render(<StageShell />);
-		fireEvent.click(screen.getByRole("button", { name: "Gõ thay vì nói" }));
-		fireEvent.change(screen.getByRole("textbox", { name: "Gõ thay vì nói" }), { target: { value: " áo trắng " } });
-		fireEvent.click(screen.getByRole("button", { name: "Gửi" }));
-		expect(api.listProducts).toHaveBeenCalledWith(expect.objectContaining({ q: "áo trắng" }));
+		fireEvent.click(screen.getByRole("button", { name: "Type instead of speaking" }));
+		fireEvent.change(screen.getByRole("textbox", { name: "Type instead of speaking" }), { target: { value: " white shirt " } });
+		fireEvent.click(screen.getByRole("button", { name: "Send" }));
+		expect(api.listProducts).toHaveBeenCalledWith(expect.objectContaining({ q: "white shirt" }));
 		await waitFor(() => expect(useStage.getState().view).toBe("results"));
-		expect(useStage.getState().word).toBe("áo trắng");
+		expect(useStage.getState().word).toBe("white shirt");
 		expect(useStage.getState().results?.items).toEqual([shirt]);
 	});
 
 	it("typed search failure is announced politely", async () => {
 		vi.mocked(api.listProducts).mockRejectedValue(new Error("offline"));
 		const { container } = render(<StageShell />);
-		fireEvent.click(screen.getByRole("button", { name: "Gõ thay vì nói" }));
-		fireEvent.change(screen.getByRole("textbox", { name: "Gõ thay vì nói" }), { target: { value: "áo" } });
-		fireEvent.click(screen.getByRole("button", { name: "Gửi" }));
+		fireEvent.click(screen.getByRole("button", { name: "Type instead of speaking" }));
+		fireEvent.change(screen.getByRole("textbox", { name: "Type instead of speaking" }), { target: { value: "shirt" } });
+		fireEvent.click(screen.getByRole("button", { name: "Send" }));
 		const region = container.ownerDocument.querySelector('[aria-live="polite"]')!;
-		await waitFor(() => expect(region.textContent).toContain("Không tải được kết quả. Kiểm tra kết nối rồi gửi lại."));
+		await waitFor(() => expect(region.textContent).toContain("Couldn't load results. Check your connection and send again."));
 		expect(useStage.getState().view).toBe("welcome");
 	});
 
@@ -121,15 +121,15 @@ describe("stage shell", () => {
 	});
 
 	it("set word is aria-hidden and shows useStage.word", () => {
-		useStage.setState({ word: "Áo trắng" });
+		useStage.setState({ word: "White shirt" });
 		render(<SetWord />);
-		expect(screen.getByText("Áo trắng").closest('[aria-hidden="true"]')).not.toBeNull();
+		expect(screen.getByText("White shirt").closest('[aria-hidden="true"]')).not.toBeNull();
 	});
 
 	it("no tool panel is rendered in the shop", () => {
 		const { container } = render(<StageShell />);
 		expect(screen.queryByRole("log")).toBeNull();
 		expect(screen.queryByRole("complementary")).toBeNull();
-		expect(container.textContent).not.toMatch(/tool|công cụ|stylist đang làm|search_products/i);
+		expect(container.textContent).not.toMatch(/tool|search_products/i);
 	});
 });

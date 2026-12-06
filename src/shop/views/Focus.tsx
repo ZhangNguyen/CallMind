@@ -45,7 +45,7 @@ export function Focus({ focus, fromCard }: { focus: NonNullable<StageState["focu
 	function add() {
 		if (!chosen) return;
 		announce(t("focus.added", { name: product.name, color, size: chosen.size }));
-		void tap("add_to_cart", { position: null, color, size: chosen.size, qty: 1 }, `thêm vào giỏ ${product.name}, màu ${color}, size ${chosen.size}`, () => {
+		void tap("add_to_cart", { position: null, color, size: chosen.size, qty: 1 }, `added ${product.name}, ${color}, size ${chosen.size} to the bag`, () => {
 			useCart.getState().add({
 				variantId: chosen.id,
 				productId: product.id,
@@ -64,7 +64,7 @@ export function Focus({ focus, fromCard }: { focus: NonNullable<StageState["focu
 		});
 	}
 
-	const pickColor = (c: string) => void tap("change_color", { position: null, color: c }, `màu ${c}`, () => actions.setColor(c));
+	const pickColor = (c: string) => void tap("change_color", { position: null, color: c }, `colour ${c}`, () => actions.setColor(c));
 	const pickSize = (s: string) => {
 		setSize(s);
 		void tap("check_stock", { position: null, color, size: s }, `size ${s}`, () => {});

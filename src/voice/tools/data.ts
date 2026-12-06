@@ -1,67 +1,58 @@
 import { tool } from "@openai/agents/realtime";
 import { z } from "zod";
 import type { ProductDetail } from "../../../shared/contracts";
-import { cleanColor, colorEn, resolveColor, resolveShopColor } from "../../../shared/colors";
-import { normalizeVi } from "../../../shared/rules";
+import { cleanColor, resolveColor } from "../../../shared/colors";
+import { normalizeVi, normPhone } from "../../../shared/rules";
+import { STYLES, STYLE_UNION } from "../../../shared/styles";
 import { useCart } from "../../cart/store";
-import { useLang, type Lang } from "../../i18n";
 import { api, ApiRequestError } from "../../lib/api";
 import { actions } from "../../shop/stage/actions";
 import { useStage, type SearchParams } from "../../shop/stage/store";
 import { itemAt, onScreenNow } from "../screen";
 import { useVoice } from "../store";
-import { isTapping, logged, say, ToolError } from "../toolLog";
+import { cents, dollars, isTapping, logged, ToolError } from "../toolLog";
 
-export { say };
-
-const CATEGORIES = ["quan", "vay-dam", "ao-thun", "ao-so-mi", "ao-khoac", "ao-len", "jumpsuit", "do-ngu", "do-boi", "legging"] as const;
+const CATEGORIES = [
+	"trousers", "sweater", "blouse", "skirt", "top", "t-shirt", "dress", "shirt", "shorts", "vest-top", "jacket", "blazer", "cardigan", "hoodie", "bodysuit",
+	"leggings-tights", "coat", "polo-shirt", "jumpsuit-playsuit", "outdoor-waistcoat", "tailored-waistcoat",
+] as const;
 
 // Strict tool schemas need every key present, so optional params are nullable and null means "not given".
 export const opt = <T>(v: T | null | undefined) => v ?? undefined;
 export const same = (a: string, b: string) => normalizeVi(a) === normalizeVi(b);
+/** Dollars the customer said (nullable tool param) to US cents, undefined when not given. */
+const toCents = (usd: number | null | undefined) => (usd === null || usd === undefined ? undefined : cents(usd));
 
-/** A colour for the customer's ears: its English name when the reply language is English (the data keeps Vietnamese names). */
-export const colorLabel = (vi: string) => (useLang.getState().lang === "en" ? colorEn(vi) : vi);
-/** `{ colorEn }` next to a Vietnamese colour in a tool result, only when the reply language is English. */
-export const colorEnOf = (vi: string) => (useLang.getState().lang === "en" ? { colorEn: colorEn(vi) } : {});
-
-/** The sentence for a colour that is not available: lists what there is, in the reply language. `many` = about loaded results, not one product. */
+/** The sentence for a colour that is not available: lists what there is. `many` = about loaded results, not one product. */
 export function unknownColor(said: string, available: string[], many = false): ToolError {
-	const names = available.map(colorLabel).join(", ");
+	const names = available.join(", ");
 	const named = cleanColor(said) || said;
-	return new ToolError(
-		many
-			? say(undefined, `Trong các kết quả đang có không món nào có màu ${named}. Các màu có: ${names}.`, `None of the loaded results come in ${named}. Available colours: ${names}.`)
-			: say(undefined, `Sản phẩm này không có màu ${named}. Các màu có: ${names}.`, `This product does not come in ${named}. Available colours: ${names}.`),
-	);
+	return new ToolError(many ? `None of the loaded results come in ${named}. Available colours: ${names}.` : `This product does not come in ${named}. Available colours: ${names}.`);
 }
 // "any" = the customer said it does not matter; null = not known yet, so the search is refused until the voice asks.
 // No "unisex": the catalogue has none, so the model picking it always found nothing.
 const genderParam = z
 	.enum(["men", "women", "any"])
 	.nullable()
-	.describe('Who it is for, from anything the customer said in this call ("nữ" earlier still counts). "any" only if they said it does not matter. null = not known: the tool refuses and you ask.');
+	.describe('Who it is for, from anything the customer said in this call. "any" only if they said it does not matter. null = not known: the tool refuses and you ask.');
 const genderOf = (g: "men" | "women" | "any" | null) => (g === "any" ? undefined : opt(g));
 // Not an error: a question for the voice to ask.
-const askGender = (lang: Lang | null | undefined) => ({
-	ask: say(lang, "Anh/chị tìm cho nam hay nữ ạ?", "Is this for men or women?"),
-});
-const occasionParam = z.enum(["di-lam", "di-choi", "du-tiec", "the-thao", "o-nha"]).nullable().describe("work, casual outing, party, sport, at home.");
+const askGender = () => ({ ask: "Is this for men or women?" });
 
 /** Turns an API failure into a sentence the AI can say. */
-export function fail(e: unknown, lang: Lang | null | undefined, notFound: [string, string]): never {
+export function fail(e: unknown, notFound: string): never {
 	if (e instanceof ToolError) throw e;
-	if (e instanceof ApiRequestError && e.status === 404) throw new ToolError(say(lang, ...notFound));
-	throw new ToolError(say(lang, "Hệ thống đang bận, bạn thử lại giúp mình nhé.", "The shop system is busy, please try again."));
+	if (e instanceof ApiRequestError && e.status === 404) throw new ToolError(notFound);
+	throw new ToolError("The shop system is busy, please try again.");
 }
 
-export const noProduct: [string, string] = ["Không tìm thấy sản phẩm này.", "That product was not found."];
+export const noProduct = "That product was not found.";
 
 /** Loads a product, mapping a missing one to a sentence. */
-export const load = (id: number, lang: Lang | null | undefined): Promise<ProductDetail> => api.getProductById(id).catch((e) => fail(e, lang, noProduct));
+export const load = (id: number): Promise<ProductDetail> => api.getProductById(id).catch((e) => fail(e, noProduct));
 
 /** The variant for a colour + size, or a sentence saying what is wrong (colour/size unknown). */
-export function variantOf(p: ProductDetail, color: string, size: string, lang: Lang | null | undefined) {
+export function variantOf(p: ProductDetail, color: string, size: string) {
 	const ofColor = p.variants.filter((v) => same(v.color, color));
 	if (!ofColor.length) {
 		throw unknownColor(color, [...new Set(p.variants.map((v) => v.color))]);
@@ -69,12 +60,12 @@ export function variantOf(p: ProductDetail, color: string, size: string, lang: L
 	const v = ofColor.find((x) => same(x.size, size));
 	if (!v) {
 		const sizes = ofColor.map((x) => x.size).join(", ");
-		throw new ToolError(say(lang, `Màu ${color} không có size ${size}. Các size có: ${sizes}.`, `${colorLabel(color)} does not come in size ${size}. Available sizes: ${sizes}.`));
+		throw new ToolError(`${color} does not come in size ${size}. Available sizes: ${sizes}.`);
 	}
 	return v;
 }
 
-/** Splits normalised text into letter/digit tokens: "Size XL nhé" -> size xl nhe. */
+/** Splits normalised text into letter/digit tokens: "Size XL please" -> size xl please. */
 const tokens = (s: string) => normalizeVi(s).split(/[^a-z0-9]+/).filter(Boolean);
 
 /** True when the customer said this size in this call: a tap (its arguments come from the touch), or a user line (spoken, typed or a tap note) holding it as a whole token. */
@@ -105,7 +96,6 @@ export function waitForSize(size: string, ms = SIZE_WAIT.ms): Promise<boolean> {
 	});
 }
 
-const styleParam = z.enum(["casual", "smart", "formal"]).nullable().describe("Dress code: casual (at home, relaxed), smart (interview, office, polished), formal (wedding, gala). null = not asked.");
 const excludeParam = z.array(z.string()).nullable().describe('Colours the customer does NOT want ("not white", "except black"), as they said them. null = none.');
 
 /** Resolves spoken colours with `resolve`; names it cannot place are dropped. Joined for the API (comma-separated). */
@@ -115,6 +105,7 @@ export const excludeOf = (said: string[] | null | undefined, resolve: (s: string
 };
 
 const categoryParam = z.enum(CATEGORIES).nullable().describe("Only if the customer named a kind of clothing.");
+const colorParam = z.string().nullable().describe("Only a colour the customer named, as the shop spells it (Black, White, Dark Blue, Light Blue, Off White, Beige, Grey, Red, Dark Green...); the closest one for \"navy\" is Dark Blue. The cards then show that colour.");
 
 /** Drops the keys that were not given, so `results.search` holds only what the search really used. */
 const defined = <T extends object>(o: T): T => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as T;
@@ -122,111 +113,128 @@ const defined = <T extends object>(o: T): T => Object.fromEntries(Object.entries
 export const searchProducts = tool({
 	name: "search_products",
 	description:
-		"Search the catalogue and show the first 3 results as numbered cards. Money is integer VND. " +
+		"Search the catalogue and show the first 3 results as numbered cards. Money is US dollars (max_price 50 = $50). " +
 		"Returns total, the cards now on screen (the number printed on each) and more (loaded results not shown yet); refer to items by that number.",
 	parameters: z.object({
-		query: z.string().nullable().describe("Vietnamese product words and concrete attributes, not generic words."),
+		query: z.string().nullable().describe("English product words and concrete attributes, not generic words."),
 		category: categoryParam,
 		gender: genderParam,
-		color: z.string().nullable().describe("Only a colour the customer named; the cards then show that colour."),
+		color: colorParam,
 		size: z.string().nullable(),
-		min_price: z.number().int().nullable(),
-		max_price: z.number().int().nullable(),
-		occasion: occasionParam,
-		season: z.enum(["mua-he", "mua-dong", "quanh-nam"]).nullable().describe("summer, winter, all year."),
-		style: styleParam,
+		min_price: z.number().nullable().describe("US dollars."),
+		max_price: z.number().nullable().describe("US dollars."),
 		exclude_colors: excludeParam,
-		sort: z.enum(["price_asc", "price_desc"]).nullable().describe('Order the results by price when the customer asks for the cheapest / most expensive ("rẻ nhất", "đắt nhất"). Applies to the whole search.'),
+		sort: z.enum(["price_asc", "price_desc"]).nullable().describe('Order the results by price when the customer asks for the cheapest / most expensive. Applies to the whole search.'),
 	}),
 	execute: logged("search_products", async (a) => {
-		if (a.gender === null) return askGender(undefined);
-		// A colour is resolved exactly in code; a name the shop does not have goes into the query words instead.
-		const color = a.color ? resolveShopColor(a.color) : null;
-		const query = a.color && !color ? [a.query, a.color].filter(Boolean).join(" ") : a.query;
-		const search: SearchParams = defined({ query: opt(query), category: opt(a.category), gender: genderOf(a.gender), color: opt(color), size: opt(a.size), min_price: opt(a.min_price), max_price: opt(a.max_price), occasion: opt(a.occasion), season: opt(a.season), style: opt(a.style), exclude_colors: excludeOf(a.exclude_colors, resolveShopColor), sort: opt(a.sort) });
+		if (a.gender === null) return askGender();
+		const color = a.color ? cleanColor(a.color) : undefined;
+		const search: SearchParams = defined({
+			query: opt(a.query), category: opt(a.category), gender: genderOf(a.gender), color: opt(color), size: opt(a.size),
+			min_price: toCents(a.min_price), max_price: toCents(a.max_price), exclude_colors: excludeOf(a.exclude_colors, (s) => cleanColor(s) || null), sort: opt(a.sort),
+		});
 		const { query: q, ...filters } = search;
-		const { items, total } = await api.listProducts({ q, ...filters, page: 1, limit: 12 }).catch((e) => fail(e, undefined, ["", ""]));
-		if (!items.length) return { total: 0, message: say(undefined, "Không có sản phẩm nào khớp. Thử nới điều kiện giúp khách nhé.", "Nothing matches. Try loosening the filters.") };
-		const word = query ?? ([a.category, color].filter(Boolean).join(" ") || a.occasion || a.season || "");
+		const { items, total } = await api.listProducts({ q, ...filters, page: 1, limit: 12 }).catch((e) => fail(e, ""));
+		if (!items.length) return { total: 0, message: "Nothing matches. Try loosening the filters." };
+		const word = a.query ?? ([a.category, color].filter(Boolean).join(" ") || "");
 		actions.showResults(items, { color: opt(color), word, search });
 		return { total, ...onScreenNow() };
 	}),
 });
 
+const styleEnum = z.enum(STYLE_UNION as [string, ...string[]]);
+const style1 = styleEnum.describe(`Best style. Women's labels: ${STYLES.women.join(", ")}. Men's labels: ${STYLES.men.join(", ")}. Use the base item's own list.`);
+
 export const suggestOutfit = tool({
 	name: "suggest_outfit",
 	description:
-		"Build up to 3 combos around one item and show them as numbered cards (the base is number 1). " +
-		"Page 2 or 3 gives more combos of the outfit on screen. Describe each combo from the result; never invent reasons.",
+		"Build 3 outfits around one item and show them as numbered cards (the base is number 1). " +
+		"Send exactly 3 different styles, best first (the customer's named style first), all from the base item's gender list. Describe each outfit from the result with its style; never invent reasons.",
 	parameters: z.object({
 		base: z.number().int().nullable().describe("Card number of the base item; 0 = the open item; null = describe it in query."),
-		color: z.string().nullable().describe("Colour of the base item, if known."),
-		occasion: occasionParam,
-		query: z.string().nullable().describe("Vietnamese description of the base item; used only when base is null."),
+		color: z.string().nullable().describe("Colour of the base item: the open item's shown colour (SCREEN NOW open.shownColor), or the colour the customer named. null = not known."),
+		season: z.enum(["spring", "summer", "autumn", "winter"]).nullable().describe("Only if the customer gave one."),
+		occasion: z.string().nullable().describe('Short, e.g. "work" or "wedding". null = none.'),
+		request: z.string().nullable().describe('The piece the customer asked to pair with it, max 80 characters, e.g. "winter coat". null = none.'),
+		request_role: z.enum(["top", "bottom", "dress", "outer"]).nullable().describe("What kind of piece the request is. null = no request."),
+		keywords: z.array(z.string()).nullable().describe('Up to 12 lowercase product words that expand the request or season, e.g. winter: padded, wool, knit, coat, lined, puffer. null = none.'),
+		style1,
+		style2: styleEnum.describe("Second best, different."),
+		style3: styleEnum.describe("Third best, different."),
+		query: z.string().nullable().describe("English description of the base item; used only when base is null."),
 		base_category: categoryParam,
 		gender: genderParam,
-		season: z.enum(["mua-he", "mua-dong", "quanh-nam"]).nullable(),
-		max_price: z.number().int().nullable().describe("Integer VND. Price of the BASE item when it is chosen from a description (base null); never the budget of the whole combo."),
-		max_total: z.number().int().nullable().describe('Integer VND. Budget for the WHOLE combo (base plus partners): "combo under 500k" is 500000. null = no budget.'),
-		outer: z.boolean().nullable().describe('false = no jacket/cardigan layer ("không cần áo khoác"). null = default.'),
-		page: z.number().int().min(1).max(3).nullable().describe("2 or 3 for more combos; null = the first ones."),
+		max_price: z.number().nullable().describe("US dollars. Price of the BASE item when it is chosen from a description (base null); never the budget of the whole outfit."),
+		max_total: z.number().nullable().describe('US dollars. Budget for the WHOLE outfit (base plus partners): "outfit under 150 dollars" is 150. null = no budget.'),
 	}),
 	execute: logged("suggest_outfit", async (a) => {
-		const page = opt(a.page);
 		let baseId: number;
-		if (page !== undefined && page > 1) {
-			const shown = useStage.getState().outfit;
-			if (!shown) throw new ToolError(say(undefined, "Chưa có bộ đồ nào trên màn hình để xem thêm.", "There is no outfit on screen to show more of."));
-			baseId = shown.base.id;
-		} else if (a.base !== null) {
-			baseId = itemAt(a.base === 0 ? null : a.base, undefined);
+		if (a.base !== null) {
+			baseId = itemAt(a.base === 0 ? null : a.base);
 		} else {
-			if (a.gender === null) return askGender(undefined);
+			if (a.gender === null) return askGender();
 			// same search as search_products: BM25 + rerank when there is a query
 			const { items } = await api
-				.listProducts({ q: opt(a.query), category: opt(a.base_category), gender: genderOf(a.gender), occasion: opt(a.occasion), season: opt(a.season), max_price: opt(a.max_price), page: 1, limit: 12 })
-				.catch((e) => fail(e, undefined, ["", ""]));
-			if (!items.length) throw new ToolError(say(undefined, "Không tìm được món nào để làm gốc cho bộ đồ. Thử nới điều kiện nhé.", "No item found to build an outfit around. Try loosening the filters."));
+				.listProducts({ q: opt(a.query), category: opt(a.base_category), gender: genderOf(a.gender), max_price: toCents(a.max_price), page: 1, limit: 12 })
+				.catch((e) => fail(e, ""));
+			if (!items.length) throw new ToolError("No item found to build an outfit around. Try loosening the filters.");
 			baseId = items[0].id;
 		}
 		let color: string | undefined;
 		if (a.color) {
-			const names = (await load(baseId, undefined)).colors.map((c) => c.name);
+			const names = (await load(baseId)).colors.map((c) => c.name);
 			color = resolveColor(a.color, names) ?? undefined;
 			if (!color) throw unknownColor(a.color, names);
 		}
-		// no paging and no `outer` on the graph endpoint any more (G18 reworks this tool's schema)
-		const outfit = await api.getOutfit(baseId, { color, occasion: opt(a.occasion), maxTotal: opt(a.max_total) }).catch((e) => fail(e, undefined, noProduct));
-		if (!outfit.combos.length && a.outer === false && outfit.base.category === "vay-dam") {
-			return { base: { position: 1, name: outfit.base.name }, combos: 0, message: say(undefined, "Váy đầm đã đủ một mình, không cần món phối thêm; chỉ có thể phối thêm áo khoác. Bạn muốn xem kèm áo khoác không?", "A dress stands on its own and only pairs with a jacket. Want to see it with a jacket?") };
-		}
-		if (!outfit.combos.length) return { base: { position: 1, name: outfit.base.name }, combos: [], more: false, message: say(undefined, "Chưa có món nào hợp để phối.", "No good pairing found.") };
+		const outfit = await api
+			.getOutfit(baseId, {
+				color,
+				season: opt(a.season),
+				occasion: opt(a.occasion)?.slice(0, 40),
+				request: opt(a.request)?.slice(0, 80),
+				requestRole: opt(a.request_role),
+				keywords: opt(a.keywords)?.slice(0, 12),
+				maxTotal: toCents(a.max_total),
+				styles: [a.style1, a.style2, a.style3],
+			})
+			.catch(outfitFail);
+		if (!outfit.combos.length) return { base: { position: 1, name: outfit.base.name }, combos: [], message: "Nothing pairs well with this piece yet." };
 		actions.showOutfit(outfit, opt(a.occasion));
 		let position = 1; // the base is number 1, then the combo items in order
 		return {
 			...onScreenNow(),
-			combos: outfit.combos.length,
-			reasons: outfit.combos.map((c, i) => ({ combo: i + 1, total: c.total, style: c.style, reason: c.reason, items: c.items.map((x) => ({ position: ++position, color: x.color })) })),
+			color: outfit.color,
+			combos: outfit.combos.map((c, i) => ({ combo: i + 1, style: c.style, reason: c.reason, total: dollars(c.total), items: c.items.map((x) => ({ position: ++position, color: x.color })) })),
 		};
 	}),
 });
 
+/** An outfit request that failed: the sentences the stylist says (400 styles, 502 build failure, 404 product). */
+function outfitFail(e: unknown): never {
+	if (e instanceof ApiRequestError && e.status === 400) {
+		const first = (e.details as { path?: string[]; message?: string }[] | undefined)?.[0];
+		if (first?.path?.[0] === "styles") throw new ToolError(`The 3 styles must be different labels from the base item's list: ${first.message ?? `exactly 3 of ${STYLE_UNION.join(", ")}`}. Ask again with valid labels.`);
+	}
+	if (e instanceof ApiRequestError && e.status === 502) throw new ToolError("I couldn't put outfits together just now.");
+	return fail(e, noProduct);
+}
+
 /** Loads a product and opens it on screen (the colour named, else the one its card shows). Used by open_item. */
-export async function openProduct(id: number, color: string | undefined, lang: Lang | null | undefined) {
-	const p = await load(id, lang);
+export async function openProduct(id: number, color: string | undefined) {
+	const p = await load(id);
 	const names = p.colors.map((c) => c.name);
 	const named = color ? resolveColor(color, names) : null;
 	if (color && !named) throw unknownColor(color, names);
-	// No colour named: open it in the colour its card shows (e.g. after a "xanh nhạt" search).
+	// No colour named: open it in the colour its card shows (e.g. after a "light blue" search).
 	const card = useStage.getState().results?.images[p.id];
 	actions.focusProduct(p, named ?? p.colors.find((c) => c.image === card)?.name);
 	return p;
 }
 
 /** The product a tool call means (card number, null = the open item) and the colour to use: the one named, else the one shown, else the first. */
-async function target(position: number | null, color: string | null, lang: Lang | null | undefined) {
-	const id = itemAt(position, lang);
-	const p = await load(id, lang);
+async function target(position: number | null, color: string | null) {
+	const id = itemAt(position);
+	const p = await load(id);
 	const { focus, results } = useStage.getState();
 	const shown = position === null ? focus?.color : p.colors.find((c) => c.image === results?.images[id])?.name;
 	const names = p.colors.map((c) => c.name);
@@ -242,9 +250,9 @@ export const checkStock = tool({
 	description: "Check the stock of one colour and size. Does not change the screen. Never promise availability without it.",
 	parameters: z.object({ size: z.string(), color: z.string().nullable().describe("null = the colour shown."), position: positionParam }),
 	execute: logged("check_stock", async (a) => {
-		const t = await target(a.position, a.color, undefined);
-		const v = variantOf(t.p, t.color, a.size, undefined);
-		return { color: v.color, ...colorEnOf(v.color), size: v.size, stock: v.stock, inStock: v.stock > 0 };
+		const t = await target(a.position, a.color);
+		const v = variantOf(t.p, t.color, a.size);
+		return { color: v.color, size: v.size, stock: v.stock, inStock: v.stock > 0 };
 	}),
 });
 
@@ -254,23 +262,17 @@ export const addToCart = tool({
 		"Add an item to the bag, only after the customer chose the colour and said the size: never choose a size yourself. Without a size the customer said, nothing is added and an ask comes back: put it to the customer. Returns an error sentence when that colour and size lacks stock; say it and offer another.",
 	parameters: z.object({ size: z.string(), color: z.string().nullable().describe("null = the colour shown."), qty: z.number().int().min(1).max(10).nullable().describe("Defaults to 1."), position: positionParam }),
 	execute: logged("add_to_cart", async (a) => {
-		const t = await target(a.position, a.color, undefined);
+		const t = await target(a.position, a.color);
 		const p = t.p;
 		if (!(await waitForSize(a.size))) {
 			const sizes = [...new Set(p.variants.filter((x) => same(x.color, t.color) && x.stock > 0).map((x) => x.size))];
-			if (!sizes.length) variantOf(p, t.color, a.size, undefined); // unknown colour: throws the colour sentence
-			if (!sizes.length) throw new ToolError(say(undefined, `Màu ${t.color} đã hết hàng ở mọi size.`, `${colorLabel(t.color)} is out of stock in every size.`));
-			return { ask: say(undefined, `Bạn mặc size nào ạ? Màu ${t.color} có: ${sizes.join(", ")}.`, `Which size would you like? ${colorLabel(t.color)} comes in: ${sizes.join(", ")}.`) };
+			if (!sizes.length) variantOf(p, t.color, a.size); // unknown colour: throws the colour sentence
+			if (!sizes.length) throw new ToolError(`${t.color} is out of stock in every size.`);
+			return { ask: `Which size would you like? ${t.color} comes in: ${sizes.join(", ")}.` };
 		}
-		const v = variantOf(p, t.color, a.size, undefined);
+		const v = variantOf(p, t.color, a.size);
 		const qty = a.qty ?? 1;
-		if (v.stock < qty) {
-			throw new ToolError(
-				v.stock === 0
-					? say(undefined, `Màu ${v.color} size ${v.size} đã hết hàng (còn 0).`, `${colorLabel(v.color)} in size ${v.size} is out of stock (0 left).`)
-					: say(undefined, `Màu ${v.color} size ${v.size} chỉ còn ${v.stock} cái.`, `Only ${v.stock} left in ${colorLabel(v.color)}, size ${v.size}.`),
-			);
-		}
+		if (v.stock < qty) throw new ToolError(v.stock === 0 ? `${v.color} in size ${v.size} is out of stock (0 left).` : `Only ${v.stock} left in ${v.color}, size ${v.size}.`);
 		useCart.getState().add({
 			variantId: v.id,
 			productId: p.id,
@@ -283,19 +285,19 @@ export const addToCart = tool({
 			qty,
 			image: p.colors.find((c) => same(c.name, v.color))?.image ?? p.image,
 		});
-		return { added: { name: p.name, color: v.color, ...colorEnOf(v.color), size: v.size, qty }, subtotal: useCart.getState().subtotal() };
+		return { added: { name: p.name, color: v.color, size: v.size, qty }, subtotal: dollars(useCart.getState().subtotal()) };
 	}),
 });
 
 export const lookupOrder = tool({
 	name: "lookup_order",
-	description: "Look up an order status. Call it when the customer gives an order code (like CM-ABC234) AND the phone number used for the order; ask for both if one is missing. Shows the order card on screen.",
+	description: "Look up an order status. Call it when the customer gives an order code (like CM-ABC234) AND the phone number used for the order; ask for both if one is missing. Shows the order card on screen. Total is in US dollars.",
 	parameters: z.object({ code: z.string().describe("Order code, e.g. CM-7K4M2X."), phone: z.string().describe("Phone number of the order.") }),
 	execute: logged("lookup_order", async (a) => {
 		const order = await api
-			.getOrder(a.code.trim().toUpperCase(), a.phone.replace(/\s/g, ""))
-			.catch((e) => fail(e, undefined, ["Không tìm thấy đơn nào khớp mã và số điện thoại này. Bạn kiểm tra lại giúp mình nhé.", "No order matches this code and phone number. Please check them again."]));
+			.getOrder(a.code.trim().toUpperCase(), normPhone(a.phone))
+			.catch((e) => fail(e, "No order matches this code and phone number. Please check them again."));
 		actions.showOrder(order, "lookup");
-		return { code: order.code, status: order.status, total: order.total, items: order.items.map((i) => `${i.qty} x ${i.productName} ${i.color} ${i.size}`) };
+		return { code: order.code, status: order.status, total: dollars(order.total), items: order.items.map((i) => `${i.qty} x ${i.productName} ${i.color} ${i.size}`) };
 	}),
 });

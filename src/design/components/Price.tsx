@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { formatVnd } from "../../../shared/rules";
+import { formatUsd } from "../../../shared/rules";
 import { cx } from "../cx";
 
 export type PriceProps = ComponentProps<"span"> & {
@@ -22,7 +22,7 @@ export function Price({ value, size = "md", className, ...rest }: PriceProps) {
 			)}
 			{...rest}
 		>
-			{formatVnd(value)}
+			{formatUsd(value)}
 		</span>
 	);
 }

@@ -1,10 +1,7 @@
 import { OpenAIRealtimeWebRTC, RealtimeAgent, RealtimeSession, type RealtimeItem } from "@openai/agents/realtime";
-import { COLOR_NAMES } from "../../shared/colors";
 import type { CallEndInput, TranscriptEntry } from "../../shared/contracts";
 import { useCart } from "../cart/store";
-import { useLang } from "../i18n";
 import { useStage } from "../shop/stage/store";
-import { followCustomer } from "./language";
 import { VOICE_INSTRUCTIONS } from "./prompt";
 import { emptyUsage, useVoice } from "./store";
 import { screenSummary } from "./screen";
@@ -47,26 +44,11 @@ let screenItemId: string | null = null;
 let screenText = "";
 let screenSeq = 0;
 let screenStamp = "";
-// Pushes the screen item now (no debounce); set while a call is live. A language change or a typed line must reach the model before its reply.
+// Pushes the screen item now (no debounce); set while a call is live. A typed line or tap note must reach the model after the screen it refers to.
 let pushNow: (() => void) | null = null;
-// User items whose spoken transcript already moved the shop language: each is read once.
-const langSeen = new Set<string>();
 
-// No `language` hint: it forced Vietnamese transcripts of English speech. The prompt only primes the shop's vocabulary.
-const TRANSCRIBE_PROMPT = `Fashion shop, Vietnamese or English. Colours: ${[...new Set(COLOR_NAMES.map((c) => c.vi))].join(", ")}. Sizes: S, M, L, XL. Clothes: áo thun, áo sơ mi, áo khoác, áo len, quần, váy, đầm, jumpsuit, đồ ngủ, đồ bơi, legging.`;
-
-/** The last spoken customer line, once its transcript is final: the shop language follows it. Typed lines and tap notes are handled in sendText. */
-function followSpoken(history: RealtimeItem[]) {
-	const last = [...history].reverse().find((it) => it.type === "message" && it.role === "user");
-	if (!last || last.type !== "message" || last.role !== "user" || langSeen.has(last.itemId)) return;
-	for (const c of last.content) {
-		if (c.type === "input_audio" && c.transcript?.trim()) {
-			langSeen.add(last.itemId);
-			followCustomer(c.transcript);
-			return;
-		}
-	}
-}
+// English only: the hint keeps the transcript in English; the prompt primes the shop's vocabulary.
+const TRANSCRIBE_PROMPT = "Fashion shop. Colours: Black, White, Dark Blue, Light Blue, Off White, Beige, Light Beige, Grey, Dark Grey, Light Pink, Red, Dark Green, Khaki. Sizes: S, M, L, XL. Clothes: trousers, dress, skirt, blouse, shirt, t-shirt, jacket, blazer, coat, cardigan, hoodie, sweater, shorts, leggings, jumpsuit.";
 
 let session: RealtimeSession | null = null;
 let transport: OpenAIRealtimeWebRTC | null = null;
@@ -118,7 +100,6 @@ export async function startCall({ audioElement }: { audioElement: HTMLAudioEleme
 	voice.setState({ status: "connecting", error: null, callId: null, transcript: [], toolLog: [], lastOrderCode: null, caption: null, assistantDraft: "", muted: false, usage: emptyUsage });
 	posted = false;
 	seenAt.clear();
-	langSeen.clear();
 
 	let model: string;
 	let voiceName: string;
@@ -148,7 +129,7 @@ export async function startCall({ audioElement }: { audioElement: HTMLAudioEleme
 		audio: {
 			input: {
 				turnDetection: { type: "semantic_vad" as const, eagerness: "auto" as const, interruptResponse: true, createResponse: true },
-				transcription: { model: "gpt-4o-transcribe", prompt: TRANSCRIBE_PROMPT },
+				transcription: { model: "gpt-4o-transcribe", language: "en", prompt: TRANSCRIBE_PROMPT },
 			},
 			output: { voice: voiceName },
 		},
@@ -163,7 +144,6 @@ export async function startCall({ audioElement }: { audioElement: HTMLAudioEleme
 	session = s;
 
 	s.on("history_updated", (history) => {
-		followSpoken(history);
 		const transcript = fromHistory(history);
 		const last = transcript.at(-1);
 		voice.setState({ transcript, caption: last ? { role: last.role, text: last.text, cut: false } : null, assistantDraft: "" });
@@ -221,18 +201,7 @@ export async function startCall({ audioElement }: { audioElement: HTMLAudioEleme
 	screenSeq = 0;
 	screenItemId = null;
 	screenText = "";
-	// `speak` is the screen item's first key: a language change goes out at once, not after the debounce.
-	let lastLang = useLang.getState().lang;
-	const offs = [
-		useStage.subscribe(schedulePush),
-		useCart.subscribe(schedulePush),
-		useLang.subscribe((l) => {
-			if (l.lang === lastLang) return;
-			lastLang = l.lang;
-			clearTimeout(screenTimer);
-			pushScreen();
-		}),
-	];
+	const offs = [useStage.subscribe(schedulePush), useCart.subscribe(schedulePush)];
 	pushNow = () => {
 		clearTimeout(screenTimer);
 		pushScreen();
@@ -240,10 +209,10 @@ export async function startCall({ audioElement }: { audioElement: HTMLAudioEleme
 	unsubscribe = () => offs.forEach((f) => f());
 	// First screen item right now (no debounce), before the greeting, so the voice knows the screen from its first words.
 	pushScreen();
-	// The AI speaks first (spec: greets within ~1.5 s); the customer has not spoken yet, so greet in the shop language.
+	// The AI speaks first (spec: greets within ~1.5 s); the customer has not spoken yet.
 	s.transport.sendEvent({
 		type: "response.create",
-		response: { instructions: `Greet the customer in one short, warm sentence in ${useLang.getState().lang === "en" ? "English" : "Vietnamese"}: you are the CallMind stylist, ask what they would like to wear today.` },
+		response: { instructions: `Greet the customer in one short, warm sentence in English: you are the CallMind stylist, ask what they would like to wear today.` },
 	});
 	setTapSession({ active: () => session === s, sendText });
 	setEndCall(() => void endCall("end_call"));
@@ -279,8 +248,7 @@ export const isBusy = (): boolean => !!session && (responding > 0 || toolsRunnin
 
 /** Typed line and tap notes: a user message that makes the voice respond. */
 export function sendText(text: string): void {
-	// The shop language follows the customer's words (not tap notes), and the screen item says so before the line is sent.
-	if (!text.startsWith("(khách chạm")) followCustomer(text);
+	// The screen item goes out first, so the model answers from the screen the line refers to.
 	pushNow?.();
 	session?.transport.sendMessage(text, {});
 }

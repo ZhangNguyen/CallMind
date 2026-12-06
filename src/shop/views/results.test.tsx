@@ -12,14 +12,14 @@ vi.mock("../../lib/api", () => ({ api: { listProducts: vi.fn(), getProductById: 
 const shirt = (id: number): ProductSummary => ({
 	id,
 	slug: `ao-${id}`,
-	name: `Áo sơ mi ${id}`,
-	category: "Áo sơ mi",
+	name: `Shirt ${id}`,
+	category: "Shirt",
 	gender: "men",
-	price: 400000 + id * 1000,
+	price: 4000 + id * 10,
 	image: `/p/${id}-white.webp`,
 	colors: [
-		{ name: "trắng", hex: "#F4F2EE", image: `/p/${id}-white.webp` },
-		{ name: "đen", hex: "#1D1B1A", image: `/p/${id}-black.webp` },
+		{ name: "White", hex: "#F4F2EE", image: `/p/${id}-white.webp` },
+		{ name: "Black", hex: "#1D1B1A", image: `/p/${id}-black.webp` },
 	],
 	sizes: ["S", "M", "L"],
 	inStock: true,
@@ -37,12 +37,12 @@ const detail = (id: number): ProductDetail => ({
 	pattern: "plain",
 	images: [],
 	variants: [
-		{ id: 11, color: "trắng", colorHex: "#F4F2EE", size: "S", sku: "a", stock: 0 },
-		{ id: 12, color: "trắng", colorHex: "#F4F2EE", size: "M", sku: "b", stock: 2 },
-		{ id: 13, color: "trắng", colorHex: "#F4F2EE", size: "L", sku: "c", stock: 3 },
-		{ id: 21, color: "đen", colorHex: "#1D1B1A", size: "S", sku: "d", stock: 0 },
-		{ id: 22, color: "đen", colorHex: "#1D1B1A", size: "M", sku: "e", stock: 1 },
-		{ id: 23, color: "đen", colorHex: "#1D1B1A", size: "L", sku: "f", stock: 4 },
+		{ id: 11, color: "White", colorHex: "#F4F2EE", size: "S", sku: "a", stock: 0 },
+		{ id: 12, color: "White", colorHex: "#F4F2EE", size: "M", sku: "b", stock: 2 },
+		{ id: 13, color: "White", colorHex: "#F4F2EE", size: "L", sku: "c", stock: 3 },
+		{ id: 21, color: "Black", colorHex: "#1D1B1A", size: "S", sku: "d", stock: 0 },
+		{ id: 22, color: "Black", colorHex: "#1D1B1A", size: "M", sku: "e", stock: 1 },
+		{ id: 23, color: "Black", colorHex: "#1D1B1A", size: "L", sku: "f", stock: 4 },
 	],
 });
 
@@ -59,14 +59,14 @@ afterEach(() => {
 	window.history.replaceState(null, "", "/");
 });
 
-const cards = () => screen.queryAllByRole("button", { name: /^Mẫu \d/ });
+const cards = () => screen.queryAllByRole("button", { name: /^Item \d/ });
 // threads are portalled straight into body (see Thread in src/stage/Stage.tsx)
 const threads = () => document.querySelectorAll("body > svg path");
 
 async function typedSearch(text: string) {
-	fireEvent.click(screen.getByRole("button", { name: "Gõ thay vì nói" }));
-	fireEvent.change(screen.getByRole("textbox", { name: "Gõ thay vì nói" }), { target: { value: text } });
-	fireEvent.click(screen.getByRole("button", { name: "Gửi" }));
+	fireEvent.click(screen.getByRole("button", { name: "Type instead of speaking" }));
+	fireEvent.change(screen.getByRole("textbox", { name: "Type instead of speaking" }), { target: { value: text } });
+	fireEvent.click(screen.getByRole("button", { name: "Send" }));
 	await waitFor(() => expect(cards().length).toBeGreaterThan(0));
 }
 
@@ -74,7 +74,7 @@ async function focusCard2() {
 	render(<StageShell />);
 	await typedSearch("so mi trang");
 	fireEvent.click(cards()[1]);
-	await screen.findByRole("heading", { name: "Áo sơ mi 2" });
+	await screen.findByRole("heading", { name: "Shirt 2" });
 }
 
 describe("results and focus views", () => {
@@ -84,16 +84,16 @@ describe("results and focus views", () => {
 		const shown = cards();
 		expect(shown).toHaveLength(3);
 		shown.forEach((c, i) => {
-			expect(c.getAttribute("aria-label")).toMatch(new RegExp(`^Mẫu ${i + 1}: Áo sơ mi ${i + 1}`));
+			expect(c.getAttribute("aria-label")).toMatch(new RegExp(`^Item ${i + 1}: Shirt ${i + 1}`));
 			expect(c.querySelector(`[data-tag="${i + 1}"]`)).not.toBeNull();
 		});
-		expect(screen.getByText(/Còn 2 mẫu nữa/)).toBeTruthy();
+		expect(screen.getByText(/2 more\. Say/)).toBeTruthy();
 		// one ink thread per card
 		expect([...threads()].map((p) => p.getAttribute("stroke"))).toEqual(Array(3).fill("var(--color-ink)"));
 	});
 
 	it("cards show the image of the colour the search asked for", () => {
-		actions.showResults(SHIRTS, { color: "đen", word: "áo đen" });
+		actions.showResults(SHIRTS, { color: "Black", word: "black shirt" });
 		render(<StageShell />);
 		const imgs = cards().map((c) => within(c).getByRole("img").getAttribute("src"));
 		expect(imgs).toEqual(["/p/1-black.webp", "/p/2-black.webp", "/p/3-black.webp"]);
@@ -104,10 +104,10 @@ describe("results and focus views", () => {
 		expect(api.getProductById).toHaveBeenCalledWith(2);
 		expect(useStage.getState().focus?.product.id).toBe(2);
 		const sizes = screen.getByRole("group", { name: "Size" });
-		expect(within(sizes).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["S, hết", "M, còn 2", "L, còn 3"]);
+		expect(within(sizes).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["S, sold out", "M, 2 left", "L, 3 left"]);
 		// the three cards stay on stage as the contact strip
 		expect(cards()).toHaveLength(3);
-		expect(screen.queryByText(/Còn 2 mẫu nữa/)).toBeNull();
+		expect(screen.queryByText(/2 more\. Say/)).toBeNull();
 	});
 
 	it("a slow detail for a tapped card is dropped once the cards on stage changed", async () => {
@@ -116,7 +116,7 @@ describe("results and focus views", () => {
 		render(<StageShell />);
 		await typedSearch("so mi trang");
 		fireEvent.click(cards()[1]);
-		act(() => actions.showResults(SHIRTS.slice(2), { word: "áo khác" }));
+		act(() => actions.showResults(SHIRTS.slice(2), { word: "other shirt" }));
 		await act(async () => resolve(detail(2)));
 		expect(useStage.getState().view).toBe("results");
 		expect(useStage.getState().focus).toBeNull();
@@ -135,10 +135,10 @@ describe("results and focus views", () => {
 		const { container } = render(<StageShell />);
 		await typedSearch("so mi trang");
 		// a product that is not on stage (voice or replay): the cards go back into the orb first
-		act(() => actions.focusProduct(detail(9), "trắng"));
+		act(() => actions.focusProduct(detail(9), "White"));
 		expect(container.querySelectorAll("[data-card]")).toHaveLength(3);
-		expect(screen.queryByRole("heading", { name: "Áo sơ mi 9" })).toBeNull();
-		await screen.findByRole("heading", { name: "Áo sơ mi 9" }, { timeout: 3000 });
+		expect(screen.queryByRole("heading", { name: "Shirt 9" })).toBeNull();
+		await screen.findByRole("heading", { name: "Shirt 9" }, { timeout: 3000 });
 		expect(container.querySelectorAll("[data-card]")).toHaveLength(0);
 	});
 
@@ -146,37 +146,37 @@ describe("results and focus views", () => {
 		await focusCard2();
 		const photo = () => [...document.querySelectorAll("[data-focus-photo] img")].map((i) => i.getAttribute("src"));
 		expect(photo()).toEqual(["/p/2-white.webp"]);
-		fireEvent.click(within(screen.getByRole("group", { name: "Màu" })).getByRole("button", { name: "đen" }));
-		expect(useStage.getState().focus?.color).toBe("đen");
+		fireEvent.click(within(screen.getByRole("group", { name: "Colour" })).getByRole("button", { name: "Black" }));
+		expect(useStage.getState().focus?.color).toBe("Black");
 		await waitFor(() => expect(photo()).toEqual(["/p/2-black.webp"]), { timeout: 3000 });
 	});
 
 	it("size with stock 0 cannot be picked", async () => {
 		await focusCard2();
-		const s = screen.getByRole("button", { name: "S, hết" });
+		const s = screen.getByRole("button", { name: "S, sold out" });
 		expect((s as HTMLButtonElement).disabled).toBe(true);
 		fireEvent.click(s);
 		expect(s.getAttribute("aria-pressed")).toBe("false");
-		expect((screen.getByRole("button", { name: "Thêm vào túi" }) as HTMLButtonElement).disabled).toBe(true);
+		expect((screen.getByRole("button", { name: "Add to bag" }) as HTMLButtonElement).disabled).toBe(true);
 	});
 
 	it("add to bag adds the right variant with its colorHex", async () => {
 		await focusCard2();
-		fireEvent.click(screen.getByRole("button", { name: "đen" }));
-		fireEvent.click(screen.getByRole("button", { name: "L, còn 4" }));
-		fireEvent.click(screen.getByRole("button", { name: "Thêm vào túi" }));
+		fireEvent.click(screen.getByRole("button", { name: "Black" }));
+		fireEvent.click(screen.getByRole("button", { name: "L, 4 left" }));
+		fireEvent.click(screen.getByRole("button", { name: "Add to bag" }));
 		expect(useCart.getState().lines).toEqual([
-			{ variantId: 23, productId: 2, slug: "ao-2", name: "Áo sơ mi 2", color: "đen", colorHex: "#1D1B1A", size: "L", unitPrice: 402000, qty: 1, image: "/p/2-black.webp" },
+			{ variantId: 23, productId: 2, slug: "ao-2", name: "Shirt 2", color: "Black", colorHex: "#1D1B1A", size: "L", unitPrice: 4020, qty: 1, image: "/p/2-black.webp" },
 		]);
 	});
 
 	it("any cart add (even from outside the view) flies into the bag and bumps it", async () => {
 		render(<StageShell />);
-		const line: CartLine = { variantId: 7, productId: 7, slug: "x", name: "X", color: "đen", colorHex: "#000", size: "M", unitPrice: 1, qty: 1, image: "/p/7.webp" };
+		const line: CartLine = { variantId: 7, productId: 7, slug: "x", name: "X", color: "Black", colorHex: "#000", size: "M", unitPrice: 1, qty: 1, image: "/p/7.webp" };
 		act(() => useCart.getState().add(line));
 		const flight = () => document.querySelector("[data-flight]");
 		expect(flight()?.getAttribute("src")).toBe("/p/7.webp");
-		const bag = screen.getByRole("button", { name: /^Túi:/ });
+		const bag = screen.getByRole("button", { name: /^Bag:/ });
 		await waitFor(() => expect(bag.style.transform).toMatch(/scale\((?!1\))/), { timeout: 3000, interval: 20 });
 		expect(flight()).toBeNull();
 	});
@@ -187,7 +187,7 @@ describe("results and focus views", () => {
 		await typedSearch("so mi trang");
 		expect(cards()).toHaveLength(3);
 		expect(threads()).toHaveLength(0);
-		act(() => useCart.getState().add({ variantId: 1, productId: 1, slug: "x", name: "X", color: "đen", colorHex: "#000", size: "M", unitPrice: 1, qty: 1, image: "/p/1.webp" }));
+		act(() => useCart.getState().add({ variantId: 1, productId: 1, slug: "x", name: "X", color: "Black", colorHex: "#000", size: "M", unitPrice: 1, qty: 1, image: "/p/1.webp" }));
 		expect(document.querySelector("[data-flight]")).toBeNull();
 	});
 });

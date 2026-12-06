@@ -1,6 +1,6 @@
 import { m } from "motion/react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { formatVnd, PHONE_RE, shippingFee } from "../../../shared/rules";
+import { formatUsd, normPhone, PHONE_RE, shippingFee } from "../../../shared/rules";
 import { useCart } from "../../cart/store";
 import { Button, Input, Price } from "../../design";
 import { useT } from "../../i18n";
@@ -52,7 +52,7 @@ export function Checkout({ card }: { card: CheckoutCard }) {
 	};
 
 	async function confirm() {
-		const customer = { name: card.name.trim(), phone: card.phone.trim(), address: card.address.trim() };
+		const customer = { name: card.name.trim(), phone: normPhone(card.phone), address: card.address.trim() };
 		const next = {
 			name: customer.name.length < 2 ? t("checkout.nameError") : undefined,
 			phone: PHONE_RE.test(customer.phone) ? undefined : t("checkout.phoneError"),
@@ -63,7 +63,7 @@ export function Checkout({ card }: { card: CheckoutCard }) {
 		setFailed(undefined);
 		if (next.name || next.phone || next.address || lines.length === 0) return;
 		setBusy(true);
-		const res = await tap("place_order", {}, "nút Đúng rồi, đặt hàng", async () => {
+		const res = await tap("place_order", {}, "the button Yes, place my order", async () => {
 			let code: string;
 			try {
 				({ code } = await api.createOrder({ customer, items: lines.map((l) => ({ variantId: l.variantId, qty: l.qty })), channel: "web" }));
@@ -117,7 +117,7 @@ export function Checkout({ card }: { card: CheckoutCard }) {
 									{l.name}
 									<span className="block text-muted">{t("bag.line", { color: l.color, size: l.size, qty: l.qty })}</span>
 								</span>
-								<span className="tabular-nums">{formatVnd(l.unitPrice * l.qty)}</span>
+								<span className="tabular-nums">{formatUsd(l.unitPrice * l.qty)}</span>
 							</div>
 							{stock?.variantId === l.variantId && (
 								<p role="alert" className="mt-1 font-medium text-danger">
@@ -130,10 +130,10 @@ export function Checkout({ card }: { card: CheckoutCard }) {
 			</Section>
 			<Section name="total" reading={reading} className="mt-2 text-sm">
 				<p className="flex justify-between">
-					{t("bag.subtotal")} <span className="tabular-nums">{formatVnd(subtotal)}</span>
+					{t("bag.subtotal")} <span className="tabular-nums">{formatUsd(subtotal)}</span>
 				</p>
 				<p className="flex justify-between">
-					{t("checkout.shipping")} <span className="tabular-nums">{fee === 0 ? t("checkout.free") : formatVnd(fee)}</span>
+					{t("checkout.shipping")} <span className="tabular-nums">{fee === 0 ? t("checkout.free") : formatUsd(fee)}</span>
 				</p>
 				<p className="mt-1 text-muted">{t("checkout.cod")}</p>
 				<p className="mt-1 flex items-baseline justify-between font-medium">

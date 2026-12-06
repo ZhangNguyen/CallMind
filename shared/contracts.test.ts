@@ -8,15 +8,19 @@ const validOrder = {
 };
 
 describe("OrderInput", () => {
-	it("accepts valid VN phones", () => {
+	it("accepts US and international phones and stores them normalised", () => {
 		expect(OrderInput.safeParse(validOrder).success).toBe(true);
-		const plus84 = { ...validOrder, customer: { ...validOrder.customer, phone: "+84912345678" } };
-		expect(OrderInput.safeParse(plus84).success).toBe(true);
+		for (const [phone, want] of [["+1 555-123-4567", "+15551234567"], ["(555) 123 4567", "5551234567"], ["555.123.4567", "5551234567"], ["+84912345678", "+84912345678"]]) {
+			const r = OrderInput.safeParse({ ...validOrder, customer: { ...validOrder.customer, phone } });
+			expect(r.success && r.data.customer.phone, phone).toBe(want);
+		}
 	});
 
 	it("rejects an invalid phone", () => {
-		const bad = { ...validOrder, customer: { ...validOrder.customer, phone: "0123456789" } };
-		expect(OrderInput.safeParse(bad).success).toBe(false);
+		for (const phone of ["123456", "1234567890123456", "555-CALL-NOW", "++15551234567", ""]) {
+			const bad = { ...validOrder, customer: { ...validOrder.customer, phone } };
+			expect(OrderInput.safeParse(bad).success, phone).toBe(false);
+		}
 	});
 
 	it("strips client-sent prices", () => {

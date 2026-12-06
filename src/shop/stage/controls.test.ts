@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Outfit, ProductDetail, ProductSummary } from "../../../shared/contracts";
 import { useCart } from "../../cart/store";
-import { useLang } from "../../i18n";
 import { actions } from "./actions";
 import { startBagAutoClose } from "./bagAutoClose";
 import { availableVerbs, runControl } from "./controls";
@@ -9,18 +8,17 @@ import { useStage } from "./store";
 
 const product = (id: number): ProductSummary => ({
 	id, slug: `p${id}`, name: `P${id}`, category: "ao-thun", gender: "unisex", price: 1, image: `default${id}.webp`,
-	colors: [{ name: "Đen", hex: "#000", image: `black${id}.webp` }, { name: "Trắng", hex: "#fff", image: `white${id}.webp` }],
+	colors: [{ name: "Black", hex: "#000", image: `black${id}.webp` }, { name: "White", hex: "#fff", image: `white${id}.webp` }],
 	sizes: ["M"], inStock: true,
 });
 const items = (n: number) => Array.from({ length: n }, (_, i) => product(i + 1));
 const detail = (id = 1): ProductDetail => ({ ...product(id), description: "", material: "", fit: "", occasions: [], seasons: [], formality: 1, pattern: "plain", images: [], variants: [] });
-const outfit = (): Outfit => ({ base: product(1), combos: [{ items: [{ product: product(2) }, { product: product(3) }], total: 500000 }], page: 1, more: false }) as unknown as Outfit;
+const outfit = (): Outfit => ({ base: product(1), combos: [{ items: [{ product: product(2) }, { product: product(3) }], total: 5000 }], page: 1, more: false }) as unknown as Outfit;
 
 const snapshot = () => JSON.stringify({ ...useStage.getState(), bloomAt: 0 });
 const bag = (open: boolean) => useCart.setState({ open });
 
 beforeEach(() => {
-	useLang.setState({ lang: "vi" });
 	actions.resetStage();
 	bag(false);
 });
@@ -109,7 +107,7 @@ describe("bag auto close", () => {
 		try {
 			actions.focusProduct(detail(1));
 			bag(true);
-			actions.setColor("Trắng");
+			actions.setColor("White");
 			expect(useCart.getState().open).toBe(true);
 			actions.showResults(items(3), { word: "x" });
 			expect(useCart.getState().open).toBe(false);

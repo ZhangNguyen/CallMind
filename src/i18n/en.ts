@@ -1,9 +1,5 @@
-import type { vi } from "./vi";
-
-// English UI copy. Typed against vi so a missing key fails tsc.
-export const en: Record<keyof typeof vi, string> = {
-	"lang.label": "Language",
-
+// English UI copy: the shop's only language.
+export const en = {
 	"card.label": "Item {n}: {name}, {price}",
 	"badge.new": "New",
 	"badge.stylistPick": "Stylist's pick",
@@ -17,7 +13,7 @@ export const en: Record<keyof typeof vi, string> = {
 	"color.label": "Colour",
 	"size.label": "Size",
 
-	"sg.title": "“Sợi chỉ” styleguide",
+	"sg.title": "Styleguide",
 	"sg.lede": "Every interface component in every state, plus the stage motion. Try adding",
 	"sg.stage": "Stage",
 	"sg.strip": "Compact card strip",
@@ -35,17 +31,17 @@ export const en: Record<keyof typeof vi, string> = {
 	"sg.loading": "Working",
 	"sg.off": "Off",
 	"sg.name": "Full name",
-	"sg.namePlaceholder": "Nguyen Van A",
+	"sg.namePlaceholder": "Jane Smith",
 	"sg.phone": "Phone number",
-	"sg.phoneHint": "10 digits, starting with 0",
+	"sg.phoneHint": "Phone number, e.g. (555) 123-4567",
 	"sg.address": "Address",
 	"sg.addressError": "Enter your address",
 	"sg.orderCode": "Order code",
-	"sg.province": "Province/city",
-	"sg.hcm": "Ho Chi Minh City",
-	"sg.hanoi": "Hanoi",
+	"sg.province": "City",
+	"sg.hcm": "New York",
+	"sg.hanoi": "Los Angeles",
 	"sg.delivery": "Delivery",
-	"sg.deliveryHint": "Free from 500,000 ₫",
+	"sg.deliveryHint": "Free from $50",
 	"sg.deliveryError": "Choose a delivery option",
 	"sg.standard": "Standard",
 
@@ -89,7 +85,7 @@ export const en: Record<keyof typeof vi, string> = {
 	"checkout.phone": "Phone number",
 	"checkout.address": "Address",
 	"checkout.nameError": "Please enter your name (at least 2 characters)",
-	"checkout.phoneError": "Invalid phone number (10 digits, starting with 0 or +84)",
+	"checkout.phoneError": "Invalid phone number (7 to 15 digits, e.g. (555) 123-4567 or +1 555 123 4567)",
 	"checkout.addressError": "The address needs at least 10 characters",
 	"checkout.outOfStock": "Not enough stock, only {n} left",
 	"checkout.error": "The order was not placed. Check your connection and try again.",
@@ -120,7 +116,7 @@ export const en: Record<keyof typeof vi, string> = {
 	"focus.added": "Added {name}, {color}, size {size} to the bag",
 	"focus.error": "This item did not load. Tap it again to retry.",
 	"welcome.title": "What would you like to wear today?",
-	"welcome.lede": "Talk like you would to a shop assistant, for example: “a white shirt for work, under 500k”.",
+	"welcome.lede": "Talk like you would to a shop assistant, for example: “a white shirt for work, under $50”.",
 	"welcome.talk": "Start talking",
 	"welcome.watch": "Watch the demo",
-};
+} satisfies Record<string, string>;

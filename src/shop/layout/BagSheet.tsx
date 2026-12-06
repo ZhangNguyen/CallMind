@@ -1,5 +1,5 @@
 import { useEffect, useRef, type KeyboardEvent, type RefObject } from "react";
-import { formatVnd } from "../../../shared/rules";
+import { formatUsd } from "../../../shared/rules";
 import { bagSignature, useCart } from "../../cart/store";
 import { Button } from "../../design";
 import { useT } from "../../i18n";
@@ -77,19 +77,19 @@ export function BagSheet({ returnTo }: { returnTo: RefObject<HTMLButtonElement |
 											+
 										</button>
 									</span>
-									<span className="tabular-nums">{formatVnd(l.unitPrice * l.qty)}</span>
+									<span className="tabular-nums">{formatUsd(l.unitPrice * l.qty)}</span>
 								</li>
 							))}
 						</ul>
 						<p className="mt-3 flex justify-between font-medium">
-							{t("bag.subtotal")} <span className="tabular-nums">{formatVnd(subtotal)}</span>
+							{t("bag.subtotal")} <span className="tabular-nums">{formatUsd(subtotal)}</span>
 						</p>
 						<Button
 							size="lg"
 							className="mt-3 w-full rounded-full"
 							onClick={() => {
 								close();
-								// the customer pressing this is the read-back: a later tap on "Đúng rồi" during a call must pass place_order's bag check
+								// the customer pressing this is the read-back: a later tap on "Yes, place my order" during a call must pass place_order's bag check
 								actions.openCheckout({ bagSig: bagSignature() });
 							}}
 						>

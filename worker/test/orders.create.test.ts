@@ -1,16 +1,18 @@
 import { env } from "cloudflare:test";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import seedSql from "./helpers/seed.vi.sql?raw";
 import { ORDER_CODE_RE } from "../../shared/rules";
 import { createOrder } from "../db/orders";
 import type { Env } from "../env";
 import app from "../index";
 import { resetDb } from "./helpers/db";
 
-// Fixtures use ids 9000+: below every seed id (H&M article ids).
+// The orders API needs only a category to hang its fixture products on.
+const seedSql = "INSERT INTO categories (id, slug, name, name_en, sort) VALUES (1, 'shirt', 'Shirt', 'Shirt', 1);\n";
+
+// Fixture ids 9000+ (US cents).
 const CALL = "11111111-1111-4111-8111-111111111111";
-const V = { cheap: 9001, last: 9002, big: 9003, inactive: 9004, five: 9005 } as const; // 200k x20, 200k x1, 500k x10, inactive, 200k x5
-const customer = { name: "Nguyen Van A", phone: "0912345678", address: "12 Nguyen Hue, Quan 1, TP HCM" };
+const V = { cheap: 9001, last: 9002, big: 9003, inactive: 9004, five: 9005 } as const; // $20 x20, $20 x1, $50 x10, inactive, $20 x5
+const customer = { name: "Jane Smith", phone: "(555) 123-4567", address: "12 Main Street, New York" };
 const post = (body: unknown) =>
 	app.request("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }, env);
 const order = (items: { variantId: number; qty: number }[], extra: object = {}) => ({ customer, items, channel: "web", ...extra });
@@ -24,11 +26,11 @@ describe("create order API", () => {
 		const p = (id: number, price: number, active: number) =>
 			env.DB.prepare(
 				"INSERT INTO products (id, slug, name, name_en, category_id, gender, price, search_text, is_active) VALUES (?, ?, ?, ?, (SELECT MIN(id) FROM categories), 'unisex', ?, 'x', ?)",
-			).bind(id, `t7-${id}`, `Ao ${id}`, `Shirt ${id}`, price, active);
+			).bind(id, `t7-${id}`, `Shirt ${id}`, `Shirt ${id}`, price, active);
 		const v = (id: number, pid: number, stock: number) =>
-			env.DB.prepare("INSERT INTO variants (id, product_id, color, color_en, color_hex, size, sku, stock) VALUES (?, ?, 'Đen', 'Black', '#000000', 'M', ?, ?)").bind(id, pid, `T7-${id}`, stock);
+			env.DB.prepare("INSERT INTO variants (id, product_id, color, color_en, color_hex, size, sku, stock) VALUES (?, ?, 'Black', 'Black', '#000000', 'M', ?, ?)").bind(id, pid, `T7-${id}`, stock);
 		await env.DB.batch([
-			p(9001, 200_000, 1), p(9002, 500_000, 1), p(9003, 100_000, 0),
+			p(9001, 2000, 1), p(9002, 5000, 1), p(9003, 1000, 0),
 			v(V.cheap, 9001, 20), v(V.last, 9001, 1), v(V.big, 9002, 10), v(V.inactive, 9003, 5), v(V.five, 9001, 5),
 			env.DB.prepare("INSERT INTO calls (id) VALUES (?)").bind(CALL),
 		]);
@@ -47,10 +49,10 @@ describe("create order API", () => {
 		const res = await post(order([{ variantId: V.cheap, qty: 2 }]));
 		expect(res.status).toBe(201);
 		const { code, total } = await res.json<{ code: string; total: number }>();
-		expect(total).toBe(430_000);
-		expect(await row(code)).toMatchObject({ customer_name: "Nguyen Van A", phone: "0912345678", status: "pending", subtotal: 400_000, shipping_fee: 30_000, total, channel: "web", call_id: null, payment_method: "cod" });
+		expect(total).toBe(4499);
+		expect(await row(code)).toMatchObject({ customer_name: "Jane Smith", phone: "5551234567", status: "pending", subtotal: 4000, shipping_fee: 499, total, channel: "web", call_id: null, payment_method: "cod" });
 		const items = (await env.DB.prepare("SELECT i.* FROM order_items i JOIN orders o ON o.id = i.order_id WHERE o.code = ?").bind(code).all()).results;
-		expect(items).toMatchObject([{ variant_id: V.cheap, product_name: "Ao 9001", color: "Đen", size: "M", unit_price: 200_000, qty: 2 }]);
+		expect(items).toMatchObject([{ variant_id: V.cheap, product_name: "Shirt 9001", color: "Black", size: "M", unit_price: 2000, qty: 2 }]);
 		expect(await stock(V.cheap)).toBe(18);
 	});
 
@@ -58,18 +60,18 @@ describe("create order API", () => {
 		const res = await post(order([{ variantId: V.cheap, qty: 1, unitPrice: 1, price: 1 } as never], { total: 1, subtotal: 1 }));
 		expect(res.status).toBe(201);
 		const { code, total } = await res.json<{ code: string; total: number }>();
-		expect(total).toBe(230_000);
+		expect(total).toBe(2499);
 		const item = await env.DB.prepare("SELECT i.unit_price FROM order_items i JOIN orders o ON o.id = i.order_id WHERE o.code = ?").bind(code).first<{ unit_price: number }>();
-		expect(item!.unit_price).toBe(200_000);
+		expect(item!.unit_price).toBe(2000);
 	});
 
-	it("shipping fee 30000 under 500k, 0 at 500k", async () => {
-		const under = await post(order([{ variantId: V.cheap, qty: 2 }])); // 400k
-		const at = await post(order([{ variantId: V.big, qty: 1 }])); // 500k
-		expect((await row((await under.json<{ code: string }>()).code))!.shipping_fee).toBe(30_000);
+	it("shipping fee 499 under $50, 0 at $50", async () => {
+		const under = await post(order([{ variantId: V.cheap, qty: 2 }])); // $40
+		const at = await post(order([{ variantId: V.big, qty: 1 }])); // $50
+		expect((await row((await under.json<{ code: string }>()).code))!.shipping_fee).toBe(499);
 		const a = await at.json<{ code: string; total: number }>();
 		expect((await row(a.code))!.shipping_fee).toBe(0);
-		expect(a.total).toBe(500_000);
+		expect(a.total).toBe(5000);
 	});
 
 	it("out of stock → 409 with variantId and stock unchanged", async () => {
@@ -116,7 +118,7 @@ describe("create order API", () => {
 		const res = await post(order([{ variantId: V.cheap, qty: 2 }, { variantId: V.cheap, qty: 3 }]));
 		expect(res.status).toBe(201);
 		const { code, total } = await res.json<{ code: string; total: number }>();
-		expect(total).toBe(1_000_000);
+		expect(total).toBe(10_000);
 		const items = (await env.DB.prepare("SELECT i.qty FROM order_items i JOIN orders o ON o.id = i.order_id WHERE o.code = ?").bind(code).all()).results;
 		expect(items).toEqual([{ qty: 5 }]);
 		expect(await stock(V.cheap)).toBe(before - 5);
@@ -171,7 +173,7 @@ describe("create order API", () => {
 	describe("order code collisions", () => {
 		afterEach(() => vi.restoreAllMocks());
 		const insertTaken = () =>
-			env.DB.prepare("INSERT INTO orders (code, customer_name, phone, address, subtotal, shipping_fee, total, channel) VALUES ('CM-222222', 'x', '0912345678', 'x', 0, 0, 0, 'web')").run();
+			env.DB.prepare("INSERT INTO orders (code, customer_name, phone, address, subtotal, shipping_fee, total, channel) VALUES ('CM-222222', 'x', '5551234567', 'x', 0, 0, 0, 'web')").run();
 		const body = { customer, items: [{ variantId: V.cheap, qty: 1 }], channel: "web" as const };
 
 		it("retries when the first generated code is taken", async () => {

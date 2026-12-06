@@ -15,7 +15,7 @@ vi.mock("../../lib/api", async (importOriginal) => ({
 	api: { listProducts: vi.fn(), getProductById: vi.fn(), getOutfit: vi.fn(), createOrder: vi.fn(), getOrder: vi.fn() },
 }));
 
-const CUSTOMER = { name: "Nguyễn Văn A", phone: "0912345678", address: "12 Lê Lợi, Quận 1, TP. Hồ Chí Minh" };
+const CUSTOMER = { name: "Jane Smith", phone: "0912345678", address: "12 Main Street, New York" };
 
 const ORDER: Order = {
 	code: "CM-ABC234",
@@ -23,18 +23,18 @@ const ORDER: Order = {
 	customer: CUSTOMER,
 	note: null,
 	items: [
-		{ variantId: 12, productName: "Áo sơ mi trắng", color: "trắng", size: "M", unitPrice: 250000, qty: 1 },
-		{ variantId: 22, productName: "Quần tây đen", color: "đen", size: "L", unitPrice: 150000, qty: 2 },
+		{ variantId: 12, productName: "White shirt", color: "White", size: "M", unitPrice: 2500, qty: 1 },
+		{ variantId: 22, productName: "Black trousers", color: "Black", size: "L", unitPrice: 1500, qty: 2 },
 	],
-	subtotal: 550000,
+	subtotal: 5500,
 	shippingFee: 0,
-	total: 550000,
+	total: 5500,
 	channel: "web",
 	callId: null,
 	createdAt: "2026-12-02T10:00:00Z",
 };
 
-const NOT_FOUND = "Không tìm thấy đơn hàng. Kiểm tra lại mã đơn và số điện thoại.";
+const NOT_FOUND = "Order not found. Check the order code and phone number.";
 
 beforeEach(() => {
 	useStage.setState(initialStage);
@@ -56,13 +56,13 @@ const openRoute = (path: string) =>
 			<ShopRoutes />
 		</MemoryRouter>,
 	);
-const codeBox = () => screen.getByRole("textbox", { name: "Mã đơn" }) as HTMLInputElement;
-const phoneBox = () => screen.getByRole("textbox", { name: "Số điện thoại" }) as HTMLInputElement;
+const codeBox = () => screen.getByRole("textbox", { name: "Order code" }) as HTMLInputElement;
+const phoneBox = () => screen.getByRole("textbox", { name: "Phone number" }) as HTMLInputElement;
 
 async function lookUp(code: string, phone: string) {
 	openRoute(`/order/${code}`);
 	fireEvent.change(phoneBox(), { target: { value: phone } });
-	fireEvent.click(screen.getByRole("button", { name: "Tra cứu" }));
+	fireEvent.click(screen.getByRole("button", { name: "Look up" }));
 	return screen.findByText(NOT_FOUND);
 }
 
@@ -78,11 +78,11 @@ describe("order success and lookup", () => {
 	it("success shows code and total", () => {
 		actions.showOrder(ORDER, "success");
 		render(<StageShell />);
-		expect(screen.getByText("Đã đặt hàng")).toBeTruthy();
+		expect(screen.getByText("Order placed")).toBeTruthy();
 		expect(screen.getByText("CM-ABC234")).toBeTruthy();
-		expect(stageText()).toContain("550.000₫");
+		expect(stageText()).toContain("$55.00");
 		expect(stageText()).toContain(CUSTOMER.address);
-		expect(stageText()).toContain("Muốn xem lại đơn, cứ nói “kiểm tra đơn CM-ABC234” kèm số điện thoại");
+		expect(stageText()).toContain("To check your order later, just say “check order CM-ABC234” with your phone number");
 	});
 
 	it("success sets the orb bloom", () => {
@@ -104,25 +104,25 @@ describe("order success and lookup", () => {
 		sessionStorage.setItem("cm_phone", CUSTOMER.phone);
 		vi.mocked(api.getOrder).mockResolvedValue({ ...ORDER, status: "shipping" });
 		openRoute("/order/CM-ABC234");
-		await screen.findByText("Đang giao");
+		await screen.findByText("Shipping");
 		expect(api.getOrder).toHaveBeenCalledWith("CM-ABC234", CUSTOMER.phone);
 		const text = stageText();
-		expect(text).toContain("Áo sơ mi trắng");
-		expect(text).toContain("Quần tây đen");
-		expect(text).toContain("550.000₫");
+		expect(text).toContain("White shirt");
+		expect(text).toContain("Black trousers");
+		expect(text).toContain("$55.00");
 		expect(text).toContain(CUSTOMER.address);
 	});
 
-	it("lookup form shows the status in Vietnamese with lines, total and address", async () => {
+	it("lookup form shows the status with lines, total and address", async () => {
 		openRoute("/order/CM-ABC234");
 		fireEvent.change(phoneBox(), { target: { value: CUSTOMER.phone } });
-		fireEvent.click(screen.getByRole("button", { name: "Tra cứu" }));
-		await screen.findByText("Chờ xác nhận");
+		fireEvent.click(screen.getByRole("button", { name: "Look up" }));
+		await screen.findByText("Awaiting confirmation");
 		expect(api.getOrder).toHaveBeenCalledWith("CM-ABC234", CUSTOMER.phone);
 		const text = stageText();
-		expect(text).toContain("Áo sơ mi trắng");
-		expect(text).toContain("Quần tây đen");
-		expect(text).toContain("550.000₫");
+		expect(text).toContain("White shirt");
+		expect(text).toContain("Black trousers");
+		expect(text).toContain("$55.00");
 		expect(text).toContain(CUSTOMER.address);
 	});
 
@@ -131,7 +131,7 @@ describe("order success and lookup", () => {
 		await lookUp("CM-ABC234", "0987654321");
 		expect(api.getOrder).toHaveBeenCalledWith("CM-ABC234", "0987654321");
 		expect(stageText()).not.toContain(CUSTOMER.address);
-		expect(stageText()).not.toContain("Áo sơ mi trắng");
+		expect(stageText()).not.toContain("White shirt");
 	});
 
 	it("unknown code shows the same not-found message as a wrong phone", async () => {

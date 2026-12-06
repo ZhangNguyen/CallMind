@@ -1,4 +1,4 @@
-"""Search benchmark: runs bench/search/cases.json against the local catalog and the local API.
+"""Search benchmark: runs bench/search/cases.json against the local English catalog and the local API.
 
 Modes:
   bm25_raw  - the whole sentence through BM25 only (same SQL as worker/db/catalog.ts), read straight from local D1
@@ -23,15 +23,14 @@ def norm(s: str) -> str:  # same as shared/rules.ts normalizeVi
 
 def load_catalog(db):
     rows = db.execute(
-        "SELECT p.id, p.name, p.gender, p.price, p.seasons, p.occasions, p.tags, c.slug,"
+        "SELECT p.id, p.name, p.description, p.gender, p.price, c.slug,"
         " (SELECT group_concat(DISTINCT v.color) FROM variants v WHERE v.product_id = p.id)"
         " FROM products p JOIN categories c ON c.id = p.category_id WHERE p.is_active = 1"
     ).fetchall()
     out = {}
-    for id_, name, gender, price, seasons, occasions, tags, cat, colors in rows:
-        t = json.loads(tags or "{}") if tags else {}
-        out[id_] = dict(id=id_, name=name, n=norm(name), text=norm(" ".join([name, *t.get("vi", []), *t.get("en", [])])), gender=gender, price=price,
-                        seasons=json.loads(seasons), occasions=json.loads(occasions), cat=cat, colors=[norm(c) for c in (colors or "").split(",") if c])
+    for id_, name, desc, gender, price, cat, colors in rows:
+        out[id_] = dict(id=id_, name=name, n=norm(name), text=norm(f"{name} {desc or ''}"), gender=gender, price=price,
+                        cat=cat, colors=[norm(c) for c in (colors or "").split(",") if c])
     return out
 
 
@@ -42,18 +41,10 @@ def relevant(p, t) -> bool:
         return False
     if "gender" in t and p["gender"] not in (t["gender"], "unisex"):
         return False
-    if "colors" in t and not any(c.startswith(f) for c in p["colors"] for f in t["colors"]):
-        return False
-    if "occasion" in t and t["occasion"] not in p["occasions"]:
+    if "colors" in t and not any(f in c.split() for c in p["colors"] for f in t["colors"]):
         return False
     if "max_price" in t and p["price"] > t["max_price"]:
         return False
-    if "season" in t:
-        warm = p["cat"] in ("ao-khoac", "ao-len")
-        if t["season"] == "winter" and not ("mua-dong" in p["seasons"] or ("quanh-nam" in p["seasons"] and warm)):
-            return False
-        if t["season"] == "summer" and not ("mua-he" in p["seasons"] or ("quanh-nam" in p["seasons"] and not warm)):
-            return False
     if "name_any" in t and not any(w in p["text"] for w in t["name_any"]):
         return False
     if "name_none" in t and any(w in p["n"] for w in t["name_none"]):

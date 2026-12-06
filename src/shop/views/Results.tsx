@@ -35,7 +35,7 @@ async function pick(n: number, p: ProductSummary, image: string) {
 	const current = () => mine === pickSeq && useStage.getState().results === results;
 	actions.highlight(n);
 	const color = p.colors.find((c) => c.image === image)?.name;
-	await tap("open_item", { position: n, color: null }, `số ${n}, ${p.name}`, async () => {
+	await tap("open_item", { position: n, color: null }, `number ${n}, ${p.name}`, async () => {
 		try {
 			const detail = await api.getProductById(p.id);
 			if (current()) actions.focusProduct(detail, color);

@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { OrderInput, type ApiError } from "../../shared/contracts";
+import { normPhone } from "../../shared/rules";
 import { createOrder, getOrder } from "../db/orders";
 import type { Env } from "../env";
 
@@ -12,9 +13,6 @@ orders.post("/", async (c) => {
 	if (r.ok) return c.json({ code: r.code, total: r.total }, 201);
 	return c.json<ApiError>({ error: r.error, details: r.details }, r.error === "VALIDATION" ? 400 : 409);
 });
-
-// Strip spaces/dots/dashes, then +84 -> 0, so "+84 912-345-678" equals "0912345678".
-const normPhone = (p: string) => p.replace(/[\s.-]/g, "").replace(/^\+84/, "0");
 
 // Unknown code, wrong phone and missing phone share one 404 body so an order's existence does not leak.
 orders.get("/:code", async (c) => {
