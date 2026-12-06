@@ -1,11 +1,12 @@
-"""Graph outfit recommender, stages 1: baskets + pair counts. Run: $PY bench/graph/network.py <stage>|all
-Stages: file0..file6, basket, pairs0..pairs7, meta. Reads (untrusted, DuckDB only) .cache/articles.parquet, .cache/hm/*.parquet,
+"""Graph outfit recommender, stages 1-2: baskets, pair counts, network, colour pairs. Run: $PY bench/graph/network.py <stage>|all
+Stages: file0..file6, basket, pairs0..pairs7, meta, net, colours. Reads (untrusted, DuckDB only) .cache/articles.parquet, .cache/hm/*.parquet,
 bench/reco/role_map.json. Writes .cache/graph/g.db and <stage>.done markers; a stage with a marker is a no-op."""
 import json, sys, time
 from pathlib import Path
 sys.stdout.reconfigure(encoding="utf-8")  # -I ignores PYTHONIOENCODING; Windows console would be cp1252
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I does not put the script directory on sys.path
 import duckdb
+import graph_lib as L
 
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / ".cache" / "graph"
@@ -94,8 +95,123 @@ def meta(con):
     con.execute("DROP TABLE art"); con.execute("CHECKPOINT")
     return f"meta rows {con.execute('SELECT count(*) FROM meta').fetchone()[0]}"
 
+EXCLUDED = ("H&M+", "Mama", "Womens Nightwear, Socks & Tigh", "Men Underwear", "Womens Swimwear, beachwear")
+EXAMPLES = 10
+COLOUR_FLOOR = 20
+TOP_COLOURS = ("Black", "White", "Beige", "Dark Blue")
 
-STAGES = [f"file{i}" for i in range(NFILES)] + ["basket"] + [f"pairs{k}" for k in range(PAIR_PARTS)] + ["meta"]
+
+def net(con, out=OUT):
+    N, N_tr = [con.execute(f"SELECT v FROM meta_n WHERE k='{k}'").fetchone()[0] for k in ("N", "N_tr")]
+    meta_rows = con.execute(f"SELECT code, role, gender, n, n_tr, pt, sec, dep, pname FROM meta WHERE n >= 100 AND sec NOT IN {EXCLUDED}").fetchall()
+    info = {r[0]: r for r in meta_rows}
+    p = con.execute("SELECT a, o, nab, ntr FROM p").fetchall()
+    cand = []  # (a, b, nab, ntr, w, lift)
+    for a, o, nab, ntr in p:
+        if a in info and o in info and info[a][2] == info[o][2] and L.is_complementary(info[a][1], info[o][1]):
+            na, nb = info[a][3], info[o][3]
+            lift = nab * N / (na * nb)
+            if L.keep_edge(nab, lift, info[a][2]):
+                cand.append((a, o, nab, ntr, L.edge_weight(nab, na, nb, N), lift))
+    kept, comps = set(), {}
+    for g in ("women", "men"):
+        ge = [(a, b, w) for a, b, _, _, w, _ in cand if info[a][2] == g]
+        nodes = {x for e in ge for x in e[:2]}
+        lcc = L.largest_component(nodes, ge)
+        pr = L.prune_by_strength(lcc, [e for e in ge if e[0] in lcc and e[1] in lcc])
+        comps[g] = (len(nodes), len(lcc), len(pr), nx_components(pr, ge))
+        kept |= pr
+    df = {}
+    for c in kept:
+        for t in set(L.name_tokens(info[c][8])):
+            df[t] = df.get(t, 0) + 1
+    edges = [[a, b, nab, ntr, w, lift, L.same_line(info[a][8], info[b][8], df)] for a, b, nab, ntr, w, lift in cand if a in kept and b in kept]
+    train_edges, test_pairs = [], []
+    for a, o, nab, ntr in p:
+        if a in kept and o in kept and info[a][2] == info[o][2] and L.is_complementary(info[a][1], info[o][1]):
+            na, nb = info[a][4], info[o][4]
+            if na and nb and ntr:
+                lt = ntr * N_tr / (na * nb)
+                if L.keep_edge(ntr, lt, info[a][2]):
+                    train_edges.append([a, o, ntr, lt, L.edge_weight(ntr, na, nb, N_tr)])
+            if nab - ntr >= 3:
+                test_pairs.append([a, o, nab - ntr])
+    nodes_out = [{"code": c, "role": info[c][1], "gender": info[c][2], "n": info[c][3], "n_tr": info[c][4], "pt": info[c][5], "sec": info[c][6], "dep": info[c][7], "pname": info[c][8]} for c in sorted(kept)]
+    json.dump({"N": N, "N_tr": N_tr, "cutoff": CUTOFF, "nodes": nodes_out, "edges": edges, "train_edges": train_edges, "test_pairs": test_pairs}, open(out / "network.json", "w"))
+    report(nodes_out, edges, train_edges, test_pairs, comps, info, out)
+    return f"nodes {len(kept)} edges {len(edges)} train {len(train_edges)} test {len(test_pairs)}"
+
+
+def nx_components(nodes, edges):
+    import networkx as nx
+    g = nx.Graph(); g.add_nodes_from(nodes); g.add_edges_from((a, b) for a, b, _ in edges if a in nodes and b in nodes)
+    return nx.number_connected_components(g)
+
+
+def report(nodes, edges, train_edges, test_pairs, comps, info, out_dir=OUT):
+    import statistics
+    by = {}
+    for x in nodes:
+        by[(x["gender"], x["role"])] = by.get((x["gender"], x["role"]), 0) + 1
+    sets = [e for e in edges if e[6]]
+    nm = lambda c: f"{info[c][8]} ({info[c][1]}, {info[c][2]})"
+    out = ["# Network report", "", f"nodes {len(nodes)} (women {sum(v for (g, r), v in by.items() if g == 'women')}, men {sum(v for (g, r), v in by.items() if g == 'men')})", "", "| gender | role | nodes |", "|---|---|---|"]
+    out += [f"| {g} | {r} | {v} |" for (g, r), v in sorted(by.items())]
+    out += ["", f"median baskets per node {statistics.median(x['n'] for x in nodes):.0f}", f"edges {len(edges)}; set edges {len(sets)} ({100 * len(sets) / len(edges):.1f}%)",
+            f"train edges {len(train_edges)}; test pairs {len(test_pairs)}", "", "| gender | candidate nodes | LCC | after prune | components after prune |", "|---|---|---|---|---|"]
+    out += [f"| {g} | {a} | {b} | {c} | {d} |" for g, (a, b, c, d) in comps.items()]
+    out += ["", "## Set edges (first 10 by weight)"] + [f"- {nm(a)} + {nm(b)}: n_ab {n}, w {w:.2f}" for a, b, n, _, w, _, _ in sorted(sets, key=lambda e: -e[4])[:EXAMPLES]]
+    out += ["", "## Top non-set edges"] + [f"- {nm(a)} + {nm(b)}: n_ab {n}, w {w:.2f}" for a, b, n, _, w, _, s in sorted([e for e in edges if not e[6]], key=lambda e: -e[4])[:EXAMPLES]]
+    (out_dir / "network_report.md").write_text("\n".join(out) + "\n", encoding="utf-8")
+
+
+def colour_sql(con, floor=COLOUR_FLOOR):
+    """Needs tables cnode(code, role, gender), art(aid, colour, prod_name), b2, bcol. Returns (pairs, colour_n, cells)."""
+    # eligibility (Global Constraints): known colour (exact strings), product name not a multipack
+    con.execute("""CREATE OR REPLACE TABLE acol AS SELECT aid, colour FROM art
+        WHERE colour NOT IN ('Other', 'Unknown', 'Transparent') AND NOT regexp_matches(prod_name, ?)""", ["(?i)" + L.MULTIPACK.pattern])
+    con.execute("""CREATE OR REPLACE TEMP TABLE items AS SELECT DISTINCT x.c, x.d, n.gender g, n.role, a.colour col
+        FROM bcol x JOIN b2 USING (c, d, code) JOIN cnode n USING (code) JOIN acol a ON a.aid = x.aid""")
+    con.execute("CREATE OR REPLACE TEMP TABLE rp(ra VARCHAR, rb VARCHAR)")
+    con.executemany("INSERT INTO rp VALUES (?,?)", [(a, b) for a in ROLES for b in ROLES if L.is_complementary(a, b)])
+    con.execute("""CREATE OR REPLACE TEMP TABLE pr AS SELECT DISTINCT x.c, x.d, x.g, rp.ra, rp.rb, x.col ca, y.col cb
+        FROM items x JOIN rp ON x.role = rp.ra JOIN items y ON y.c = x.c AND y.d = x.d AND y.g = x.g AND y.role = rp.rb""")
+    M = {(g, a, b): m for g, a, b, m in con.execute("SELECT g, ra, rb, count(DISTINCT (c, d)) FROM pr GROUP BY ALL").fetchall()}
+    na = {(g, a, b, c): m for g, a, b, c, m in con.execute("SELECT g, ra, rb, ca, count(DISTINCT (c, d)) FROM pr GROUP BY ALL").fetchall()}
+    nb = {(g, a, b, c): m for g, a, b, c, m in con.execute("SELECT g, ra, rb, cb, count(DISTINCT (c, d)) FROM pr GROUP BY ALL").fetchall()}
+    pairs = {}
+    for g, a, b, ca, cb, nab in con.execute("SELECT g, ra, rb, ca, cb, count(*) FROM pr GROUP BY ALL HAVING count(*) >= ?", [floor]).fetchall():
+        m = M[(g, a, b)]
+        lift, w = L.colour_lift(nab, na[(g, a, b, ca)], nb[(g, a, b, cb)], m)
+        pairs.setdefault(f"{g}|{a}|{b}", {}).setdefault(ca, {})[cb] = [nab, lift, w]
+    cn = {}
+    for code, col, n in con.execute("SELECT x.code, a.colour, count(DISTINCT (x.c, x.d)) FROM bcol x JOIN cnode USING (code) JOIN acol a ON a.aid = x.aid GROUP BY ALL").fetchall():
+        cn.setdefault(str(code), {})[col] = n
+    return pairs, cn, sorted({(g, a, b, ca) for (g, a, b, ca) in na})
+
+
+def colours(con):
+    nodes = json.load(open(OUT / "network.json"))["nodes"]
+    con.execute("CREATE OR REPLACE TABLE cnode(code BIGINT, role VARCHAR, gender VARCHAR)")
+    con.executemany("INSERT INTO cnode VALUES (?,?,?)", [(x["code"], x["role"], x["gender"]) for x in nodes])
+    con.execute(f"CREATE OR REPLACE TABLE art AS SELECT article_id aid, colour_group_name colour, prod_name FROM read_parquet('{(REPO / '.cache/articles.parquet').as_posix()}')")
+    pairs, cn, cells = colour_sql(con)
+    known, total = con.execute("SELECT count(a.aid), count(*) FROM bcol x JOIN cnode USING (code) LEFT JOIN acol a ON a.aid = x.aid").fetchone()
+    json.dump({"floor": COLOUR_FLOOR, "pairs": pairs, "colour_n": cn}, open(OUT / "colour_pairs.json", "w"))
+    covered = sum(1 for g, a, b, ca in cells if ca in pairs.get(f"{g}|{a}|{b}", {}))
+    npairs = sum(len(v) for d in pairs.values() for v in d.values())
+    out = ["", "## Colour pairs", "", f"pairs above floor {COLOUR_FLOOR}: {npairs}; coverage {100 * covered / len(cells):.1f}% of {len(cells)} (gender, role pair, base colour) cells; bcol rows with known colour {100 * known / total:.1f}%", ""]
+    for key in sorted(pairs):
+        for c in TOP_COLOURS:
+            top = sorted(pairs[key].get(c, {}).items(), key=lambda kv: -kv[1][1])[:5]
+            out.append(f"- {key} / {c}: " + (", ".join(f"{k} (n {v[0]}, lift {v[1]:.2f})" for k, v in top) or "none"))
+    rep = OUT / "network_report.md"
+    txt = rep.read_text(encoding="utf-8").split("\n## Colour pairs")[0].rstrip("\n") + "\n"  # rerun replaces the section
+    rep.write_text(txt + "\n".join(out) + "\n", encoding="utf-8")
+    return f"colour pairs {npairs} coverage {100 * covered / len(cells):.1f}% known {100 * known / total:.1f}%"
+
+
+STAGES = [f"file{i}" for i in range(NFILES)] + ["basket"] + [f"pairs{k}" for k in range(PAIR_PARTS)] + ["meta", "net", "colours"]
 
 
 def run(stage):
@@ -108,6 +224,10 @@ def run(stage):
         fn = lambda: pairs(con, int(stage[5:]))
     elif stage == "meta":
         fn = lambda: meta(con)
+    elif stage == "net":
+        fn = lambda: net(con)
+    elif stage == "colours":
+        fn = lambda: colours(con)
     else:
         sys.exit(f"unknown stage {stage}")
     run_stage(stage, OUT, fn)
