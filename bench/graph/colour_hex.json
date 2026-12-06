@@ -1,0 +1,13 @@
+{
+ "White": "#FFFFFF", "Off White": "#F3EFE6", "Black": "#111111", "Grey": "#8C8C8C", "Light Grey": "#C9C9CB", "Dark Grey": "#4A4B4E",
+ "Dark Blue": "#1F2A44", "Light Blue": "#A9C7E8", "Blue": "#7DA3CC", "Other Blue": "#4F7FBF",
+ "Beige": "#D9C8A9", "Light Beige": "#EFE8D6", "Dark Beige": "#B98B5E", "Greyish Beige": "#C8BBA8",
+ "Greenish Khaki": "#6B6B47", "Green": "#7B8350", "Dark Green": "#6F7D4F", "Light Green": "#B9DDC6", "Other Green": "#5FA05F",
+ "Dark Red": "#5E1F2E", "Red": "#E0262B", "Light Red": "#F4756B", "Other Red": "#D13B3B",
+ "Dark Orange": "#E8412A", "Orange": "#F2704F", "Light Orange": "#F4C2B0", "Other Orange": "#F28A2E",
+ "Yellow": "#F5A623", "Light Yellow": "#F7E27A", "Dark Yellow": "#C97A12", "Other Yellow": "#F2C94C",
+ "Pink": "#F4B8C8", "Light Pink": "#F6D5DC", "Dark Pink": "#C23B62", "Other Pink": "#E05AB5",
+ "Purple": "#8E4FA8", "Dark Purple": "#3B2338", "Light Purple": "#BFA6BD", "Other Purple": "#A63FB5",
+ "Dark Turquoise": "#1F7F7A", "Turquoise": "#2FB5B0", "Light Turquoise": "#B5D3D1",
+ "Yellowish Brown": "#A8613F", "Silver": "#C0C0C0", "Bronze/Copper": "#B87333"
+}

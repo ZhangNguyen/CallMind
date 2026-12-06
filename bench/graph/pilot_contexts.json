@@ -1,0 +1,15 @@
+{
+  "none": {},
+  "contexts": {
+    "880195": {"season": "winter", "request": "a winter coat", "request_role": "outer", "keywords": ["padded", "wool", "knit", "coat", "lined", "puffer"], "colour": "Off White"},
+    "645065": {"season": "winter", "request": "a winter coat", "request_role": "outer", "keywords": ["padded", "wool", "knit", "coat", "lined", "puffer"]},
+    "848684": {"season": "winter", "request": "a winter coat", "request_role": "outer", "keywords": ["padded", "wool", "knit", "coat", "lined", "puffer"]},
+    "800800": {"season": "winter", "request": "a winter coat", "request_role": "outer", "keywords": ["padded", "wool", "knit", "coat", "lined", "puffer"], "colour": "Black"},
+    "687734": {"season": "winter", "request": "a winter coat", "request_role": "outer", "keywords": ["padded", "wool", "knit", "coat", "lined", "puffer"]},
+    "608570": {"occasion": "work", "keywords": ["tailored", "blazer", "shirt", "trousers", "smart"]},
+    "835666": {"occasion": "work", "keywords": ["tailored", "blazer", "shirt", "trousers", "smart"]},
+    "785414": {"occasion": "work", "keywords": ["tailored", "blazer", "shirt", "trousers", "smart"]},
+    "714384": {"budget": 7500},
+    "877643": {"budget": 9000}
+  }
+}

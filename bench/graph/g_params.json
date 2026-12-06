@@ -1,0 +1,6 @@
+{"version": 1, "perSlot": 20, "neighbours": 5, "bm25Hits": 60, "outfits": 3, "descChars": 300,
+ "styles": {"women": ["Smart casual", "Office", "Minimal", "Classic", "Relaxed weekend", "Sporty", "Streetwear", "Romantic", "Boho", "Evening out"],
+            "men": ["Smart casual", "Office", "Minimal", "Classic", "Relaxed weekend", "Sporty", "Streetwear", "Outdoor"]},
+ "style": {"url": "https://api.openai.com/v1/responses", "effort": "low", "timeoutS": 30},
+ "jev": {"model": "typesafe/jev-1.14", "url": "https://openrouter.ai/api/alpha/decisions", "timeoutS": 60, "images": false},
+ "colour": {"minLift": 1.0, "prior": 50}}

@@ -177,4 +177,5 @@ def main():
     print(f"articles scanned {len(rows)}, products {len(catalog)}, photos {len(used)} ({downloaded} downloaded, {len(stale)} deleted), {mb:.1f} MB, {time.time() - t0:.0f}s")
 
 
-main()
+if __name__ == "__main__":
+    main()
