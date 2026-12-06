@@ -29,11 +29,11 @@ const detail = (id: number): ProductDetail => ({
 		{ id: id * 10 + 2, color: "Trắng", colorHex: "#fff", size: "M", sku: "b", stock: 5 },
 	],
 });
-const outfit = (page = 1): Outfit => ({
+const outfit = (): Outfit => ({
 	base: product(7),
-	combos: [{ items: [{ product: product(8), color: "Đen", role: "top", reason: "r" }], total: 900000 }],
-	page,
-	more: true,
+	color: "Đen",
+	styles: ["Office", "Minimal", "Classic"],
+	combos: [{ items: [{ product: product(8), color: "Đen", role: "top" }], total: 900000, style: "Office", reason: "Office" }],
 });
 
 /** Calls a tool the way the model does: every key present (null = not given), JSON in, JSON out. */
@@ -240,17 +240,8 @@ describe("voice tools", () => {
 		expect(out.reasons[0].total).toBe(900000);
 	});
 
-	it("suggest_outfit with no combo in budget says the cheapest total", async () => {
-		vi.mocked(api.getOutfit).mockResolvedValue({ base: product(7), combos: [], page: 1, more: false, cheapest: { total: 620000 } });
-		const out = await call(suggestOutfit, { ...OUTFIT, base: 7, max_total: 500000 });
-		expect(out.combos).toBe(0);
-		expect(out.cheapest_total).toBe(620000);
-		expect(out.message).toContain("500.000");
-		expect(out.message).toContain("620.000");
-	});
-
 	it("suggest_outfit for a dress with no outer layer explains the dress needs no partner", async () => {
-		vi.mocked(api.getOutfit).mockResolvedValue({ base: product(7, { category: "vay-dam" }), combos: [], page: 1, more: false });
+		vi.mocked(api.getOutfit).mockResolvedValue({ base: product(7, { category: "vay-dam" }), color: "Đen", styles: [], combos: [] });
 		const out = await call(suggestOutfit, { ...OUTFIT, base: 7, outer: false });
 		expect(out.combos).toBe(0);
 		expect(out.message).toMatch(/áo khoác/);

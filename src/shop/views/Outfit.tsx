@@ -82,7 +82,7 @@ export function Outfit({ outfit, highlighted }: { outfit: OutfitData; highlighte
 											position={pos}
 											image={it.product.colors.find((x) => x.name === it.color)?.image ?? it.product.image}
 											highlighted={highlighted === pos}
-											reason={it.reason}
+											reason={combo.reason}
 											badge={pos === 2 ? t("badge.stylistPick") : undefined}
 											onPick={() => pick(pos, it.product, it.color, outfit)}
 											copy={copy}

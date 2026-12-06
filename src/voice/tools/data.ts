@@ -2,7 +2,7 @@ import { tool } from "@openai/agents/realtime";
 import { z } from "zod";
 import type { ProductDetail } from "../../../shared/contracts";
 import { cleanColor, colorEn, resolveColor, resolveShopColor } from "../../../shared/colors";
-import { formatVnd, normalizeVi } from "../../../shared/rules";
+import { normalizeVi } from "../../../shared/rules";
 import { useCart } from "../../cart/store";
 import { useLang, type Lang } from "../../i18n";
 import { api, ApiRequestError } from "../../lib/api";
@@ -196,18 +196,6 @@ export const suggestOutfit = tool({
 			if (!color) throw unknownColor(a.color, names);
 		}
 		const outfit = await api.getOutfit(baseId, color, opt(a.occasion), page, opt(a.max_total), opt(a.outer)).catch((e) => fail(e, undefined, noProduct));
-		if (!outfit.combos.length && outfit.cheapest) {
-			const total = outfit.cheapest.total;
-			const budget = a.max_total === null ? "" : formatVnd(a.max_total);
-			return {
-				base: { position: 1, name: outfit.base.name },
-				combos: 0,
-				cheapest_total: total,
-				message: budget
-					? say(undefined, `Không có combo nào dưới ${budget}; combo rẻ nhất là ${formatVnd(total)}.`, `No combo under ${budget}; the cheapest combo is ${formatVnd(total)}.`)
-					: say(undefined, `Combo rẻ nhất là ${formatVnd(total)}.`, `The cheapest combo is ${formatVnd(total)}.`),
-			};
-		}
 		if (!outfit.combos.length && a.outer === false && outfit.base.category === "vay-dam") {
 			return { base: { position: 1, name: outfit.base.name }, combos: 0, message: say(undefined, "Váy đầm đã đủ một mình, không cần món phối thêm; chỉ có thể phối thêm áo khoác. Bạn muốn xem kèm áo khoác không?", "A dress stands on its own and only pairs with a jacket. Want to see it with a jacket?") };
 		}
@@ -217,8 +205,7 @@ export const suggestOutfit = tool({
 		return {
 			...onScreenNow(),
 			combos: outfit.combos.length,
-			more_combos: outfit.more,
-			reasons: outfit.combos.map((c, i) => ({ combo: i + 1, total: c.total, items: c.items.map((x) => ({ position: ++position, color: x.color, reason: x.reason })) })),
+			reasons: outfit.combos.map((c, i) => ({ combo: i + 1, total: c.total, style: c.style, reason: c.reason, items: c.items.map((x) => ({ position: ++position, color: x.color })) })),
 		};
 	}),
 });

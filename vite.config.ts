@@ -70,7 +70,7 @@ function codexVoice(): Plugin {
         let raw = ''
         for await (const chunk of req) {
           raw += chunk
-          if (raw.length > 64000) return send(413, '{"error":"too large"}')
+          if (raw.length > 2_000_000) return send(413, '{"error":"too large"}')
         }
         try {
           const body = JSON.parse(raw)

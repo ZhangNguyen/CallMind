@@ -19,7 +19,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe("rerank", () => {
 	it("keeps only candidates above the threshold, best first", async () => {
 		const f = stub(async () => answers({ 1: 0.9, 2: 0.3, 3: 0.7, 4: 0.5 }));
-		const r = await rerank(E, "áo trắng", [1, 2, 3, 4].map((i) => cand(i)), "https://shop.example");
+		const r = await rerank(E, "áo trắng", [1, 2, 3, 4].map((i) => cand(i)));
 		expect(r.path).toBe("jev");
 		expect(r.items.map((c) => c.id)).toEqual([1, 3, 4]);
 		expect(f.mock.calls[0][0]).toBe("https://openrouter.ai/api/alpha/decisions");
@@ -31,7 +31,7 @@ describe("rerank", () => {
 	describe("falls back to bm25 order (first 12) on", () => {
 		const many = Array.from({ length: 15 }, (_, i) => cand(i + 1));
 		const expectBm25 = async (e: Env) => {
-			const r = await rerank(e, "q", many, "https://shop.example");
+			const r = await rerank(e, "q", many);
 			expect(r.path).toBe("bm25");
 			expect(r.items.map((c) => c.id)).toEqual(many.slice(0, 12).map((c) => c.id));
 		};
@@ -54,19 +54,16 @@ describe("rerank", () => {
 		});
 	});
 
-	it("sends one JPEG photo per candidate (matched colour) as a data URL, and none when JEV_IMAGES=0", async () => {
-		const cs = [cand(1, "/products/1-black.webp"), cand(2, "/products/2-white.webp")];
-		const photoFetch = (url: string) => (url.includes("openrouter") ? answers({ 1: 1, 2: 1 }) : new Response(new Uint8Array([1, 2, 3])));
-		const f = stub(async (url) => photoFetch(url));
-		await rerank(E, "q", cs, "https://shop.example");
-		expect(f.mock.calls.map((c) => String(c[0])).filter((u) => !u.includes("openrouter")).sort()).toEqual([
-			"https://shop.example/products/jev/1-black.jpg",
-			"https://shop.example/products/jev/2-white.jpg",
-		]);
+	it("sends one JPEG photo per candidate (matched colour) read from R2 as a data URL, and none when JEV_IMAGES=0", async () => {
+		await Promise.all(["1-black", "2-white"].map((k) => env.IMAGES.put(`jev/${k}.jpg`, new Uint8Array([1, 2, 3]))));
+		const cs = [cand(1, "/products/1-black.webp"), cand(2, "/api/images/2-white.webp")];
+		const f = stub(async () => answers({ 1: 1, 2: 1 }));
+		await rerank(E, "q", cs);
+		expect(f).toHaveBeenCalledTimes(1); // photos come from R2, not from fetch
 		expect(JSON.stringify(body(f)).split("data:image/jpeg;base64,AQID")).toHaveLength(3);
 
-		const f0 = stub(async (url) => photoFetch(url));
-		await rerank({ ...E, JEV_IMAGES: "0" }, "q", cs, "https://shop.example");
+		const f0 = stub(async () => answers({ 1: 1, 2: 1 }));
+		await rerank({ ...E, JEV_IMAGES: "0" }, "q", cs);
 		expect(JSON.stringify(body(f0))).not.toContain("image_url");
 		expect(f0).toHaveBeenCalledTimes(1);
 	});
@@ -75,7 +72,7 @@ describe("rerank", () => {
 		const cs = [1, 2, 3].map((i) => cand(i));
 		for (const bad of [{ JEV_MIN_SCORE: "abc" }, { JEV_TIMEOUT_MS: "" }]) {
 			stub(async () => answers({ 1: 0.9, 2: 0.9, 3: 0.9 }));
-			const r = await rerank({ ...E, ...bad }, "q", cs, "https://shop.example");
+			const r = await rerank({ ...E, ...bad }, "q", cs);
 			expect(r.path, JSON.stringify(bad)).toBe("bm25");
 			expect(r.items).toHaveLength(3);
 		}

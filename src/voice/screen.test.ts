@@ -14,7 +14,7 @@ const detail = (id: number): ProductDetail => ({
 	...product(id), description: "", material: "", fit: "", occasions: [], seasons: [], formality: 1, pattern: "plain", images: [],
 	variants: [{ id: id * 10 + 1, color: "Đen", colorHex: "#000", size: "M", sku: "a", stock: 5 }],
 });
-const outfit: Outfit = { base: product(7), combos: [{ items: [{ product: product(8), color: "Đen", role: "top", reason: "r" }], total: 900000 }], page: 1, more: true };
+const outfit: Outfit = { base: product(7), color: "Đen", styles: ["Office", "Minimal", "Classic"], combos: [{ items: [{ product: product(8), color: "Đen", role: "top" }], total: 900000, style: "Office", reason: "Office" }] };
 const bagLine = { variantId: 11, productId: 1, slug: "p1", name: "P1", color: "Đen", colorHex: "#000", size: "M", unitPrice: 100000, qty: 2, image: "black1.webp" };
 const NO_ID = /"(id|productId|variantId)"\s*:/;
 const items = (n: number) => Array.from({ length: n }, (_, i) => product(i + 1));

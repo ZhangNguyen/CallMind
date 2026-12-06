@@ -1,7 +1,9 @@
 import { Hono, type Context, type MiddlewareHandler } from "hono";
 import { ProductQuery, type ApiError } from "../../shared/contracts";
 import { getProduct, listCategories, listProducts } from "../db/catalog";
-import { isAlgo, OCCASIONS, suggestOutfit, type Algo } from "../db/outfit";
+import { ROLES, SEASONS, suggestOutfitGraph } from "../db/outfit";
+import type { Ctx } from "../lib/jev";
+import { STYLE_UNION } from "../../shared/styles";
 import type { Env } from "../env";
 
 export const catalog = new Hono<{ Bindings: Env }>();
@@ -9,7 +11,7 @@ export const catalog = new Hono<{ Bindings: Env }>();
 catalog.get("/products", async (c) => {
 	const parsed = ProductQuery.safeParse(c.req.query());
 	if (!parsed.success) return c.json<ApiError>({ error: "VALIDATION", details: parsed.error.issues }, 400);
-	return c.json(await listProducts(c.env, parsed.data, new URL(c.req.url).origin));
+	return c.json(await listProducts(c.env, parsed.data));
 });
 
 const lang = (c: { req: { query(k: string): string | undefined } }) => (c.req.query("lang") === "en" ? "en" : "vi");
@@ -40,23 +42,27 @@ catalog.get("/products/:slug", async (c) => {
 	return p ? c.json(p) : notFound(c);
 });
 
+const bad = (c: Context, path: string, message: string) => c.json<ApiError>({ error: "VALIDATION", details: [{ path: [path], message }] }, 400);
+
 catalog.get("/products/:id/outfit", async (c) => {
 	const id = c.req.param("id");
-	const { color, occasion } = c.req.query();
-	if (occasion !== undefined && !OCCASIONS.includes(occasion)) return c.json<ApiError>({ error: "VALIDATION", details: [{ path: ["occasion"], message: `one of ${OCCASIONS.join(", ")}` }] }, 400);
-	const { page } = c.req.query();
-	if (page !== undefined && !/^[1-3]$/.test(page)) return c.json<ApiError>({ error: "VALIDATION", details: [{ path: ["page"], message: "integer 1..3" }] }, 400);
-	const { max_total, outer } = c.req.query();
-	if (max_total !== undefined && !/^[1-9]\d{0,11}$/.test(max_total)) return c.json<ApiError>({ error: "VALIDATION", details: [{ path: ["max_total"], message: "positive integer (VND)" }] }, 400);
-	if (outer !== undefined && !/^[01]$/.test(outer)) return c.json<ApiError>({ error: "VALIDATION", details: [{ path: ["outer"], message: "0 or 1" }] }, 400);
-	const { algo } = c.req.query();
-	if (algo !== undefined && !isAlgo(algo)) return c.json<ApiError>({ error: "VALIDATION", details: [{ path: ["algo"], message: "v1 or v2" }] }, 400);
-	const useAlgo: Algo = algo ?? (isAlgo(c.env.OUTFIT_ALGO) ? c.env.OUTFIT_ALGO : "v1"); // an unknown env value falls back to v1
-	const r = /^\d+$/.test(id)
-		? await suggestOutfit(c.env.DB, Number(id), { color, occasion, page: page ? Number(page) : undefined, lang: lang(c), maxTotal: max_total ? Number(max_total) : undefined, outer: outer === undefined ? undefined : outer === "1", algo: useAlgo })
-		: null;
+	const { color, season, occasion, request, request_role, keywords, max_total, styles } = c.req.query();
+	if (season !== undefined && season !== "" && !SEASONS.includes(season)) return bad(c, "season", `one of ${SEASONS.join(", ")}`);
+	if (occasion !== undefined && occasion.length > 40) return bad(c, "occasion", "at most 40 characters");
+	if (request !== undefined && request.length > 80) return bad(c, "request", "at most 80 characters");
+	if (request_role !== undefined && request_role !== "" && !ROLES.includes(request_role)) return bad(c, "request_role", `one of ${ROLES.join(", ")}`);
+	const kw = (keywords ?? "").split(",").map((k) => k.trim().toLowerCase().slice(0, 40)).filter(Boolean);
+	if (kw.length > 12) return bad(c, "keywords", "at most 12 comma-separated words");
+	if (max_total !== undefined && !/^[1-9]\d{0,11}$/.test(max_total)) return bad(c, "max_total", "positive integer (US cents)");
+	const given = styles === undefined ? undefined : styles.split(",").map((s) => s.trim());
+	if (given && (given.length !== 3 || new Set(given).size !== 3 || given.some((s) => !STYLE_UNION.includes(s)))) return bad(c, "styles", `exactly 3 of ${STYLE_UNION.join(", ")}`);
+	const ctx: Ctx = { season: season || null, occasion: occasion || null, budget: max_total ? Number(max_total) : null, request: request || null, request_role: request_role || null, keywords: [...new Set(kw)] };
+	const r = /^\d+$/.test(id) ? await suggestOutfitGraph(c.env, Number(id), color, ctx, given, new URL(c.req.url).origin) : null;
 	if (!r) return notFound(c);
-	return "invalid" in r ? c.json<ApiError>({ error: "VALIDATION", details: [{ path: ["color"], message: `one of ${r.invalid.join(", ")}` }] }, 400) : c.json(r);
+	if ("invalid" in r) return bad(c, "color", `one of ${r.invalid.join(", ")}`);
+	if ("invalidStyles" in r) return bad(c, "styles", `exactly 3 of ${r.invalidStyles.join(", ")}`);
+	if ("failed" in r) return c.json<ApiError>({ error: r.failed, details: typeof r.status === "number" ? `upstream ${r.status}` : r.reason ? `${r.status}: ${r.reason}` : r.status }, 502);
+	return c.json(r);
 });
 
 catalog.get("/images/:key", async (c) => {

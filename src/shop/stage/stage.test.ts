@@ -183,7 +183,7 @@ describe("stage actions", () => {
 		expect(word()).toBe("Size L?");
 		actions.setColor("Đen");
 		expect(word()).toBe("Màu Đen");
-		const outfit = { base: product(1), combos: [], page: 1, more: false };
+		const outfit = { base: product(1), color: "Đen", styles: [], combos: [] };
 		actions.showOutfit(outfit);
 		expect(word()).toBe("Phối đồ");
 		actions.showOutfit(outfit, "Đi làm");

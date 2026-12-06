@@ -43,8 +43,6 @@ function snapshot() {
 		outfit: outfit
 			? {
 					base: { position: 1, ...p(outfit.base) },
-					page: outfit.page,
-					more: outfit.more,
 					combos: outfit.combos.map((c, ci) => ({ combo: ci + 1, items: c.items.map((x) => ({ position: ++n, ...p(x.product), color: x.color })) })),
 				}
 			: null,

@@ -15,7 +15,6 @@ export interface Env {
 	SUMMARY_MODEL: string;
 	JEV_MODEL: string;
 	JEV_MIN_SCORE: string;
-	JEV_IMAGES: string; // "1" sends one photo per candidate
+	JEV_IMAGES: string; // "1" sends one photo per candidate (search and outfits); frozen jev.images of g_params.json is false -> "0"
 	JEV_TIMEOUT_MS: string;
-	OUTFIT_ALGO?: string; // "v1" (default) | "v2": which outfit scorer the shop uses; ?algo= overrides per request
 }

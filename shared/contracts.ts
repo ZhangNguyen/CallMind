@@ -42,18 +42,18 @@ export type ProductDetail = z.infer<typeof ProductDetail>;
 
 export const Outfit = z.object({
 	base: ProductSummary,
+	color: z.string(), // the base colour the outfits were built for
+	styles: z.array(z.string()), // the 3 styles asked for (voice) or picked by step 0 (UI tap), best first
 	combos: z
 		.array(
 			z.object({
-				items: z.array(z.object({ product: ProductSummary, color: z.string(), role: z.enum(["top", "bottom", "dress", "outer", "other"]), reason: z.string() })),
-				total: z.number(), // base price + every item in this combo (VND)
+				items: z.array(z.object({ product: ProductSummary, color: z.string(), role: z.enum(["top", "bottom", "dress", "outer", "other"]) })),
+				total: z.number(), // base price + every item in this combo (US cents)
+				style: z.string(), // style label of the chain that built it
+				reason: z.string(), // the style label, or "Matching set"
 			}),
 		)
 		.max(3),
-	page: z.number().int().min(1),
-	more: z.boolean(),
-	// Only with max_total and no combo within it: total of the cheapest combo the same rules would build without the budget.
-	cheapest: z.object({ total: z.number() }).optional(),
 });
 export type Outfit = z.infer<typeof Outfit>;
 

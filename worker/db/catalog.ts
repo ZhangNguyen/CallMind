@@ -52,7 +52,7 @@ export function parseTags(raw: string | null): { vi: string[]; en: string[] } {
 	}
 }
 
-export async function listProducts(env: Env, q: ProductQuery, origin = ""): Promise<{ items: ProductSummary[]; total: number }> {
+export async function listProducts(env: Env, q: ProductQuery): Promise<{ items: ProductSummary[]; total: number }> {
 	const db = env.DB;
 	const en = q.lang === "en";
 	const where = ["p.is_active = 1"];
@@ -136,7 +136,7 @@ export async function listProducts(env: Env, q: ProductQuery, origin = ""): Prom
 		const image = it.colors.find((c) => wantColor && normalizeVi(c.name) === wantColor)?.image ?? it.image;
 		return { id: it.id, text, image: image || undefined, it };
 	});
-	const kept = (await rerank(env, q.q!, candidates, origin)).items.map((c) => c.it);
+	const kept = (await rerank(env, q.q!, candidates)).items.map((c) => c.it);
 	// price sorts apply after the rerank (stable); newest, or no sort, keeps the rerank order.
 	if (q.sort === "price_asc") kept.sort((a, b) => a.price - b.price);
 	else if (q.sort === "price_desc") kept.sort((a, b) => b.price - a.price);

@@ -74,7 +74,7 @@ export function screenSummary(): string {
 		...(moreCount() > 0 && { partial: true }),
 		search: results?.search ?? null,
 		open: focus ? { name: focus.product.name, price: focus.product.price, shownColor: focus.color, colors: focus.product.colors.map((c) => c.name), ...colorsEnOf(focus.product.colors.map((c) => c.name)), sizes: focus.product.sizes } : null,
-		outfit: outfit ? { page: outfit.page, more: outfit.more } : null,
+		outfit: outfit ? { styles: outfit.styles } : null,
 		bag: { lines: lines.map((l, i) => ({ line: i + 1, name: l.name, color: l.color, size: l.size, qty: l.qty })), subtotal: subtotal(), shipping: shippingFee(subtotal()), free_ship_gap: Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal()) },
 		checkout: checkoutCard.open ? { open: true } : undefined,
 	});

@@ -66,18 +66,20 @@ const CUSTOMER = { name: "Nguyễn Văn A", phone: "0912345678", address: "12 L�
 
 const OUTFIT: Outfit = {
 	base: summary(1, "Áo sơ mi trắng"),
+	color: "trắng",
+	styles: ["Smart casual", "Office", "Minimal"],
 	combos: [
 		{
 			items: [
-				{ product: summary(11, "Quần tây đen"), color: "đen", role: "bottom", reason: "Quần tối màu cân áo sáng" },
-				{ product: summary(12, "Giày loafer nâu"), color: "trắng", role: "other", reason: "Lịch sự mà vẫn thoải mái" },
-				{ product: summary(13, "Thắt lưng da"), color: "đen", role: "other", reason: "Hợp tông với giày" },
+				{ product: summary(11, "Quần tây đen"), color: "đen", role: "bottom" },
+				{ product: summary(12, "Giày loafer nâu"), color: "trắng", role: "other" },
+				{ product: summary(13, "Thắt lưng da"), color: "đen", role: "other" },
 			],
 			total: 1250000,
+			style: "Smart casual",
+			reason: "Smart casual",
 		},
 	],
-	page: 1,
-	more: false,
 };
 
 const ORDER: Order = {
@@ -219,7 +221,7 @@ describe("outfit, bag and checkout", () => {
 			"Mẫu 3: Giày loafer nâu, 400.000₫",
 			"Mẫu 4: Thắt lưng da, 400.000₫",
 		]);
-		OUTFIT.combos[0].items.forEach((it, i) => expect(partners[i].textContent).toContain(it.reason));
+		OUTFIT.combos[0].items.forEach((_, i) => expect(partners[i].textContent).toContain(OUTFIT.combos[0].reason));
 		expect(within(partners[0]).getByText("Stylist gợi ý")).toBeTruthy();
 		expect(within(partners[1]).queryByText("Stylist gợi ý")).toBeNull();
 		expect(within(partners[2]).queryByText("Stylist gợi ý")).toBeNull();
@@ -243,7 +245,7 @@ describe("outfit, bag and checkout", () => {
 	});
 
 	it("tap path: an empty outfit leaves the focus view", async () => {
-		vi.mocked(api.getOutfit).mockResolvedValueOnce({ base: summary(2, "Áo sơ mi 2"), combos: [], page: 1, more: false });
+		vi.mocked(api.getOutfit).mockResolvedValueOnce({ base: summary(2, "Áo sơ mi 2"), color: "đen", styles: [], combos: [] });
 		await focusAndAdd();
 		await waitFor(() => expect(api.getOutfit).toHaveBeenCalled());
 		await act(async () => {});

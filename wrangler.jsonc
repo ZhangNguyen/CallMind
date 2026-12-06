@@ -37,8 +37,7 @@
 		"SUMMARY_MODEL": "gpt-6-luna",
 		"JEV_MODEL": "typesafe/jev-1.14",
 		"JEV_MIN_SCORE": "0.5",
-		"JEV_IMAGES": "1",
-		"JEV_TIMEOUT_MS": "6000",
-		"OUTFIT_ALGO": "v1"
+		"JEV_IMAGES": "0",
+		"JEV_TIMEOUT_MS": "6000"
 	}
 }
