@@ -2,7 +2,8 @@ import { env } from "cloudflare:test";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import seedSql from "../../seed/seed.sql?raw";
 import { Outfit } from "../../shared/contracts";
-import { blend, cobuyNorm } from "../db/outfit";
+import { blend, blendV2, cobuyNorm, suggestOutfit, zscores } from "../db/outfit";
+import { V2_PARAMS } from "../db/outfit_v2_params";
 import app from "../index";
 import { resetDb } from "./helpers/db";
 
@@ -280,5 +281,83 @@ describe("GET /api/products/:id/outfit", () => {
 			expect(res.status).toBe(404);
 			expect(await res.json()).toEqual({ error: "NOT_FOUND" });
 		}
+	});
+
+	describe("algo v1 | v2", () => {
+		const rankerLink = (base: number, partner: number, rule: number, ranker: number | null) =>
+			env.DB.prepare("INSERT INTO outfit_pairs (product_id, partner_id, rule_score, cobuy_lift, ranker) VALUES (?, ?, ?, NULL, ?)").bind(base, partner, rule, ranker);
+		const setRanker = (base: number, partner: number, ranker: number | null) => env.DB.prepare("UPDATE outfit_pairs SET ranker = ? WHERE product_id = ? AND partner_id = ?").bind(ranker, base, partner).run();
+		const v2Ids = async (id: number, v2: { alpha: number }) => {
+			const o = await suggestOutfit(env.DB, id, { algo: "v2", v2 });
+			return flat(Outfit.parse(o)).map((i) => i.product.id);
+		};
+		// Strong enough ranker preference for any alpha above ~0.01: v1 gap A-B is 0.004, the ranker gap is about 2 sd.
+		const prefersRanker = V2_PARAMS.alpha > 0.05;
+		const T = Z + 300; // base top; partners A (best v1), B (best ranker), C (worst in both)
+		const [A, B, C] = [T + 1, T + 2, T + 3];
+		const fixture = () =>
+			put(mk(T, { role: "top", colors: [RED] }), mk(A), mk(B), mk(C), [rankerLink(T, A, 0.8, 1), rankerLink(T, B, 0.79, 4), rankerLink(T, C, 0.1, 0)]);
+
+		it("v1 is the default and ?algo=v1 the same: the rule score prefers A", async () => {
+			await fixture();
+			expect(await itemIds(T)).toEqual([A, B, C]);
+			expect(await itemIds(T, "?algo=v1")).toEqual([A, B, C]);
+		});
+
+		it("v2 with a ranker that prefers B over A returns B first (v1 returns A first)", async () => {
+			expect(await v2Ids(T, { alpha: 1 })).toEqual([B, A, C]);
+			expect(await v2Ids(T, { alpha: 0 })).toEqual([A, B, C]); // alpha 0 is v1
+			if (prefersRanker) expect(await itemIds(T, "?algo=v2")).toEqual([B, A, C]); // the route uses the shipped V2_PARAMS
+			expect((await get(T, "?algo=v2")).status).toBe(200);
+		});
+
+		it("OUTFIT_ALGO picks the default, ?algo= overrides it, an unknown value means v1", async () => {
+			const withEnv = async (algo: string, qs = "") => flat(Outfit.parse(await (await app.request(`/api/products/${T}/outfit${qs}`, {}, { ...env, OUTFIT_ALGO: algo })).json())).map((i) => i.product.id);
+			expect(await withEnv("v1")).toEqual([A, B, C]);
+			expect(await withEnv("banana")).toEqual([A, B, C]);
+			expect(await withEnv("v2", "?algo=v1")).toEqual([A, B, C]);
+			if (prefersRanker) {
+				expect(await withEnv("v2")).toEqual([B, A, C]);
+				expect(await withEnv("v1", "?algo=v2")).toEqual([B, A, C]);
+			}
+		});
+
+		it("invalid algo is a 400", async () => {
+			for (const bad of ["v3", "V2", "", "v1,v2"]) {
+				const res = await get(T, `?algo=${bad}`);
+				expect(res.status).toBe(400);
+				expect(await res.json()).toMatchObject({ error: "VALIDATION", details: [{ path: ["algo"] }] });
+			}
+			expect((await get(T, "?algo=v1")).status).toBe(200);
+		});
+
+		it("NULL ranker falls back to the v1 score for that partner", async () => {
+			const U = Z + 320; // partners rule 0.9 / 0.5 / 0.1: v1 order P1, P2, P3
+			const [P1, P2, P3] = [U + 1, U + 2, U + 3];
+			await put(mk(U, { role: "top", colors: [RED] }), mk(P1), mk(P2), mk(P3), [rankerLink(U, P1, 0.9, null), rankerLink(U, P2, 0.5, null), rankerLink(U, P3, 0.1, null)]);
+			// no ranker anywhere: v2 is v1 for any parameters
+			for (const v2 of [{ alpha: 1 }, { alpha: 0.7 }]) expect(await v2Ids(U, v2)).toEqual([P1, P2, P3]);
+			// P2 and P3 have a ranker (P2 better), P1 has none: P1 keeps its own v1 z-score instead of being punished
+			await setRanker(U, P2, 4);
+			await setRanker(U, P3, 0);
+			expect(await v2Ids(U, { alpha: 1 })).toEqual([P1, P2, P3]);
+			// a real, very low ranker score does push P1 down
+			await setRanker(U, P1, -10);
+			expect(await v2Ids(U, { alpha: 1 })).toEqual([P2, P3, P1]);
+		});
+
+		it("zscores and blendV2 follow the documented definition", () => {
+			expect(zscores([])).toEqual([]);
+			expect(zscores([3, 3, 3])).toEqual([0, 0, 0]);
+			const z = zscores([1, 2, 3, 4]);
+			expect(z.reduce((a, b) => a + b, 0)).toBeCloseTo(0, 12);
+			expect(z.reduce((a, b) => a + b * b, 0) / 4).toBeCloseTo(1, 12); // population std
+			const c = [{ score: 0.9, ranker: 0 }, { score: 0.5, ranker: 3 }, { score: 0.1, ranker: 1 }];
+			const sig = (x: number) => 1 / (1 + Math.exp(-x));
+			const [zs, zr] = [zscores([0.9, 0.5, 0.1]), zscores([0, 3, 1])];
+			const got = blendV2(c, { alpha: 0.3 });
+			c.forEach((_, i) => expect(got[i]).toBeCloseTo(sig(0.3 * zr[i] + 0.7 * zs[i]), 12));
+			expect(got.every((x) => x > 0 && x < 1)).toBe(true);
+		});
 	});
 });

@@ -66,6 +66,21 @@ uv run --no-project --with numpy python -B -I bench/reco/report.py --subsets --h
 # 12. (optional) small-sample aesthetic check on the owner's graded pairs; fold S, L2, test-cutoff features
 uv run --no-project --with numpy --with lightgbm python -B -I bench/reco/run_models.py --human
 ```
+### v2 blend (ranker + production rule score - popularity penalty), after step 10
+```powershell
+# 13. selftest of blend / export / SQL generator (synthetic world on the real shop; numpy + node)
+uv run --no-project --with numpy python -B -I bench/reco/selftest_v2.py
+
+# 14. grid alpha x lambda, selection by leave-one-base-out on the human labels (constraint: valid HitRate@3 >= popularity), TEST metrics of the chosen config
+#     -> .cache/reco/{v2_blend.md, v2_blend_grid.json, v2_blend_choice.json}, results/v2_blend_<fold>_L2.json (report.py shows a v2_blend row). Add --ranker lgbm to blend with LightGBM.
+uv run --no-project --with numpy --with lightgbm python -B -I bench/reco/blend.py
+
+# 15. export the runtime data (ranker per shop pair + log-popularity + alpha/lambda) -> seed/outfit_v2.json, then the migration + worker/db/outfit_v2_params.ts
+uv run --no-project --with numpy --with lightgbm python -B -I bench/reco/export_v2.py
+node seed/outfit_v2_sql.mjs
+```
+Runtime switch: `OUTFIT_ALGO` in wrangler.jsonc vars ("v1" default, "v2"), per request `?algo=v1|v2`. The exported features lag the data by the last 13 weeks (fold-S test cutoff).
+
 Notes. Step 7 is the only new step that touches the H&M files. All sizes and runtimes above are ESTIMATES (nothing here was run on real data); record the measured values in `docs/cv-metrics.md`.
 `embeddings.py --workers 8` makes item2vec faster but not bit-reproducible (the default `workers=1` is). Models are trained and evaluated per (fold, level): the L2 ranker sees only the shop's 300 products (small n, wide CIs).
 Smoke tests: `candidates.py`, `train_ranker.py`, `run_models.py` accept `--max-queries 500` (the result files say so). Test results are never produced for `--split valid`; the rankers are trained on valid, so valid numbers would be in-sample.
@@ -92,3 +107,77 @@ HitRate@3/@10, NDCG@3/@10, MRR (full ranking), Recall@3/@10 with multiple positi
 ## Known simplifications (also in `shop.py`)
 * Production scorer (L2): single-item partner ranking by `blend(rule, colour harmony, lift)` 0.4/0.3/0.3 with the NULL re-spread; base colour = first catalogue colour, candidate colour = best harmony, stock ignored; lift from the fold's TRAIN period (not `seed/cobuy.json`, which has seen the test weeks); pattern-clash pairs (dropped by `pairRule`) are ranked last; no combo builder / outer slot / 6-per-slot cut; ties by product code. The port was checked against the TypeScript (`pairRule`, `colorHarmony`, `colorFamily`) on all 90,000 shop pairs: 0 mismatches.
 * Ties in every ranker are broken by product code ascending (deterministic). Popularity therefore favours small codes among equals.
+
+## v3 (round 1): Python reference + blind LLM judge
+Design (binding): `.superpowers/sdd/2026-11-26-voice-fashion-shop/reco-v3-design.md`. Round 1 adds NO runtime TypeScript; round 2 ports `shop.py`'s v3 functions to `shared/outfit.ts` / `worker/db/outfit_v3.ts` with `v3_params.json` as the parameter source.
+
+| File | Role |
+|---|---|
+| `v3_params.json` | The frozen defaults (weights, occasion matrix, formality targets, palette table, fresh-slot rules). Not tuned on fold-S test. |
+| `shop.py` (v3 section) | `occasion_compat`, `context_score`, `context_gate`, `is_palette_neutral`, `palette_score`, `v3_tables` (cf, ranker prior m, pop_pct from `seed/outfit_v2.json` + `.cache/reco/S/L2_test_items.csv`), `v3_partners`, `build_combos_v3` (+ `v3_single_ranking` for the offline harness). `load_shop` also returns `name_vi` and `price` (port of `price()` in seed/build.ts, checked on all 300 rows of `seed/seed.sql`). |
+| `dump_combos.ts` | The REAL `buildCombos`/`blend`/`bestColor`/`blendV2`/`pairRule` -> v1 and v2 combos of every base -> `.cache/reco/judge/combos_v1v2.json`. |
+| `v3_eval.py` | Fold-S L2 test metrics for popularity / lift / v1 / v2 / v3 (+ novelty, combo metrics, descriptive wHabit rows, human check) -> `.cache/reco/v3_eval.md`, `results/v3_S_L2.json`. |
+| `judge_export.py` | Blind packets (30 stratified bases x v1/v2/v3 page-1 combos, deduplicated and shuffled; pair mode for the owner's judged bases) -> `.cache/reco/judge/{combo,combo_r2,pair,pair_r2}.jsonl`, `packet.md`, `key.json`. |
+| `judge_gpt.mjs` | Runs the packets through the ChatGPT Codex backend (Codex login, no API key). Resumable. |
+| `judge_score.py` | Aggregates the judge's answers -> `.cache/reco/judge/report.md`. |
+| `selftest_v3.py` | Synthetic checks of all of the above (no data files needed). |
+
+```powershell
+$env:PYTHONIOENCODING = "utf-8"
+
+# 1. selftest (about 10 s)
+uv run --no-project --with numpy python -B -I bench/reco/selftest_v3.py
+
+# 2. v1 / v2 combos from the real TypeScript (< 1 s). Node >= 22.6 runs the .ts directly; the repo's resolve hook adds the missing .ts suffixes.
+node --import ./bench/voice/ts-register.mjs bench/reco/dump_combos.ts
+#    alternative with esbuild (as in the design brief):
+#    npx esbuild bench/reco/dump_combos.ts --bundle --platform=node --format=esm --outfile=.cache/reco/judge/dump.mjs ; node .cache/reco/judge/dump.mjs
+
+# 3. offline metrics (about 5 s) -> .cache/reco/v3_eval.md, .cache/reco/results/v3_S_L2.json
+uv run --no-project --with numpy python -B -I bench/reco/v3_eval.py
+
+# 4. judge packets (about 2 s; deterministic for --seed 20261208). Runs the no-leak check.
+uv run --no-project --with numpy python -B -I bench/reco/judge_export.py
+
+# 5. the judge. Needs the Codex login (~/.codex/auth.json, open Codex first; on a 401 open Codex again and re-run, finished bases are kept).
+node bench/reco/judge_gpt.mjs --mode pair --dry-run          # prints the request body, sends nothing
+node bench/reco/judge_gpt.mjs --mode combo --dry-run
+node bench/reco/judge_gpt.mjs --mode pair                    # 18 requests: judge validity vs your labels. Read this result BEFORE trusting any combo number.
+node bench/reco/judge_gpt.mjs --mode combo --run 1           # 30 requests
+node bench/reco/judge_gpt.mjs --mode combo --run 2           # same combos, different letters
+#    flags: --limit N (try 2 first), --concurrency N (default 2), --model (default gpt-6.2-sol), --effort (default medium)
+#    If the server answers 400 the first 300 characters of its error are printed: report them (text.format / reasoning may be unsupported on this route).
+
+# 6. score -> .cache/reco/judge/report.md
+uv run --no-project --with numpy python -B -I bench/reco/judge_score.py
+```
+Assumptions, the same for every algo in the comparison: stock ignored, base colour = the first catalogue colour, no budget, no request occasion. The v3 numbers are EXPLORATORY: `seed/outfit_v2.json` has test-cutoff features and the design chose the fresh-slot variant after seeing fold-S test; judge-serendipity (pre-registered primary: v3 beats v2 with wearability non-inferior) is the confirmation.
+`v3_eval.py` metric definitions: prim(b) = popularity top-5 union lift top-3 of the base's whole candidate list (fold-train lift); unexpected@3 = share of top-3 items outside prim(b); serendipitous HR@3 = a positive in the top-3 that is outside prim(b). The v3 single-partner list applies the context gate (a gated positive is a miss) and the fresh rule at ranks 3/6/9. Combo selection follows production's outer rule (an outer repeats only when no unused outer fits); a fresh combo may not duplicate a page-mate (same colour family AND same H&M product type on every matching core role).
+
+## A1 (warmth-aware): v3 + warmth gates + formality gap-0-first (round 4)
+Spec (binding): `.superpowers/sdd/2026-11-26-voice-fashion-shop/reco-loop/proposal_r4.md`; frozen controller / implementer decisions: `reco-loop/a1_decisions.md`. Python reference only, no runtime TypeScript. v3 stays the default unless A1 passes the blind holdout.
+
+| File | Role |
+|---|---|
+| `a1_params.json` | v3 parameters + `climate: "warm"`, `warmthGate`, `comboFormalityFirst: 0`, `formalityFallbackPenalty: 0.15`, `warmthOverrides: {}`. |
+| `shop.py` | `warmth()` (field `warmth` 0..3 on every product), `warmth_defects` / `context_defects(..., base)` (gate G3 b-d), `climate_candidates` (G2), `a1_params()`; `build_combos_v3` = `_combo_candidates` + `_select_combos` (with v3 parameters bit-identical to round 1; with A1 the C0 / C1 gap-0-first pool). |
+| `a1_eval.py` | Offline guard (single-partner HR@3 >= 0.455 with the A1 gates) and combo metrics v3 vs A1 over all 269 bases -> `.cache/reco/a1_eval.md`. |
+| `selftest_a1.py` | Gates, gap-0-first fill, dress two-outer key, short / empty pages, bare-core fallback, winter-request G2 off, v3 reproduction, holdout export, A1 verdict. |
+| `judge_export.py --arms v3,A1` | Holdout packets (30 bases, seed 20261206, round-1 + owner-judged bases excluded) + the freeze file. |
+| `judge_score.py` | Generalised: arms from `key.json`; for v3 + A1 it prints the release criteria and `VERDICT: PASS/FAIL`. |
+
+Release rule (wearability upgrade): PASS = wearability CI lower > 0 AND defect incidence CI upper < +5 pts (a tolerance) AND novelty CI lower > -0.25 AND serendipity CI lower > -10 pts AND colour CI lower > -0.25 AND the short-page veto (missing slots imputed W 1 + defect, novelty / colour 1, serendipity 0, both arms). Paired bootstrap over bases (2,000 resamples, seed 7, mean of the 2 runs). Defect reduction is a secondary.
+
+```powershell
+$env:PYTHONIOENCODING = "utf-8"
+uv run --no-project --with numpy python -B -I bench/reco/selftest_a1.py                       # about 15 s
+uv run --no-project --with numpy python -B -I bench/reco/a1_eval.py                           # about 10 s -> .cache/reco/a1_eval.md
+# freeze BEFORE the packets (sha256 of shop.py, params, scripts, rubric, holdout ids, decisions) -> .cache/reco/a1/r4_freeze.json
+uv run --no-project --with numpy python -B -I bench/reco/judge_export.py --arms v3,A1 --seed 20261206 --exclude round1,judged --out .cache/reco/judge_h1 --freeze
+uv run --no-project --with numpy python -B -I bench/reco/judge_export.py --arms v3,A1 --seed 20261206 --exclude round1,judged --out .cache/reco/judge_h1   # verifies the freeze, writes combo.jsonl, combo_r2.jsonl, key.json, packet.md
+# the judge (double-click .cache\reco\judge_h1\run_h1.cmd, or by hand)
+node bench/reco/judge_gpt.mjs --mode combo --run 1 --dir .cache/reco/judge_h1
+node bench/reco/judge_gpt.mjs --mode combo --run 2 --dir .cache/reco/judge_h1
+uv run --no-project --with numpy python -B -I bench/reco/judge_score.py --dir .cache/reco/judge_h1   # -> report.md with the VERDICT line
+```
+`--exclude` takes `round1` (the 30 bases of `.cache/reco/judge/key.json`), `judged` (the owner's 18) and / or product ids. Do not edit `shop.py`, the params, `judge_export.py`, `judge_score.py` or `selftest_a1.py` after the freeze: the export refuses to run on a hash mismatch.

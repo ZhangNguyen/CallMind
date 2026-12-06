@@ -2,6 +2,7 @@ import type { Outfit } from "../../shared/contracts";
 import { colorFamily, colorHarmony, type Harmony } from "../../shared/outfit";
 import { normalizeVi } from "../../shared/rules";
 import { loc, summarize, type ImageRow, type Row, type VariantRow } from "./catalog";
+import { V2_PARAMS } from "./outfit_v2_params";
 
 export const OCCASIONS = ["di-lam", "di-choi", "du-tiec", "the-thao", "o-nha"];
 const WEIGHTS = { rule: 0.4, color: 0.3, cobuy: 0.3 };
@@ -11,6 +12,12 @@ const LN_LIFT_MAX = 5.35;
 const PER_SLOT = 6;
 const MAX_COMBOS = 9;
 export const COMBOS_PER_PAGE = 3;
+
+/** v1 = production rule score (rule + colour + cobuy). v2 = learned ranker blended with it (see blendV2). */
+export const ALGOS = ["v1", "v2"] as const;
+export type Algo = (typeof ALGOS)[number];
+export const isAlgo = (x: unknown): x is Algo => (ALGOS as readonly unknown[]).includes(x);
+export type V2Params = { alpha: number };
 
 type Hex = { name: string; hex: string };
 export type Scored = { id: number; role: string; pattern: string; rule: number; lift: number | null; score: number; color: Hex; harmony: Harmony };
@@ -29,6 +36,31 @@ export function bestColor(base: Hex, colors: Hex[]) {
 		if (!best || harmony.score > best.harmony.score) best = { color, harmony };
 	}
 	return best;
+}
+
+/** Population z-score of xs (0 for every entry when the spread is ~0). Same definition as bench/reco/blend.py zmask(). */
+export function zscores(xs: number[]): number[] {
+	if (!xs.length) return [];
+	const mu = mean(xs);
+	const sd = Math.sqrt(mean(xs.map((x) => (x - mu) ** 2)));
+	return sd > 1e-9 ? xs.map((x) => (x - mu) / sd) : xs.map(() => 0);
+}
+
+/**
+ * v2 score of every partner of one request: alpha * z(ranker) + (1 - alpha) * z(v1 score), z over the request's candidate partners.
+ * NULL ranker: that partner's ranker term is its own z(v1 score), i.e. it falls back to the v1 ordering (z over the partners that do have a ranker score).
+ * The result is squashed with a logistic into (0, 1), the scale of the v1 score, so the combo term
+ * (mean score + 0.3 x colour harmony) keeps its balance; the squash is monotone, so the partner order is the blend's.
+ */
+export function blendV2(cands: { score: number; ranker: number | null }[], p: V2Params): number[] {
+	const zp = zscores(cands.map((c) => c.score));
+	const withR = cands.flatMap((c, i) => (c.ranker === null ? [] : [i]));
+	const zrAll = zscores(withR.map((i) => cands[i].ranker as number));
+	const zr = new Map(withR.map((i, k) => [i, zrAll[k]]));
+	return cands.map((_, i) => {
+		const z = p.alpha * (zr.get(i) ?? zp[i]) + (1 - p.alpha) * zp[i];
+		return 1 / (1 + Math.exp(-z));
+	});
 }
 
 // Higher lift first; NULL sorts last.
@@ -151,10 +183,10 @@ export function reason(en: boolean, s: Scored, base: { name: string; color: stri
 }
 
 type VRow = VariantRow & { en: string };
-type PartnerRow = Row & { occasions: string; pattern: string; role: string; rule_score: number; cobuy_lift: number | null };
+type PartnerRow = Row & { occasions: string; pattern: string; role: string; rule_score: number; cobuy_lift: number | null; ranker: number | null };
 
 /** 1 D1 round trip. null: unknown or inactive id. `invalid`: the requested base colour does not exist. */
-export async function suggestOutfit(db: D1Database, id: number, o: { color?: string; occasion?: string; page?: number; lang?: "vi" | "en"; maxTotal?: number; outer?: boolean }): Promise<Outfit | null | { invalid: string[] }> {
+export async function suggestOutfit(db: D1Database, id: number, o: { color?: string; occasion?: string; page?: number; lang?: "vi" | "en"; maxTotal?: number; outer?: boolean; algo?: Algo; v2?: V2Params }): Promise<Outfit | null | { invalid: string[] }> {
 	const en = o.lang === "en";
 	const cols = `p.id, p.slug, p.occasions, ${loc(en, "p.name")} AS name, ${loc(en, "c.name")} AS category, p.gender, p.price, p.pattern`;
 	const join = "JOIN categories c ON c.id = p.category_id";
@@ -163,7 +195,7 @@ export async function suggestOutfit(db: D1Database, id: number, o: { color?: str
 		db.prepare(`SELECT ${cols}, p.role FROM products p ${join} WHERE p.is_active = 1 AND p.id = ?`).bind(id),
 		db
 			.prepare(
-				`SELECT ${cols}, p.role, o.rule_score, o.cobuy_lift FROM outfit_pairs o JOIN products p ON p.id = o.partner_id ${join} WHERE o.product_id = ? AND p.is_active = 1${o.occasion ? " AND EXISTS (SELECT 1 FROM json_each(p.occasions) WHERE value = ?)" : ""}`,
+				`SELECT ${cols}, p.role, o.rule_score, o.cobuy_lift, o.ranker FROM outfit_pairs o JOIN products p ON p.id = o.partner_id ${join} WHERE o.product_id = ? AND p.is_active = 1${o.occasion ? " AND EXISTS (SELECT 1 FROM json_each(p.occasions) WHERE value = ?)" : ""}`,
 			)
 			.bind(id, ...(o.occasion ? [o.occasion] : [])),
 		db.prepare(`SELECT product_id, color AS vi, color_en AS en, ${loc(en, "color")} AS color, color_hex, size, stock FROM variants WHERE ${mine} ORDER BY id`).bind(id, id),
@@ -196,6 +228,10 @@ export async function suggestOutfit(db: D1Database, id: number, o: { color?: str
 		const best = bestColor({ name: baseColor.color, hex: baseColor.color_hex }, colorsOf(forProduct(row.id)[0]).filter((c) => c.inStock).map((c) => ({ name: c.color, hex: c.color_hex })));
 		if (best) scored.push({ id: row.id, role: row.role, pattern: row.pattern, rule: row.rule_score, lift: row.cobuy_lift, score: blend(row.rule_score, best.harmony.score, row.cobuy_lift), ...best, row });
 	}
+	if (o.algo === "v2") {
+		const v2 = blendV2(scored.map((s) => ({ score: s.score, ranker: s.row.ranker })), o.v2 ?? V2_PARAMS);
+		scored.forEach((s, i) => (s.score = v2[i]));
+	}
 	const page = o.page ?? 1;
 	const price = (s: (typeof scored)[number]) => s.row.price;
 	const noOuter = o.outer === false;
@@ -203,7 +239,7 @@ export async function suggestOutfit(db: D1Database, id: number, o: { color?: str
 	// Nothing within the budget: tell the caller what the cheapest honest combo would cost.
 	const cheapest = o.maxTotal !== undefined && !all.length ? cheapestCore(scored, baseRole, basePattern, price, noOuter) : null;
 	const toItem = (s: (typeof scored)[number]) => {
-		const { rule_score, cobuy_lift, role, pattern, occasions, ...row } = s.row;
+		const { rule_score, cobuy_lift, ranker, role, pattern, occasions, ...row } = s.row;
 		const shared = o.occasion ?? (JSON.parse(baseOcc) as string[]).find((x) => (JSON.parse(occasions) as string[]).includes(x));
 		const product = summarize(row, ...forProduct(s.id));
 		const image = product.colors.find((c) => c.name === s.color.name)?.image ?? product.image; // photo of the chosen colour

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>So sánh phối đồ v1 và v2</title>
+<style>
+	body { font: 14px/1.45 system-ui, sans-serif; margin: 0; background: #f6f5f2; color: #222; }
+	header { padding: 16px 24px; background: #fff; border-bottom: 1px solid #ddd; position: sticky; top: 0; z-index: 2; }
+	h1 { font-size: 18px; margin: 0 0 8px; }
+	.bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+	select, button { font: inherit; padding: 6px 10px; border: 1px solid #bbb; border-radius: 6px; background: #fff; }
+	select { max-width: 380px; }
+	button { cursor: pointer; }
+	button:hover { background: #eee; }
+	#banner { margin: 12px 24px 0; padding: 10px 14px; background: #fff4d6; border: 1px solid #e3c25b; border-radius: 6px; display: none; }
+	main { padding: 16px 24px 48px; display: grid; gap: 16px; }
+	.row { display: grid; grid-template-columns: 200px 1fr 1fr; gap: 16px; background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 14px; }
+	.base img { width: 100%; border-radius: 6px; display: block; }
+	.base .n { font-weight: 600; margin-top: 6px; }
+	.muted { color: #777; font-size: 12px; }
+	.col h2 { font-size: 13px; margin: 0 0 8px; text-transform: uppercase; letter-spacing: .04em; color: #555; }
+	.combo { border: 1px solid #e4e4e4; border-radius: 6px; padding: 8px; margin-bottom: 8px; }
+	.items { display: flex; gap: 8px; flex-wrap: wrap; }
+	.item { width: 92px; font-size: 11px; padding: 3px; border-radius: 5px; border: 2px solid transparent; }
+	.item img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 4px; background: #eee; display: block; }
+	.item.diff { border-color: #d9822b; background: #fff1e0; }
+	.total { margin-top: 6px; font-weight: 600; }
+	.err { color: #a22; }
+	@media (max-width: 900px) { .row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+	<h1>So sánh phối đồ: v1 (luật) và v2 (trộn ranker)</h1>
+	<div class="bar">
+		<label for="pick">Thêm / đổi sản phẩm gốc:</label>
+		<select id="pick"><option value="">Đang tải danh sách...</option></select>
+		<button id="rand">Ngẫu nhiên 12</button>
+		<button id="def">12 mặc định</button>
+		<span class="muted">Ô cam = món khác nhau giữa v1 và v2 ở cùng vị trí combo.</span>
+	</div>
+</header>
+<div id="banner">v2 chưa có điểm ranker — cần áp migration 0005 (mọi combo của mọi sản phẩm gốc đang giống hệt giữa v1 và v2).</div>
+<main id="out"></main>
+<script>
+// Mix of women/men and top/bottom/dress/outer bases taken from bench/reco/pool.json.
+const DEFAULTS = [257667, 815572, 395127, 663743, 366859, 876125, 410024, 408104, 683147, 220094, 826689, 823324];
+const out = document.getElementById("out"), pick = document.getElementById("pick"), banner = document.getElementById("banner");
+let all = [];
+let gen = 0; // guards against a slow earlier load overwriting a newer one
+
+const vnd = (n) => new Intl.NumberFormat("vi-VN").format(n) + " đ";
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+async function getJson(url) {
+	const r = await fetch(url);
+	let body = null;
+	try { body = await r.json(); } catch { /* not json */ }
+	if (!r.ok) throw new Error(`HTTP ${r.status} ${body && body.error ? body.error : ""} ${body && body.details ? JSON.stringify(body.details) : ""}`.trim());
+	return body;
+}
+
+async function loadAll() {
+	const items = [];
+	for (let page = 1; page <= 30; page++) {
+		const r = await getJson(`/api/products?limit=48&page=${page}&include_sold_out=1`);
+		items.push(...r.items);
+		if (!r.items.length || items.length >= r.total) break;
+	}
+	return items;
+}
+
+const ids = (combo) => new Set(combo.items.map((i) => i.product.id));
+const sig = (combos) => combos.map((c) => c.items.map((i) => i.product.id + ":" + i.color).join("|")).join("/");
+
+function comboHtml(combo, other) {
+	const otherIds = other ? ids(other) : null;
+	const items = combo.items.map((it) => {
+		const p = it.product;
+		const diff = otherIds && !otherIds.has(p.id);
+		return `<div class="item${diff ? " diff" : ""}" title="${esc(it.reason)}"><img loading="lazy" src="${esc(p.image)}" alt=""><div>${esc(p.name)}</div><div class="muted">${esc(it.color)} · ${vnd(p.price)}</div></div>`;
+	}).join("");
+	return `<div class="combo"><div class="items">${items}</div><div class="total">Tổng: ${vnd(combo.total)}</div></div>`;
+}
+
+function colHtml(title, combos, otherCombos) {
+	const body = combos.length ? combos.map((c, i) => comboHtml(c, otherCombos[i])).join("") : '<div class="muted">Không có combo.</div>';
+	return `<div class="col"><h2>${title}</h2>${body}</div>`;
+}
+
+async function renderBase(id, el) {
+	try {
+		const [a, b] = await Promise.all([getJson(`/api/products/${id}/outfit?algo=v1`), getJson(`/api/products/${id}/outfit?algo=v2`)]);
+		const base = a.base;
+		el.innerHTML = `<div class="base"><img src="${esc(base.image)}" alt=""><div class="n">${esc(base.name)}</div><div class="muted">#${base.id} · ${esc(base.gender)} · ${vnd(base.price)}</div></div>` +
+			colHtml("v1 (luật)", a.combos, b.combos) + colHtml("v2 (trộn ranker)", b.combos, a.combos);
+		return { ok: true, same: sig(a.combos) === sig(b.combos), n: a.combos.length };
+	} catch (e) {
+		el.innerHTML = `<div class="base"><div class="n">#${esc(id)}</div></div><div class="err" style="grid-column: 2 / -1">Lỗi: ${esc(e.message)}</div>`;
+		return { ok: false };
+	}
+}
+
+async function show(idList) {
+	const my = ++gen;
+	banner.style.display = "none";
+	out.innerHTML = "";
+	const els = idList.map((id) => { const d = document.createElement("div"); d.className = "row"; d.innerHTML = `<div class="muted">#${esc(id)} đang tải...</div>`; out.append(d); return d; });
+	const res = await Promise.all(idList.map((id, i) => renderBase(id, els[i])));
+	if (my !== gen) return;
+	const good = res.filter((r) => r.ok && r.n > 0);
+	banner.style.display = good.length && good.every((r) => r.same) ? "block" : "none";
+}
+
+function randomIds() {
+	const pool = all.length ? all.map((p) => p.id) : DEFAULTS;
+	const a = pool.slice();
+	for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+	return a.slice(0, 12);
+}
+
+let current = DEFAULTS.slice();
+pick.addEventListener("change", () => {
+	if (!pick.value) return;
+	current = [Number(pick.value)];
+	show(current);
+	pick.value = "";
+});
+document.getElementById("rand").addEventListener("click", () => { current = randomIds(); show(current); });
+document.getElementById("def").addEventListener("click", () => { current = DEFAULTS.slice(); show(current); });
+
+show(current);
+loadAll().then((items) => {
+	all = items.slice().sort((x, y) => x.name.localeCompare(y.name, "vi"));
+	pick.innerHTML = '<option value="">Chọn một sản phẩm...</option>' + all.map((p) => `<option value="${p.id}">${esc(p.name)} (#${p.id})</option>`).join("");
+}).catch((e) => { pick.innerHTML = `<option value="">Lỗi tải danh sách: ${esc(e.message)}</option>`; });
+</script>
+</body>
+</html>

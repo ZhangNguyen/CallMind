@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common as C
 
-ORDER = ["random", "popularity", "lift", "production", "attr_prior", "item2vec", "svd", "item2vec_dot", "svd_dot", "logreg_ranker", "lgbm_ranker"]
+ORDER = ["random", "popularity", "lift", "production", "attr_prior", "item2vec", "svd", "item2vec_dot", "svd_dot", "logreg_ranker", "lgbm_ranker", "v2_blend"]
 HEAD = [("hit@3", "HitRate@3"), ("hit@10", "HitRate@10"), ("ndcg@10", "NDCG@10"), ("mrr", "MRR"), ("recall@10", "Recall@10")]
 
 

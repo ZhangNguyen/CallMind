@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "note": "A1 (round 4, proposal_r4.md section 4) = v3 defaults + warmth gates + gap-0-first fill. Frozen before the holdout export; never tuned on judge data of the holdout.",
+  "wAes": 0.4,
+  "wCf": 0.4,
+  "wHabit": 0.25,
+  "ctx": {
+    "occ": 0.5,
+    "form": 0.3,
+    "seas": 0.2
+  },
+  "aes": {
+    "ctx": 0.6,
+    "col": 0.4
+  },
+  "combo": {
+    "palette": 0.35,
+    "ctx": 0.25
+  },
+  "perSlot": 8,
+  "colourOptions": 2,
+  "mmr": 0.15,
+  "mmrSim": {
+    "outer": 0.5,
+    "colour": 0.5
+  },
+  "fresh": {
+    "positions": [
+      3,
+      6,
+      9
+    ],
+    "primPop": 5,
+    "primLift": 3,
+    "floor": 0.15,
+    "minPalette": 0.6,
+    "minCtx": 0.6
+  },
+  "gate": {
+    "minOcc": 0.3,
+    "maxFormalityGap": 1
+  },
+  "maxCombos": 9,
+  "formScore": {
+    "0": 1.0,
+    "1": 0.6
+  },
+  "seasScore": {
+    "mixed": 0.7
+  },
+  "palette": {
+    "zeroAccents": {
+      "base": 0.7,
+      "contrastBonus": 0.1,
+      "contrastSpread": 0.35,
+      "flatPenalty": 0.1,
+      "flatSpread": 0.15
+    },
+    "oneAccent": 1.0,
+    "twoAccents": {
+      "tone": 0.85,
+      "analogous": 0.85,
+      "complementary": 0.7,
+      "same": 0.6,
+      "clash": 0.25
+    },
+    "threePlusAccents": 0.15,
+    "warmCoolPenalty": 0.0
+  },
+  "occasions": [
+    "di-lam",
+    "di-choi",
+    "du-tiec",
+    "the-thao",
+    "o-nha"
+  ],
+  "occasionMatrix": {
+    "di-lam": {
+      "di-lam": 1.0,
+      "di-choi": 0.6,
+      "du-tiec": 0.5,
+      "the-thao": 0.0,
+      "o-nha": 0.1
+    },
+    "di-choi": {
+      "di-lam": 0.6,
+      "di-choi": 1.0,
+      "du-tiec": 0.6,
+      "the-thao": 0.5,
+      "o-nha": 0.5
+    },
+    "du-tiec": {
+      "di-lam": 0.5,
+      "di-choi": 0.6,
+      "du-tiec": 1.0,
+      "the-thao": 0.0,
+      "o-nha": 0.0
+    },
+    "the-thao": {
+      "di-lam": 0.0,
+      "di-choi": 0.5,
+      "du-tiec": 0.0,
+      "the-thao": 1.0,
+      "o-nha": 0.6
+    },
+    "o-nha": {
+      "di-lam": 0.1,
+      "di-choi": 0.5,
+      "du-tiec": 0.0,
+      "the-thao": 0.6,
+      "o-nha": 1.0
+    }
+  },
+  "request": {
+    "floor": 0.5,
+    "offTargetFactor": 0.6
+  },
+  "formalityTargets": {
+    "di-lam": [
+      2,
+      3
+    ],
+    "du-tiec": [
+      2,
+      3
+    ],
+    "di-choi": [
+      1,
+      2
+    ],
+    "the-thao": [
+      1
+    ],
+    "o-nha": [
+      1
+    ]
+  },
+  "climate": "warm",
+  "warmthGate": true,
+  "comboFormalityFirst": 0,
+  "formalityFallbackPenalty": 0.15,
+  "warmthOverrides": {}
+}

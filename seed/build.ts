@@ -1,6 +1,6 @@
 // Joins catalog.json (H&M data) with products.vi.json (Vietnamese copy) into seed.sql.
 // Run with plain Node: `npm run seed:build`. Deterministic: same input, same bytes out.
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { pairRule, type OutfitItem } from "../shared/outfit.ts";
 import { normalizeVi } from "../shared/rules.ts";
 import { ftsTitle, searchText as searchTextOf } from "../shared/search.ts";
@@ -258,7 +258,17 @@ for (const [a, ia] of items) for (const [b, ib] of items) {
 	if (score !== null) pairs.push([a, b, score, lift.get(`${a}-${b}`) ?? null]);
 }
 // Chunked: SQLite caps a multi-row VALUES at 500 rows and D1 caps statement size.
-for (let i = 0; i < pairs.length; i += 100) out += insert("outfit_pairs", "product_id, partner_id, rule_score, cobuy_lift", pairs.slice(i, i + 100));
+// Outfit v2 data (bench/reco/export_v2.py -> seed/outfit_v2.json), loaded when present so a fresh seed matches migration 0005: ranker per directed pair.
+const v2 = existsSync(`${dir}/outfit_v2.json`) ? (JSON.parse(readFileSync(`${dir}/outfit_v2.json`, "utf8")) as { pairs: Record<string, [number, number][]> }) : null;
+const ranker = new Map<string, number>();
+for (const [a, list] of Object.entries(v2?.pairs ?? {})) for (const [b, r] of list) ranker.set(`${a}-${b}`, r);
+if (v2) {
+	const have = new Set(pairs.map((p) => `${p[0]}-${p[1]}`));
+	const stray = [...ranker.keys()].filter((k) => !have.has(k));
+	if (stray.length) throw new Error(`outfit_v2.json has ${stray.length} pairs that are not in outfit_pairs, e.g. ${stray[0]}`);
+	for (const p of pairs) p.push(ranker.get(`${p[0]}-${p[1]}`) ?? null);
+}
+for (let i = 0; i < pairs.length; i += 100) out += insert("outfit_pairs", v2 ? "product_id, partner_id, rule_score, cobuy_lift, ranker" : "product_id, partner_id, rule_score, cobuy_lift", pairs.slice(i, i + 100));
 const stale = Object.keys(COLOURS).filter((k) => !used.has(k));
 if (stale.length) throw new Error(`unused colour mappings: ${stale.join(", ")}`);
 writeFileSync(`${dir}/seed.sql`, out);

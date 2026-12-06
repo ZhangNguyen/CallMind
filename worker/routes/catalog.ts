@@ -1,7 +1,7 @@
 import { Hono, type Context, type MiddlewareHandler } from "hono";
 import { ProductQuery, type ApiError } from "../../shared/contracts";
 import { getProduct, listCategories, listProducts } from "../db/catalog";
-import { OCCASIONS, suggestOutfit } from "../db/outfit";
+import { isAlgo, OCCASIONS, suggestOutfit, type Algo } from "../db/outfit";
 import type { Env } from "../env";
 
 export const catalog = new Hono<{ Bindings: Env }>();
@@ -49,8 +49,11 @@ catalog.get("/products/:id/outfit", async (c) => {
 	const { max_total, outer } = c.req.query();
 	if (max_total !== undefined && !/^[1-9]\d{0,11}$/.test(max_total)) return c.json<ApiError>({ error: "VALIDATION", details: [{ path: ["max_total"], message: "positive integer (VND)" }] }, 400);
 	if (outer !== undefined && !/^[01]$/.test(outer)) return c.json<ApiError>({ error: "VALIDATION", details: [{ path: ["outer"], message: "0 or 1" }] }, 400);
+	const { algo } = c.req.query();
+	if (algo !== undefined && !isAlgo(algo)) return c.json<ApiError>({ error: "VALIDATION", details: [{ path: ["algo"], message: "v1 or v2" }] }, 400);
+	const useAlgo: Algo = algo ?? (isAlgo(c.env.OUTFIT_ALGO) ? c.env.OUTFIT_ALGO : "v1"); // an unknown env value falls back to v1
 	const r = /^\d+$/.test(id)
-		? await suggestOutfit(c.env.DB, Number(id), { color, occasion, page: page ? Number(page) : undefined, lang: lang(c), maxTotal: max_total ? Number(max_total) : undefined, outer: outer === undefined ? undefined : outer === "1" })
+		? await suggestOutfit(c.env.DB, Number(id), { color, occasion, page: page ? Number(page) : undefined, lang: lang(c), maxTotal: max_total ? Number(max_total) : undefined, outer: outer === undefined ? undefined : outer === "1", algo: useAlgo })
 		: null;
 	if (!r) return notFound(c);
 	return "invalid" in r ? c.json<ApiError>({ error: "VALIDATION", details: [{ path: ["color"], message: `one of ${r.invalid.join(", ")}` }] }, 400) : c.json(r);
