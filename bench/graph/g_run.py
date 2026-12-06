@@ -1,5 +1,6 @@
 """Run the style-led outfit chains over a base set and report. Usage:
-  $PY bench/graph/g_run.py pilot|holdout [--mock|--live] [--images 0|1|both] [--limit N] [--bases FILE]
+  $PY bench/graph/g_run.py pilot|holdout [--mock|--live] [--images 0|1|both] [--limit N] [--bases FILE] [--codex]
+holdout takes its bases from the P4 freeze (.cache/graph/judge_g1/freeze.json), verifies it first, ignores --images/--bases; mock results go to .cache/graph/holdout_mock/.
 --live reads OPENROUTER_API_KEY and OPENAI_API_KEY from the environment. The run stops at the first failed request (exit 3)."""
 import hashlib, json, os, shutil, statistics, sys
 from pathlib import Path
@@ -146,17 +147,20 @@ def main(argv: list[str]) -> int:
         for d in J.CACHE_DIRS.values():
             shutil.rmtree(d, ignore_errors=True)
         jev, styler = MockJev(), MockStyler()
+    data = C.load_data()
     if name == "holdout":
         frozen = PARAMS["jev"]["images"]
-        if frozen is None or not opt("--bases"):
-            print("holdout needs jev.images set in g_params.json (not null) and --bases FILE", file=sys.stderr)
+        if frozen is None:
+            print("holdout needs jev.images set in g_params.json (not null)", file=sys.stderr)
             return 2
+        import judge_export_g as X  # lazy: it imports this module
+        bases = X.verify_freeze(X.FREEZE_P)["holdout"]["bases"]  # any changed hash stops the run before the first call
         modes = [bool(frozen)]
+        out = CACHE / ("holdout" if live else "holdout_mock")  # mock results never land in holdout/
     else:
         modes = {"0": [False], "1": [True], "both": [False, True]}[opt("--images", "both")]
-    data = C.load_data()
-    bases = json.loads(Path(opt("--bases")).read_text(encoding="utf-8")) if opt("--bases") else select_pilot(list(data.by_code.values()))
-    out = CACHE / name
+        bases = json.loads(Path(opt("--bases")).read_text(encoding="utf-8")) if opt("--bases") else select_pilot(list(data.by_code.values()))
+        out = CACHE / name
     ctxs = None
     if name == "pilot" and not opt("--bases"):  # the pilot contexts belong to the 20 default bases; check them before --limit cuts the list
         ctxs = load_contexts(json.loads((Path(__file__).resolve().parent / "pilot_contexts.json").read_text(encoding="utf-8")), data, bases)
