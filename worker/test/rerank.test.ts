@@ -19,7 +19,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe("rerank", () => {
 	it("keeps only candidates above the threshold, best first", async () => {
 		const f = stub(async () => answers({ 1: 0.9, 2: 0.3, 3: 0.7, 4: 0.5 }));
-		const r = await rerank(E, "áo trắng", [1, 2, 3, 4].map((i) => cand(i)));
+		const r = await rerank(E, "white shirt", [1, 2, 3, 4].map((i) => cand(i)));
 		expect(r.path).toBe("jev");
 		expect(r.items.map((c) => c.id)).toEqual([1, 3, 4]);
 		expect(f.mock.calls[0][0]).toBe("https://openrouter.ai/api/alpha/decisions");

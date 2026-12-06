@@ -12,7 +12,6 @@
     "cf-typegen": "wrangler types",
     "seed:build": "node seed/build.ts",
     "seed:pick": "uv run --no-project --with duckdb --with pillow python -I seed/pick_catalog.py",
-    "seed:cobuy": "uv run --no-project --with duckdb python -I seed/cobuy.py seed/cobuy.json 3 .cache/hm/train-00000-of-00007.parquet .cache/hm/train-00001-of-00007.parquet .cache/hm/train-00002-of-00007.parquet .cache/hm/train-00003-of-00007.parquet .cache/hm/train-00004-of-00007.parquet .cache/hm/train-00005-of-00007.parquet .cache/hm/train-00006-of-00007.parquet",
     "seed:jevphotos": "uv run --no-project --with pillow python -I seed/jev_photos.py",
     "seed:check": "uv run --no-project --with duckdb --with pillow python -I seed/check_catalog.py"
   },

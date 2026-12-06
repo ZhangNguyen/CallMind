@@ -97,3 +97,20 @@ BM25 over accent-stripped Vietnamese/English text (name weighted 10x), top 30 �
 - Result: purchase prediction 10x better than v1 (HitRate@3 0.042 → 0.445 summer, 0.087 → 0.507 winter) while keeping v1's aesthetics (human NDCG@3 0.767 → 0.774) and twice the catalogue coverage of the ranker alone (0.50 vs 0.34). It gives up some HitRate vs the pure ranker (0.568): a deliberate trade-off.
 - Shipped behind a switch: `?algo=v1|v2` and env `OUTFIT_ALGO` (default v1), ranker scores precomputed offline into D1 (migration 0005), runtime stays a table lookup + blend.
 - Expected questions: Why not just ship the ranker? It optimises 'bought together', which here means 'popular', and looks worse to a human. Why λ = 0? The rule half already counters popularity (percentile 0.70 vs 0.85); a penalty cost more HitRate than it bought in human NDCG on 18 bases. How confident? Offline CIs are tight; the human part is one rater and wide (0.65-0.90).
+
+## 11. Graph recommender (2026-12-07): what replaced the hand-weighted outfit scorer
+
+**Pipeline.** The shop is now H&M's English catalog (6,200 products, USD). Offline, 9.08M same-day baskets become a co-purchase graph (lift >= 2, same gender, role pairs top-bottom/top-outer/bottom-outer/dress-outer; 118k edges), a node2vec embedding (32-d, time-split link AUC 0.749 vs 0.699 for PPMI-SVD) and per-base candidate pools plus colour-pair lifts. Online, one Worker request does: step 0 (a small LLM picks 3 of 10 style labels, skipped on the voice path where the voice model sends them) -> 20 candidates per slot (graph neighbours first, then embedding neighbours, BM25 if the shopper named something) -> one Jev call per style chain (core piece, then layer) that returns a probability per option -> a duplicate rule so the 3 outfits differ -> cache in D1 (`outfit_cache`). The Worker is a TypeScript port of the Python reference; a golden test shows 50/50 identical outputs on mocked upstream answers.
+
+**Numbers (all in `docs/cv-metrics.md`).**
+- Blind judge (gpt-6.2-sol, 80 frozen bases, 240 outfits, 2 runs): wearability 4.13 [4.08, 4.19], defect incidence 25.0% [20.6, 29.2], colour 4.13, context 4.60, novelty 2.58; both pre-registered go floors met (wearability lower bound >= 3.70, defects upper bound <= 33.9%), judge agreement kappa 0.81.
+- Text vs photo for Jev (26 non-identical pilot pairs, blind, both orders): same wearability 4.24 vs 4.24, text preferred 32/52, and photos cost 5.3x ($0.0060 vs $0.0011 per request) and about 2x the latency, so Jev gets text only.
+- Latency: cold request median 3.47 s / p90 4.23 s on 20 random bases (on the 80-base holdout the split was about 1.9 s Jev + 1.7 s step 0, 5.5 Jev calls), cached 29 ms. Cost about $0.0011 per cold request, nothing when cached.
+- Reliability: 20/20 live requests, 3 labelled outfits each, 111/111 photo URLs load. A failure is an explicit error with Retry, never a made-up fallback outfit.
+
+**Honest limits to say before being asked.**
+1. The judge result is absolute, not paired: the older A1 scorer ran on a different catalog (W 4.13, 23.9% defects), so there is no "better than A1" claim, only "meets the floors".
+2. The judge is lenient (it rates generously), so the defect margin to the floor is about 4.5-4.7 points, which is why defects, not the mean, were the gate.
+3. Novelty is low (2.58): 276 of 480 outfits have all partners in one colour, so it is safe rather than creative.
+4. The layer step drives the defects: 3-piece outfits 29.2% vs 2-piece 20.1%, mostly clutter (double lapels, two hoods, competing waist ties).
+5. Co-purchases are a proxy for taste (what people bought together in 2018-2020 H&M data), the judge is an LLM, and there is no real user study. Step 0 and the voice bench subset depend on live models and were not re-run here.

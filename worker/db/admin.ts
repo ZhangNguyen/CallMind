@@ -1,5 +1,4 @@
 import type { AdminProductInput, AdminVariantInput } from "../../shared/contracts";
-import { pairRule, type OutfitItem } from "../../shared/outfit";
 import { normalizeVi } from "../../shared/rules";
 import { ftsTitle, searchText, type SearchInput } from "../../shared/search";
 import type { Env } from "../env";
@@ -32,7 +31,7 @@ export async function getStats(env: Env, now = Date.now()): Promise<AdminStats> 
 }
 
 // ---- Products (Task 19) ----
-// Every product write keeps three derived things in step, in the same D1 batch: products.search_text, the products_fts row (rowid = id) and the outfit_pairs rows.
+// Every product write keeps two derived things in step, in the same D1 batch: products.search_text and the products_fts row (rowid = id).
 export type Fail = { error: "NOT_FOUND" | "CATEGORY" | "CONFLICT" };
 const CONFLICT: Fail = { error: "CONFLICT" };
 
@@ -85,29 +84,6 @@ function ftsStatements(env: Env, id: number, s: SearchInput) {
 	];
 }
 
-// Recomputes both directions of every pair this product is in; cobuy_lift of existing rows is kept (it comes from purchase data, not from rules).
-async function pairStatements(env: Env, id: number, me: OutfitItem) {
-	const [others, lifts] = await env.DB.batch([
-		env.DB.prepare("SELECT id, gender, role, occasions, seasons, formality, pattern FROM products WHERE id != ?").bind(id),
-		env.DB.prepare("SELECT product_id, partner_id, cobuy_lift FROM outfit_pairs WHERE (product_id = ?1 OR partner_id = ?1) AND cobuy_lift IS NOT NULL").bind(id),
-	]);
-	const lift = new Map((lifts.results as { product_id: number; partner_id: number; cobuy_lift: number }[]).map((l) => [`${l.product_id}-${l.partner_id}`, l.cobuy_lift]));
-	const rows: (number | null)[][] = [];
-	for (const o of others.results as (Omit<OutfitItem, "occasions" | "seasons"> & { id: number; occasions: string; seasons: string })[]) {
-		const them: OutfitItem = { ...o, occasions: JSON.parse(o.occasions), seasons: JSON.parse(o.seasons) };
-		const ab = pairRule(me, them), ba = pairRule(them, me);
-		if (ab !== null) rows.push([id, o.id, ab, lift.get(`${id}-${o.id}`) ?? null]);
-		if (ba !== null) rows.push([o.id, id, ba, lift.get(`${o.id}-${id}`) ?? null]);
-	}
-	// One JSON parameter: D1 allows only 100 bound values per statement.
-	return [
-		env.DB.prepare("DELETE FROM outfit_pairs WHERE product_id = ?1 OR partner_id = ?1").bind(id),
-		...(rows.length
-			? [env.DB.prepare("INSERT INTO outfit_pairs (product_id, partner_id, rule_score, cobuy_lift) SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]'), json_extract(value, '$[2]'), json_extract(value, '$[3]') FROM json_each(?)").bind(JSON.stringify(rows))]
-			: []),
-	];
-}
-
 const searchInput = (p: AdminProductInput, cat: { name: string; name_en: string }, colors: { name: string; nameEn: string }[]): SearchInput => ({
 	name: p.name, nameEn: p.nameEn, description: p.description, descriptionEn: p.descriptionEn, material: p.material, materialEn: p.materialEn, fit: p.fit, fitEn: p.fitEn,
 	category: cat.name, categoryEn: cat.name_en, colors, tags: p.tags,
@@ -151,7 +127,6 @@ export async function createProduct(env: Env, input: AdminProductInput & { varia
 		).bind(id, slug, input.name, input.description, cat.id, input.gender, input.price, input.material, input.fit, JSON.stringify(input.occasions), searchText(si),
 			input.nameEn, input.descriptionEn, input.materialEn, input.fitEn, JSON.stringify(input.seasons), input.role, input.formality, input.pattern, JSON.stringify(input.tags)),
 		...ftsStatements(env, id, si),
-		...(await pairStatements(env, id, input)),
 		...imageStatements(env, id, input.images ?? []),
 		...input.variants.map((v) => variantUpsert(env, id, v)),
 	]);
@@ -174,7 +149,6 @@ export async function updateProduct(env: Env, id: number, input: AdminProductInp
 		).bind(input.name, input.description, cat.id, input.gender, input.price, input.material, input.fit, JSON.stringify(input.occasions), searchText(si), input.nameEn, input.descriptionEn,
 			input.materialEn, input.fitEn, JSON.stringify(input.seasons), input.role, input.formality, input.pattern, JSON.stringify(input.tags), isActive === undefined ? null : Number(isActive), id),
 		...ftsStatements(env, id, si),
-		...(await pairStatements(env, id, input)),
 		...(input.images ? imageStatements(env, id, input.images) : []),
 	]);
 }

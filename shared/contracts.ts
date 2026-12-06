@@ -183,8 +183,8 @@ export const AdminProductInput = z.object({
 	category: z.string().min(1), // categories.slug
 	gender: Gender,
 	price: z.number().int().min(0).max(1_000_000_000), // US cents
-	occasions: z.array(z.enum(["di-lam", "di-choi", "du-tiec", "the-thao", "o-nha"])).default([]),
-	seasons: z.array(z.enum(["mua-he", "mua-dong", "quanh-nam"])).default([]),
+	occasions: z.array(z.enum(["work", "casual", "party", "sport", "home"])).default([]),
+	seasons: z.array(z.enum(["spring", "summer", "autumn", "winter"])).default([]),
 	role: z.enum(["top", "bottom", "dress", "outer", "other"]),
 	formality: z.number().int().min(1).max(3),
 	pattern: z.enum(["plain", "pattern"]),

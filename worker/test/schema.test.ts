@@ -3,11 +3,11 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { resetDb } from "./helpers/db";
 
 const fixture = `
-INSERT INTO categories (id, slug, name, sort) VALUES (1, 'shirts', 'Áo sơ mi', 1);
+INSERT INTO categories (id, slug, name, sort) VALUES (1, 'shirts', 'Shirts', 1);
 INSERT INTO products (id, slug, name, category_id, gender, price, search_text)
-  VALUES (1, 'oxford', 'Áo Oxford', 1, 'men', 450000, 'ao oxford');
+  VALUES (1, 'oxford', 'Oxford shirt', 1, 'men', 450000, 'oxford shirt');
 INSERT INTO variants (id, product_id, color, color_hex, size, sku, stock)
-  VALUES (1, 1, 'Trắng', '#ffffff', 'M', 'OXF-W-M', 1);
+  VALUES (1, 1, 'White', '#ffffff', 'M', 'OXF-W-M', 1);
 `;
 
 const insertOrder = (code: string, status: string) =>
@@ -28,7 +28,7 @@ describe("schema", () => {
 	it("rejects a duplicate sku", async () => {
 		await expect(
 			env.DB.prepare(
-				"INSERT INTO variants (product_id, color, color_hex, size, sku, stock) VALUES (1, 'Đen', '#000', 'L', 'OXF-W-M', 1)",
+				"INSERT INTO variants (product_id, color, color_hex, size, sku, stock) VALUES (1, 'Black', '#000', 'L', 'OXF-W-M', 1)",
 			).run(),
 		).rejects.toThrow();
 	});
