@@ -1,6 +1,6 @@
 import { env } from "cloudflare:test";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import seedSql from "../../seed/seed.sql?raw";
+import seedSql from "./helpers/seed.vi.sql?raw";
 import { Outfit } from "../../shared/contracts";
 import { blend, blendV2, cobuyNorm, suggestOutfit, zscores } from "../db/outfit";
 import { V2_PARAMS } from "../db/outfit_v2_params";

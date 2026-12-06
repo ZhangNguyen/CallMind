@@ -42,6 +42,21 @@ describe("schema", () => {
 		await expect(env.DB.prepare("DELETE FROM categories").run()).rejects.toThrow();
 	});
 
+	it("has the graph catalog columns and tables (migration 0006)", async () => {
+		await env.DB.batch([
+			env.DB.prepare("UPDATE products SET ptype = 'Blazer', section = 'Mens Outerwear', vec = '[0.1]' WHERE id = 1"),
+			env.DB.prepare("INSERT INTO graph_edges (a, b, w, n_ab) VALUES (1, 2, 1.5, 10)"),
+			env.DB.prepare("INSERT INTO graph_pool (base_id, pool) VALUES (1, '{}')"),
+			env.DB.prepare("INSERT INTO outfit_cache (key, base_id, context, outfits, created_at) VALUES ('k', 1, '{}', '[]', 'now')"),
+			env.DB.prepare("INSERT INTO color_pairs VALUES ('men', 'top', 'bottom', 'Black', 'Beige', 20, 1.2)"),
+			env.DB.prepare("INSERT INTO color_sales VALUES (1, 'White', 5)"),
+		]);
+		expect((await env.DB.prepare("SELECT is_set FROM graph_edges").first<{ is_set: number }>())?.is_set).toBe(0);
+		await expect(env.DB.prepare("INSERT INTO graph_edges (a, b, w, n_ab) VALUES (1, 2, 2, 11)").run()).rejects.toThrow();
+		await expect(env.DB.prepare("INSERT INTO color_sales VALUES (1, 'White', 6)").run()).rejects.toThrow();
+		await expect(env.DB.prepare("INSERT INTO graph_pool (base_id, pool) VALUES (2, NULL)").run()).rejects.toThrow();
+	});
+
 	it("resetDb can be called repeatedly and leaves exactly the fixture", async () => {
 		await insertOrder("CM-BBBBBB", "pending");
 		await resetDb(env, fixture);

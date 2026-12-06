@@ -1,6 +1,6 @@
 import { env } from "cloudflare:test";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import seedSql from "../../seed/seed.sql?raw";
+import seedSql from "./helpers/seed.vi.sql?raw";
 import { ORDER_CODE_RE } from "../../shared/rules";
 import { createOrder } from "../db/orders";
 import type { Env } from "../env";

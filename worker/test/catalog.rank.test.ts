@@ -1,6 +1,6 @@
 import { env } from "cloudflare:test";
 import { beforeAll, describe, expect, it } from "vitest";
-import seedSql from "../../seed/seed.sql?raw";
+import seedSql from "./helpers/seed.vi.sql?raw";
 import type { ProductSummary } from "../../shared/contracts";
 import { normalizeVi } from "../../shared/rules";
 import app from "../index";

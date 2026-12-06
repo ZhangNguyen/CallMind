@@ -32,3 +32,4 @@ dist-ssr
 !.env.example
 .cache/
 __pycache__/
+seed/seed.sql
