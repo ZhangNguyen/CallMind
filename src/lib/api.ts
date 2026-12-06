@@ -33,8 +33,9 @@ export const api = {
 	getProduct: (slug: string) => request<ProductDetail>(`/api/products/${encodeURIComponent(slug)}?${qs({ lang: lang() })}`),
 	getProductById: (id: number) => request<ProductDetail>(`/api/products/by-id/${id}?${qs({ lang: lang() })}`),
 	listCategories: () => request<{ slug: string; name: string }[]>(`/api/categories?${qs({ lang: lang() })}`),
-	getOutfit: (id: number, color?: string, occasion?: string, page?: number, maxTotal?: number, outer?: boolean) =>
-		request<Outfit>(`/api/products/${id}/outfit?${qs({ color, occasion, page, max_total: maxTotal, outer: outer === undefined ? undefined : outer ? "1" : "0", lang: lang() })}`),
+	/** Up to 3 outfits around a product in `color` (the one selected on screen). `styles`: exactly 3 labels (voice); omitted, the server picks them. */
+	getOutfit: (id: number, o: { color?: string; occasion?: string; maxTotal?: number; styles?: string[] } = {}) =>
+		request<Outfit>(`/api/products/${id}/outfit?${qs({ color: o.color, occasion: o.occasion, max_total: o.maxTotal, styles: o.styles?.join(","), lang: lang() })}`),
 	createOrder: (input: OrderInput) =>
 		request<{ code: string; total: number }>("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) }),
 	getOrder: (code: string, phone: string) => request<Order>(`/api/orders/${encodeURIComponent(code)}?${qs({ phone })}`),

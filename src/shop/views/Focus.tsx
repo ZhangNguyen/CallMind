@@ -3,13 +3,13 @@ import { useId, useLayoutEffect, useRef, useState } from "react";
 import { useCart } from "../../cart/store";
 import { Button, ColorChips, Price, SizeStock } from "../../design";
 import { useT } from "../../i18n";
-import { api } from "../../lib/api";
 import { tap } from "../../voice/tap";
 import { DURATION, layoutTransition } from "../../stage/motion";
 import { Materialise } from "../../stage/Stage";
 import { announce } from "../layout/Announcer";
 import { actions } from "../stage/actions";
 import { useStage, type StageState } from "../stage/store";
+import { loadOutfit } from "./Outfit";
 import { THREAD } from "./Results";
 
 // The focused card's photo rect, read in the store update before React re-renders, so the focus photo grows from it.
@@ -59,14 +59,8 @@ export function Focus({ focus, fromCard }: { focus: NonNullable<StageState["focu
 				image: src,
 			});
 			// during a call the stylist suggests the outfit itself
-			if (useStage.getState().callLive) return;
-			api
-				.getOutfit(product.id, color)
-				.then((o) => {
-					const s = useStage.getState();
-					if (o.combos.length && s.view === "focus" && s.focus?.product.id === product.id) actions.showOutfit(o);
-				})
-				.catch(() => {}); // the outfit is a bonus; the bag already has the item
+			const s = useStage.getState();
+			if (!s.callLive && s.view === "focus" && s.focus?.product.id === product.id) void loadOutfit(product, color);
 		});
 	}
 
@@ -131,9 +125,15 @@ export function Focus({ focus, fromCard }: { focus: NonNullable<StageState["focu
 					onPick={pickSize}
 					copy={{ out: t("size.out"), low: t("size.low"), left: (n) => t("size.left", { n }), asked: t("size.asked") }}
 				/>
-				<Button size="lg" className="mt-5 w-full rounded-full md:w-auto" disabled={!chosen} onClick={add}>
-					{t("focus.add")}
-				</Button>
+				<div className="mt-5 flex gap-3">
+					<Button size="lg" className="flex-1 rounded-full md:flex-none" disabled={!chosen} onClick={add}>
+						{t("focus.add")}
+					</Button>
+					{/* outfits for the colour selected now */}
+					<Button size="lg" variant="secondary" className="flex-1 rounded-full md:flex-none" onClick={() => void loadOutfit(product, color)}>
+						{t("outfit.open")}
+					</Button>
+				</div>
 			</m.div>
 		</m.section>
 	);

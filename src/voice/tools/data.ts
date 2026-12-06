@@ -195,7 +195,8 @@ export const suggestOutfit = tool({
 			color = resolveColor(a.color, names) ?? undefined;
 			if (!color) throw unknownColor(a.color, names);
 		}
-		const outfit = await api.getOutfit(baseId, color, opt(a.occasion), page, opt(a.max_total), opt(a.outer)).catch((e) => fail(e, undefined, noProduct));
+		// no paging and no `outer` on the graph endpoint any more (G18 reworks this tool's schema)
+		const outfit = await api.getOutfit(baseId, { color, occasion: opt(a.occasion), maxTotal: opt(a.max_total) }).catch((e) => fail(e, undefined, noProduct));
 		if (!outfit.combos.length && a.outer === false && outfit.base.category === "vay-dam") {
 			return { base: { position: 1, name: outfit.base.name }, combos: 0, message: say(undefined, "Váy đầm đã đủ một mình, không cần món phối thêm; chỉ có thể phối thêm áo khoác. Bạn muốn xem kèm áo khoác không?", "A dress stands on its own and only pairs with a jacket. Want to see it with a jacket?") };
 		}

@@ -50,6 +50,8 @@ export interface StageState {
 	highlighted: number | null;
 	focus: { product: ProductDetail; color: string; askedSize?: string } | null;
 	outfit: Outfit | null;
+	/** An outfit being built (no outfit yet) or that failed: the outfit view shows the wait, or the error with Retry. */
+	outfitLoad: { base: ProductSummary; color: string; error: string | null } | null;
 	/** The combo (1-based) the stylist is talking about in the outfit view. */
 	combo: number | null;
 	history: Snapshot[];
@@ -66,7 +68,8 @@ export type ShownCard = { position: number; product: ProductSummary; combo?: num
 
 /** The cards on screen with the numbers printed on them: results page n = items n*3+1.., grid = 1..N, outfit = base 1 then the combo items in order. */
 export function shownCards(s: Pick<StageState, "view" | "results" | "outfit">): ShownCard[] {
-	if (s.view === "outfit" && s.outfit) {
+	if (s.view === "outfit") {
+		if (!s.outfit) return [];
 		const items = s.outfit.combos.flatMap((c, i) => c.items.map((x) => ({ product: x.product, combo: i + 1 })));
 		return [{ product: s.outfit.base }, ...items].map((c, i) => ({ ...c, position: i + 1 }));
 	}
@@ -84,6 +87,7 @@ export const initialStage: StageState = {
 	highlighted: null,
 	focus: null,
 	outfit: null,
+	outfitLoad: null,
 	combo: null,
 	history: [],
 	checkoutCard: emptyCheckoutCard,

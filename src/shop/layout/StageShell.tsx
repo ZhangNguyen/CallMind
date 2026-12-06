@@ -48,7 +48,7 @@ function sceneOf(s: StageState): string {
 function Scenes() {
 	// state goes down as props, so a leaving scene keeps showing what it showed while it flies back
 	const stage = useStage();
-	const { view, results, highlighted, focus, outfit, checkoutCard, order } = stage;
+	const { view, results, highlighted, focus, outfit, outfitLoad, checkoutCard, order } = stage;
 	const key = sceneOf(stage);
 	const cards = key.startsWith("cards:");
 	return (
@@ -60,7 +60,7 @@ function Scenes() {
 					<>
 						{cards && results && <Results results={results} highlighted={highlighted} focusId={focus?.product.id} />}
 						{view === "focus" && focus && <Focus key={focus.product.id} focus={focus} fromCard={cards} />}
-						{view === "outfit" && outfit && <Outfit outfit={outfit} highlighted={highlighted} />}
+						{view === "outfit" && (outfit || outfitLoad) && <Outfit outfit={outfit} load={outfitLoad} highlighted={highlighted} />}
 						{view === "checkout" && <Checkout card={checkoutCard} />}
 						{view === "success" && order && <Success order={order} />}
 							{view === "lookup" && <Lookup order={order} />}

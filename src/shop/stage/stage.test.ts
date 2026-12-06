@@ -173,6 +173,28 @@ describe("stage actions", () => {
 		expect(useStage.getState().focus?.color).toBe("Trắng");
 	});
 
+	it("an outfit being built shows no cards, fails into an error and is never a screen to go back to", () => {
+		actions.focusProduct(detail(1), "Trắng");
+		actions.outfitLoading(product(1), "Trắng");
+		let s = useStage.getState();
+		expect(s.view).toBe("outfit");
+		expect(s.outfitLoad).toEqual({ base: product(1), color: "Trắng", error: null });
+		expect(shownCards(s)).toEqual([]);
+		expect(actions.highlight(1)).toBe(false);
+		expect(actions.outfitFailed("STYLE_FAILED")).toBe(true);
+		expect(useStage.getState().outfitLoad?.error).toBe("STYLE_FAILED");
+		actions.outfitLoading(product(1), "Trắng"); // retry
+		const outfit = { base: product(1), color: "Trắng", styles: ["A", "B", "C"], combos: [1, 2, 3].map((i) => ({ items: [{ product: product(i + 1), color: "Đen", role: "bottom" as const }], total: 2, style: "A", reason: "A" })) };
+		actions.showOutfit(outfit);
+		s = useStage.getState();
+		expect(s.outfitLoad).toBeNull();
+		expect(s.history.map((h) => h.view)).toEqual(["focus"]);
+		expect(shownCards(s).map((c) => c.combo)).toEqual([undefined, 1, 2, 3]);
+		expect(actions.showCombo(3)).toBe(true);
+		expect(actions.showCombo(4)).toBe(false);
+		expect(actions.outfitFailed("JEV_FAILED")).toBe(false);
+	});
+
 	it("actions set the set word for each view", () => {
 		const word = () => useStage.getState().word;
 		actions.showResults(items(1), { word: "x".repeat(30) });

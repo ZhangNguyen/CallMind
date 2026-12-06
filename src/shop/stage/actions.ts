@@ -18,7 +18,8 @@ const sameName = (a: string, b: string) => normalizeVi(a) === normalizeVi(b);
 /** The history with the current screen pushed (newest last, max 10); welcome, checkout (its card closes when left), success and lookup are not screens to return to. */
 function pushed() {
 	const { view, results, focus, outfit, highlighted, word, history } = get();
-	return view === "welcome" || view === "checkout" || view === "success" || view === "lookup" ? history : [...history, { view, results, focus, outfit, highlighted, word }].slice(-HISTORY_MAX);
+	// an outfit still loading (or failed) is not a screen to return to either
+	return view === "welcome" || view === "checkout" || view === "success" || view === "lookup" || (view === "outfit" && !outfit) ? history : [...history, { view, results, focus, outfit, highlighted, word }].slice(-HISTORY_MAX);
 }
 
 /** The grid shows at most this many of the loaded items (numbers stay the same as in the loaded list). */
@@ -77,7 +78,20 @@ export const actions = {
 	},
 
 	showOutfit(outfit: Outfit, occasion?: string) {
-		set({ history: pushed(), combo: null, view: "outfit", outfit, highlighted: null, word: occasion || translate("word.outfit"), bloomAt: Date.now() });
+		set({ history: pushed(), combo: null, view: "outfit", outfit, outfitLoad: null, highlighted: null, word: occasion || translate("word.outfit"), bloomAt: Date.now() });
+	},
+
+	/** The outfit view while the 3 outfits are built for `base` in `color` (a few seconds cold). */
+	outfitLoading(base: ProductSummary, color: string) {
+		set({ history: pushed(), combo: null, view: "outfit", outfit: null, outfitLoad: { base, color, error: null }, highlighted: null, word: translate("word.outfit"), bloomAt: Date.now() });
+	},
+
+	/** The build failed (502 JEV_FAILED / STYLE_FAILED, network, or no outfit): show the error, no outfits. */
+	outfitFailed(error: string): boolean {
+		const { view, outfitLoad } = get();
+		if (view !== "outfit" || !outfitLoad) return false;
+		set({ outfitLoad: { ...outfitLoad, error } });
+		return true;
 	},
 
 	/** Return to the last screen, or the last one of that kind. False (history untouched) when there is none. */
@@ -85,7 +99,7 @@ export const actions = {
 		const { history } = get();
 		const i = to ? history.findLastIndex((h) => h.view === to) : history.length - 1;
 		if (i < 0) return false;
-		set({ ...history[i], combo: null, history: history.slice(0, i), bloomAt: Date.now() });
+		set({ ...history[i], combo: null, outfitLoad: null, history: history.slice(0, i), bloomAt: Date.now() });
 		return true;
 	},
 

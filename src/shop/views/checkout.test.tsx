@@ -221,7 +221,9 @@ describe("outfit, bag and checkout", () => {
 			"Mẫu 3: Giày loafer nâu, 400.000₫",
 			"Mẫu 4: Thắt lưng da, 400.000₫",
 		]);
-		OUTFIT.combos[0].items.forEach((_, i) => expect(partners[i].textContent).toContain(OUTFIT.combos[0].reason));
+		const combo = document.querySelector<HTMLElement>('[data-combo="1"]')!;
+		expect(combo.querySelector("[data-reason]")?.textContent).toBe("Smart casual");
+		expect(within(combo).getByText("Tổng").textContent).toContain("1.250.000");
 		expect(within(partners[0]).getByText("Stylist gợi ý")).toBeTruthy();
 		expect(within(partners[1]).queryByText("Stylist gợi ý")).toBeNull();
 		expect(within(partners[2]).queryByText("Stylist gợi ý")).toBeNull();
@@ -240,17 +242,61 @@ describe("outfit, bag and checkout", () => {
 	it("tap path: add to bag fetches the outfit and shows it when no call is live", async () => {
 		await focusAndAdd();
 		await waitFor(() => expect(useStage.getState().view).toBe("outfit"));
-		expect(vi.mocked(api.getOutfit).mock.calls[0].slice(0, 2)).toEqual([2, "đen"]);
-		expect(useStage.getState().outfit).toEqual(OUTFIT);
+		expect(vi.mocked(api.getOutfit).mock.calls[0]).toEqual([2, { color: "đen" }]);
+		await waitFor(() => expect(useStage.getState().outfit).toEqual(OUTFIT));
 	});
 
-	it("tap path: an empty outfit leaves the focus view", async () => {
+	it("tap path: an empty outfit says nothing pairs and offers only the way back", async () => {
 		vi.mocked(api.getOutfit).mockResolvedValueOnce({ base: summary(2, "Áo sơ mi 2"), color: "đen", styles: [], combos: [] });
 		await focusAndAdd();
-		await waitFor(() => expect(api.getOutfit).toHaveBeenCalled());
-		await act(async () => {});
+		const alert = await screen.findByRole("alert");
+		expect(alert.getAttribute("data-outfit-error")).toBe("EMPTY");
+		expect(within(alert).queryByRole("button", { name: "Thử lại" })).toBeNull();
+		await waitFor(() => expect(document.activeElement).toBe(within(alert).getByRole("button", { name: "Quay lại món đồ" })));
+		fireEvent.click(within(alert).getByRole("button", { name: "Quay lại món đồ" }));
 		expect(useStage.getState().view).toBe("focus");
-		expect(useStage.getState().outfit).toBeNull();
+		expect(useStage.getState().outfitLoad).toBeNull();
+	});
+
+	it("Style it sends the colour selected on the product page and shows a wait, then up to 3 combos with no paging", async () => {
+		let resolve!: (o: Outfit) => void;
+		vi.mocked(api.getOutfit).mockReturnValueOnce(new Promise((r) => (resolve = r)));
+		actions.focusProduct(detail(2), "đen");
+		render(<StageShell />);
+		fireEvent.click(await screen.findByRole("button", { name: "trắng" }));
+		fireEvent.click(screen.getByRole("button", { name: "Phối đồ" }));
+		expect(vi.mocked(api.getOutfit).mock.calls[0]).toEqual([2, { color: "trắng" }]);
+		await waitFor(() => expect(document.querySelector("[data-outfit-wait]")?.textContent).toContain("màu trắng"));
+		// the wait is announced (the polite live region), not only painted
+		expect(document.querySelector("[aria-live=polite]")?.textContent).toContain("Stylist đang chọn món hợp với Áo sơ mi 2, màu trắng");
+		expect(screen.getByRole("heading", { name: "Đang phối ba bộ" })).toBeTruthy();
+		const three = { ...OUTFIT, combos: [OUTFIT.combos[0], { ...OUTFIT.combos[0], style: "Office", reason: "Matching set" }, { items: [], total: 400000, style: "Minimal", reason: "Minimal" }] };
+		await act(async () => resolve(three));
+		expect(screen.getAllByRole("heading", { name: /^Combo \d$/ })).toHaveLength(3);
+		expect(document.querySelector('[data-combo="2"] [data-reason]')?.textContent).toBe("Matching set");
+		expect(document.querySelector('[data-combo="3"] [data-alone]')?.textContent).toContain("Mặc riêng là đủ");
+		expect(screen.queryByRole("button", { name: /trang|more|thêm bộ/i })).toBeNull();
+	});
+
+	it("a 502 JEV_FAILED shows a short message and Retry, no outfits; Retry asks again", async () => {
+		vi.mocked(api.getOutfit).mockRejectedValueOnce(new ApiRequestError(502, "JEV_FAILED", "upstream 500"));
+		actions.focusProduct(detail(2), "đen");
+		render(<StageShell />);
+		fireEvent.click(await screen.findByRole("button", { name: "Phối đồ" }));
+		const alert = await screen.findByRole("alert");
+		expect(alert.getAttribute("data-outfit-error")).toBe("JEV_FAILED");
+		expect(alert.textContent).toContain("Stylist chưa phối được bộ nào");
+		expect(document.querySelector("[data-combo]")).toBeNull();
+		// the tapped Style it button is gone: focus moves to Retry
+		await waitFor(() => expect(document.activeElement).toBe(within(alert).getByRole("button", { name: "Thử lại" })));
+		fireEvent.click(within(alert).getByRole("button", { name: "Thử lại" }));
+		expect(api.getOutfit).toHaveBeenCalledTimes(2);
+		expect(vi.mocked(api.getOutfit).mock.calls[1]).toEqual([2, { color: "đen" }]);
+		await waitFor(() => expect(useStage.getState().outfit).toEqual(OUTFIT));
+		expect(screen.queryByRole("alert")).toBeNull();
+		expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Ba cách phối" }));
+		// the wait and the error are not screens to go back to
+		expect(useStage.getState().history.map((h) => h.view)).toEqual(["focus"]);
 	});
 
 	it("during a live call add to bag leaves the outfit to the stylist", async () => {

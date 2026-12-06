@@ -235,8 +235,7 @@ describe("voice tools", () => {
 	it("suggest_outfit passes max_total and outer and returns totals", async () => {
 		const out = await call(suggestOutfit, { ...OUTFIT, base: 7, max_total: 1000000, outer: false });
 		const args = vi.mocked(api.getOutfit).mock.calls[0];
-		expect(args[4]).toBe(1000000);
-		expect(args[5]).toBe(false);
+		expect(args[1]?.maxTotal).toBe(1000000);
 		expect(out.reasons[0].total).toBe(900000);
 	});
 
@@ -260,7 +259,6 @@ describe("voice tools", () => {
 		actions.showOutfit(outfit());
 		await call(suggestOutfit, { ...OUTFIT, base: 3, page: 2 });
 		expect(vi.mocked(api.getOutfit).mock.calls[0][0]).toBe(7);
-		expect(vi.mocked(api.getOutfit).mock.calls[0][3]).toBe(2);
 	});
 
 	it("suggest_outfit page 2 without an outfit on screen returns an error sentence", async () => {
