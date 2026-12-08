@@ -2,12 +2,16 @@
 //   g-<code>-<slug>.webp      from .cache/graph/img/<code>-<slug>.webp   (served at /api/images/<key>)
 //   jev/g-<code>-<slug>.jpg   from .cache/graph/jev/<code>-<slug>.jpg    (the JPEGs Jev sees; server-side only)
 // Resumable: a key already stored with the same size is skipped. Run: node bench/graph/r2_local.mjs
-// Never touches Cloudflare: remote bindings are off. The remote upload is the owner's job at deploy time.
-import { readFile, stat } from "node:fs/promises";
+// Default: never touches Cloudflare (remote bindings off).
+// --remote: the PRODUCTION bucket callmind-images, through the owner's `wrangler login` (the owner runs it; agents never do).
+// --webp-only: skip the Jev JPEGs (not needed while JEV_IMAGES is "0").
+import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { getPlatformProxy } from "wrangler";
 
 const root = new URL("../../", import.meta.url);
 const BATCH = 16;
+const remote = process.argv.includes("--remote");
+const webpOnly = process.argv.includes("--webp-only");
 const { products } = JSON.parse(await readFile(new URL("seed/graph_catalog.json", root), "utf8"));
 
 const jobs = [];
@@ -15,12 +19,22 @@ for (const p of products) {
 	for (const { image } of p.colours) {
 		const name = image.slice(2); // "g-123-black.webp" -> "123-black.webp"
 		jobs.push({ key: image, file: new URL(`.cache/graph/img/${name}`, root), type: "image/webp" });
-		jobs.push({ key: `jev/${image.replace(/\.webp$/, ".jpg")}`, file: new URL(`.cache/graph/jev/${name.replace(/\.webp$/, ".jpg")}`, root), type: "image/jpeg" });
+		if (!webpOnly) jobs.push({ key: `jev/${image.replace(/\.webp$/, ".jpg")}`, file: new URL(`.cache/graph/jev/${name.replace(/\.webp$/, ".jpg")}`, root), type: "image/jpeg" });
 	}
 }
 
 const t0 = Date.now();
-const { env, dispose } = await getPlatformProxy({ remoteBindings: false });
+let proxy = { remoteBindings: false };
+if (remote) {
+	// a throwaway config whose only binding is the production bucket, so nothing else (D1, vars) is proxied
+	const dir = new URL(".wrangler/tmp/", root);
+	await mkdir(dir, { recursive: true });
+	const configPath = new URL("r2-upload.jsonc", dir);
+	await writeFile(configPath, JSON.stringify({ name: "callmind-r2-upload", compatibility_date: "2026-11-27", r2_buckets: [{ binding: "IMAGES", bucket_name: "callmind-images", remote: true }] }));
+	proxy = { configPath: configPath.pathname.replace(/^\/([A-Za-z]:)/, "$1"), remoteBindings: true };
+	console.log("Uploading to the PRODUCTION bucket callmind-images");
+}
+const { env, dispose } = await getPlatformProxy(proxy);
 let put = 0, skipped = 0;
 const failed = [];
 try {

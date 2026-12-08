@@ -1,4 +1,4 @@
-// Pure TS: the one place that builds the accent-stripped search text and the FTS5 title (spec §7.11). Used by the seed build and the admin API.
+// Pure TS: the one place that builds the accent-stripped search text and the FTS5 title (spec §7.11). Used by the seed build.
 import { normalizeVi } from "./rules.ts";
 
 export type SearchInput = {

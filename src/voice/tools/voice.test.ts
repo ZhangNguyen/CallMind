@@ -48,7 +48,7 @@ const REFINE = { min_price: null, max_price: null, color: null, size: null, gend
 const OUTFIT = {
 	base: null, color: null, season: null, occasion: null, request: null, request_role: null, keywords: null,
 	style1: "Sporty", style2: "Streetwear", style3: "Relaxed weekend",
-	query: null, base_category: null, gender: null, max_price: null, max_total: null,
+	query: null, base_category: null, gender: null, max_price: null, max_total: null, keep: null,
 };
 const CART = { size: null, color: null };
 const NO_ID = /"(id|productId|variantId)"\s*:/;
@@ -146,6 +146,15 @@ describe("voice tools", () => {
 		const out = await call(addToCart, { size: "M", color: null, qty: null, position: null });
 		expect(out.added).toEqual({ name: "P1", color: "Black", size: "M", qty: 1 });
 		expect(useCart.getState().lines).toHaveLength(1);
+		expect(out.from_outfit).toBeUndefined();
+	});
+
+	it("add_to_cart flags an item picked from an outfit", async () => {
+		actions.focusProduct(detail(1), "Black");
+		useStage.setState((s) => ({ history: [...s.history.slice(0, -1), { ...s.history.at(-1)!, view: "outfit" }] }));
+		said("add it in size M");
+		const out = await call(addToCart, { size: "M", color: null, qty: null, position: null });
+		expect(out.from_outfit).toBe(true);
 	});
 
 	it("add_to_cart from a tap needs no spoken size", async () => {
@@ -242,6 +251,14 @@ describe("voice tools", () => {
 		expect(merged.lines[0]).toEqual(expect.objectContaining({ color: "White", qty: 3 }));
 	});
 
+	it("check_stock with size null lists every size of the colour", async () => {
+		vi.mocked(api.getProductById).mockImplementation(async (id) => ({ ...detail(id), variants: [...detail(id).variants, { id: id * 10 + 4, color: "Black", colorHex: "#000", size: "XL", sku: "d", stock: 0 }] }));
+		actions.focusProduct(detail(1), "Black");
+		const out = await call(checkStock, { size: null, color: null, position: null });
+		expect(out).toEqual({ color: "Black", sizes: [{ size: "M", stock: 5, inStock: true }, { size: "XL", stock: 0, inStock: false }] });
+		expect(typeof (await call(checkStock, { size: null, color: "plaid", position: null })).error).toBe("string");
+	});
+
 	it("search_products passes exclude_colors and sort, and no occasion, season or style", async () => {
 		await call(searchProducts, { ...SEARCH, gender: "women", query: "shirt", exclude_colors: ["White", "odd colour"], sort: "price_asc" });
 		const q = vi.mocked(api.listProducts).mock.calls[0][0];
@@ -290,6 +307,16 @@ describe("suggest_outfit", () => {
 		expect(out.combos[0].items).toEqual([{ position: 2, color: "Black" }]);
 		expect(out.cards.map((c: { position: number }) => c.position)).toEqual([1, 2, 3, 4]);
 		expect(useStage.getState().view).toBe("outfit");
+	});
+
+	it("a bag line in keep is sent to the API as that line's product and colour, and the result names it", async () => {
+		useCart.setState({ lines: [{ ...bagLine, productId: 9, name: "Blue Jeans", color: "Dark Blue" }] });
+		const out = await call(suggestOutfit, { ...OUTFIT, base: 7, keep: [{ bag_line: 1, card: null }] });
+		expect(vi.mocked(api.getOutfit).mock.calls[0][1]).toMatchObject({ keep: [{ id: 9, color: "Dark Blue" }] });
+		expect(out.kept).toEqual(["Blue Jeans"]);
+		vi.mocked(api.getOutfit).mockClear();
+		expect((await call(suggestOutfit, { ...OUTFIT, base: 1, keep: [{ bag_line: 2, card: null }] })).error).toContain("no line 2");
+		expect(api.getOutfit).not.toHaveBeenCalled();
 	});
 
 	it("takes the base colour as the customer named it, matched to the item's colours", async () => {

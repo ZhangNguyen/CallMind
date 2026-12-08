@@ -1,6 +1,7 @@
 import type { ProductDetail, ProductQuery, ProductSummary } from "../../shared/contracts";
 import { normalizeVi } from "../../shared/rules";
 import type { Env } from "../env";
+import detailPhotos from "../../seed/detail_photos.json";
 import { rerank, type Candidate } from "../lib/rerank";
 
 const ORDER_BY = {
@@ -14,7 +15,7 @@ const LETTERS = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL"];
 const sizeRank = (s: string) => (LETTERS.includes(s) ? LETTERS.indexOf(s) : Number.isFinite(Number(s)) ? 100 + Number(s) : 1e6);
 const bySize = (a: string, b: string) => sizeRank(a) - sizeRank(b) || a.localeCompare(b);
 
-// The shop is English only: the _en column, falling back to the base column when it is NULL or empty (an admin draft).
+// The shop is English only: the _en column, falling back to the base column when it is NULL or empty (a draft row).
 export const loc = (col: string) => `COALESCE(NULLIF(${col}_en, ''), ${col})`;
 
 const STYLE_FORMALITY = { casual: 1, smart: 2, formal: 3 };
@@ -25,6 +26,10 @@ export type Row = { id: number; slug: string; name: string; category: string; ge
 export type VariantRow = { product_id: number; vi: string; color: string; color_hex: string; size: string; stock: number };
 export type ImageRow = { product_id: number; color: string | null; url: string };
 
+const DETAIL = new Set<string>(detailPhotos);
+/** True when the photo is an H&M detail shot (cuff, close-up, label), not the whole garment (seed/detail_photos.py). */
+export const isDetailPhoto = (url: string) => DETAIL.has(url.slice(url.lastIndexOf("/") + 1));
+
 // Summary fields from one product's own variants and images (list and detail share this).
 export function summarize(r: Row, vv: VariantRow[], images: ImageRow[]): ProductSummary {
 	const imgOf = (vi: string) => (images.find((i) => i.color === vi) ?? images.find((i) => i.color === null) ?? images[0])?.url ?? "";
@@ -33,7 +38,7 @@ export function summarize(r: Row, vv: VariantRow[], images: ImageRow[]): Product
 	const list = [...colors.values()];
 	return {
 		...r,
-		image: list[0]?.image ?? "",
+		image: (list.find((c) => !isDetailPhoto(c.image)) ?? list[0])?.image ?? "", // the cover is a whole-garment photo when any colour has one
 		colors: list,
 		sizes: [...new Set(vv.map((v) => v.size))].sort(bySize),
 		inStock: vv.some((v) => v.stock > 0),
@@ -42,7 +47,7 @@ export function summarize(r: Row, vv: VariantRow[], images: ImageRow[]): Product
 
 const CANDIDATES = 30;
 
-// tags is JSON {vi, en}; a null or malformed row (admin-created) must not break search.
+// tags is JSON {vi, en}; a null or malformed row (hand-edited) must not break search.
 export function parseTags(raw: string | null): { vi: string[]; en: string[] } {
 	try {
 		const t = JSON.parse(raw ?? "null");
@@ -52,15 +57,22 @@ export function parseTags(raw: string | null): { vi: string[]; en: string[] } {
 	}
 }
 
+// Singular forms of a plural word (the FTS index has no stemmer); "-ies" gives both "-y" and "-ie" (hoodies, cities).
+const singulars = (w: string): string[] =>
+	w.length <= 3 ? [] : w.endsWith("ies") ? [w.slice(0, -3) + "y", w.slice(0, -1)] : /(ss|sh|ch|x)es$/.test(w) ? [w.slice(0, -2)] : w.endsWith("s") && !w.endsWith("ss") ? [w.slice(0, -1)] : [];
+
+// Words become quoted FTS5 phrases (embedded quotes doubled) so user text cannot inject FTS syntax; each word is OR'ed with its singular forms.
+export const ftsMatch = (words: string[]): string => words.flatMap((w) => [w, ...singulars(w)]).map((w) => `"${w.replaceAll('"', '""')}"`).join(" OR ");
+
 export async function listProducts(env: Env, q: ProductQuery): Promise<{ items: ProductSummary[]; total: number }> {
 	const db = env.DB;
 	const where = ["p.is_active = 1"];
 	const args: (string | number)[] = [];
 	const variantExists = (cond: string) => `EXISTS (SELECT 1 FROM variants v WHERE v.product_id = p.id AND ${cond})`;
 
-	// Words become quoted FTS5 phrases (embedded quotes doubled) so user text cannot inject FTS syntax; a word with no letter or digit is dropped.
+	// A word with no letter or digit is dropped.
 	const words = normalizeVi(q.q ?? "").split(" ").filter((w) => /[a-z0-9]/.test(w)).slice(0, 8);
-	const match = words.map((w) => `"${w.replaceAll('"', '""')}"`).join(" OR ");
+	const match = ftsMatch(words);
 	if (q.category) (where.push("c.slug = ?"), args.push(q.category));
 	if (q.gender) (where.push("p.gender = ?"), args.push(q.gender));
 	if (q.min_price !== undefined) (where.push("p.price >= ?"), args.push(q.min_price));

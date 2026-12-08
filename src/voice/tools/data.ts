@@ -166,6 +166,8 @@ export const suggestOutfit = tool({
 		gender: genderParam,
 		max_price: z.number().nullable().describe("US dollars. Price of the BASE item when it is chosen from a description (base null); never the budget of the whole outfit."),
 		max_total: z.number().nullable().describe('US dollars. Budget for the WHOLE outfit (base plus partners): "outfit under 150 dollars" is 150. null = no budget.'),
+		keep: z.array(z.object({ bag_line: z.number().int().nullable().describe("Line number in SCREEN NOW bag."), card: z.number().int().nullable().describe("Card number on screen.") })).nullable()
+			.describe('At most 2 pieces the customer wants in every outfit besides the base ("with the trousers I just bought" = their bag line). null = none.'),
 	}),
 	execute: logged("suggest_outfit", async (a) => {
 		let baseId: number;
@@ -186,6 +188,15 @@ export const suggestOutfit = tool({
 			color = resolveColor(a.color, names) ?? undefined;
 			if (!color) throw unknownColor(a.color, names);
 		}
+		const kept = await Promise.all((a.keep ?? []).map(async (k) => {
+			if (k.bag_line !== null) {
+				const line = useCart.getState().lines[k.bag_line - 1];
+				if (!line) throw new ToolError(`There is no line ${k.bag_line} in the bag.`);
+				return { id: line.productId, color: line.color, name: line.name };
+			}
+			const t = await target(k.card, null);
+			return { id: t.p.id, color: t.color, name: t.p.name };
+		}));
 		const outfit = await api
 			.getOutfit(baseId, {
 				color,
@@ -196,14 +207,16 @@ export const suggestOutfit = tool({
 				keywords: opt(a.keywords)?.slice(0, 12),
 				maxTotal: toCents(a.max_total),
 				styles: [a.style1, a.style2, a.style3],
+				keep: kept.length ? kept.map((k) => ({ id: k.id, color: k.color })) : undefined,
 			})
 			.catch(outfitFail);
-		if (!outfit.combos.length) return { base: { position: 1, name: outfit.base.name }, combos: [], message: "Nothing pairs well with this piece yet." };
+		if (!outfit.combos.length) return { base: { position: 1, name: outfit.base.name }, combos: [], message: a.max_total === null ? "Nothing pairs well with this piece yet." : "No outfit fits that budget; offer a higher one." };
 		actions.showOutfit(outfit, opt(a.occasion));
 		let position = 1; // the base is number 1, then the combo items in order
 		return {
 			...onScreenNow(),
 			color: outfit.color,
+			...(kept.length ? { kept: kept.map((k) => k.name) } : {}),
 			combos: outfit.combos.map((c, i) => ({ combo: i + 1, style: c.style, reason: c.reason, total: dollars(c.total), items: c.items.map((x) => ({ position: ++position, color: x.color })) })),
 		};
 	}),
@@ -214,6 +227,7 @@ function outfitFail(e: unknown): never {
 	if (e instanceof ApiRequestError && e.status === 400) {
 		const first = (e.details as { path?: string[]; message?: string }[] | undefined)?.[0];
 		if (first?.path?.[0] === "styles") throw new ToolError(`The 3 styles must be different labels from the base item's list: ${first.message ?? `exactly 3 of ${STYLE_UNION.join(", ")}`}. Ask again with valid labels.`);
+		if (first?.path?.[0] === "keep") throw new ToolError(first.message ?? "Those pieces cannot be kept in the outfit.");
 	}
 	if (e instanceof ApiRequestError && e.status === 502) throw new ToolError("I couldn't put outfits together just now.");
 	return fail(e, noProduct);
@@ -247,10 +261,15 @@ const positionParam = z.number().int().nullable().describe("Card number; null = 
 
 export const checkStock = tool({
 	name: "check_stock",
-	description: "Check the stock of one colour and size. Does not change the screen. Never promise availability without it.",
-	parameters: z.object({ size: z.string(), color: z.string().nullable().describe("null = the colour shown."), position: positionParam }),
+	description: "Check the stock of one colour and size; size null = every size of that colour in one list (\"which sizes are left in black?\"). Does not change the screen. Never promise availability without it.",
+	parameters: z.object({ size: z.string().nullable().describe("null = list every size."), color: z.string().nullable().describe("null = the colour shown."), position: positionParam }),
 	execute: logged("check_stock", async (a) => {
 		const t = await target(a.position, a.color);
+		if (a.size === null) {
+			const list = t.p.variants.filter((x) => same(x.color, t.color));
+			if (!list.length) variantOf(t.p, t.color, ""); // unknown colour: throws the colour sentence
+			return { color: t.color, sizes: list.map((x) => ({ size: x.size, stock: x.stock, inStock: x.stock > 0 })) };
+		}
 		const v = variantOf(t.p, t.color, a.size);
 		return { color: v.color, size: v.size, stock: v.stock, inStock: v.stock > 0 };
 	}),
@@ -259,7 +278,7 @@ export const checkStock = tool({
 export const addToCart = tool({
 	name: "add_to_cart",
 	description:
-		"Add an item to the bag, only after the customer chose the colour and said the size: never choose a size yourself. Without a size the customer said, nothing is added and an ask comes back: put it to the customer. Returns an error sentence when that colour and size lacks stock; say it and offer another.",
+		"Add an item to the bag only when the customer asked to add, take or buy it (a size or colour alone is not), and only after they chose the colour and said the size: never choose a size yourself. Without a size the customer said, nothing is added and an ask comes back: put it to the customer. Returns an error sentence when that colour and size lacks stock; say it and offer another.",
 	parameters: z.object({ size: z.string(), color: z.string().nullable().describe("null = the colour shown."), qty: z.number().int().min(1).max(10).nullable().describe("Defaults to 1."), position: positionParam }),
 	execute: logged("add_to_cart", async (a) => {
 		const t = await target(a.position, a.color);
@@ -285,7 +304,10 @@ export const addToCart = tool({
 			qty,
 			image: p.colors.find((c) => same(c.name, v.color))?.image ?? p.image,
 		});
-		return { added: { name: p.name, color: v.color, size: v.size, qty }, subtotal: dollars(useCart.getState().subtotal()) };
+		// picked from an outfit (still on screen, or the screen just before): the voice offers those outfits again instead of building new ones
+		const st = useStage.getState();
+		const fromOutfit = st.view === "outfit" || st.history.at(-1)?.view === "outfit";
+		return { added: { name: p.name, color: v.color, size: v.size, qty }, subtotal: dollars(useCart.getState().subtotal()), ...(fromOutfit && { from_outfit: true }) };
 	}),
 });
 

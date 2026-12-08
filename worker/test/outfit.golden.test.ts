@@ -6,6 +6,7 @@ import { P10, P25 } from "../db/outfit";
 import { canonical, sha256 } from "../lib/jev";
 import app from "../index";
 import { resetDb } from "./helpers/db";
+import { isDetailPhoto } from "../db/catalog";
 import golden from "./helpers/golden.json";
 
 // bench/graph/golden.py: 50 requests through the Python reference with mock answers (answers keyed by the sha256 of the canonical request body).
@@ -75,7 +76,14 @@ describe("graph outfits equal the Python reference (golden)", () => {
 				styles: o.styles,
 				outfits: o.combos.map((x) => ({ style: x.style, reason: x.reason, items: [{ code: o.base.id, role: undefined as string | undefined, colour: o.color }, ...x.items.map((i) => ({ code: i.product.id, role: i.role, colour: i.color }))] })),
 			};
-			const want = { styles: c.expect.styles, outfits: c.expect.outfits.map((x) => ({ ...x, items: x.items.map((i, k) => ({ ...i, role: k ? i.role : undefined })) })) };
+			// The Worker also drops outfits whose total breaks the budget (the reference only caps each partner), so the reference is filtered the same way.
+			const price = async (code: number) => (await env.DB.prepare("SELECT price FROM products WHERE id = ?").bind(code).first<{ price: number }>())!.price;
+			const totals = await Promise.all(c.expect.outfits.map(async (x) => (await Promise.all(x.items.map((i) => price(i.code)))).reduce((a, b) => a + b, 0)));
+			// ... and drops outfits whose partner photo (in its colour) is a detail shot.
+			const detail = async (code: number, colour: string) => isDetailPhoto((await env.DB.prepare("SELECT url FROM product_images WHERE product_id = ? AND color = ?").bind(code, colour).first<{ url: string }>())!.url);
+			const hasDetail = await Promise.all(c.expect.outfits.map(async (x) => (await Promise.all(x.items.slice(1).map((i) => detail(i.code, i.colour)))).some(Boolean)));
+			const kept = c.expect.outfits.filter((_, i) => (!c.ctx.budget || totals[i] <= c.ctx.budget) && !hasDetail[i]);
+			const want = { styles: c.expect.styles, outfits: kept.map((x) => ({ ...x, items: x.items.map((i, k) => ({ ...i, role: k ? i.role : undefined })) })) };
 			const key = (await env.DB.prepare("SELECT key FROM outfit_cache").first<{ key: string }>())?.key;
 			if (canonical(got) !== canonical(want) || key !== c.expect.key) bad.push(`${label}\n  got  ${JSON.stringify(got)}\n  want ${JSON.stringify(want)}\n  key ${key} / ${c.expect.key}`);
 		}

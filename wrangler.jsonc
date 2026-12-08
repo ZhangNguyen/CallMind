@@ -13,8 +13,8 @@
 		{
 			"binding": "DB",
 			"database_name": "callmind",
-			// Local placeholder; replace with the real id after `wrangler d1 create callmind`.
-			"database_id": "00000000-0000-0000-0000-000000000000"
+			// Production D1 (wrangler d1 create callmind); local dev and tests use a local copy, never this one.
+			"database_id": "7b29b0c6-245d-4109-ba2c-435ca8981d8e"
 		}
 	],
 	"r2_buckets": [{ "binding": "IMAGES", "bucket_name": "callmind-images" }],
@@ -39,7 +39,6 @@
 		"VOICE_MODEL": "gpt-realtime-2.1",
 		"VOICE_NAME": "marin",
 		"BRAIN_MODEL": "gpt-6-luna",
-		"SUMMARY_MODEL": "gpt-6-luna",
 		"JEV_MODEL": "typesafe/jev-1.14",
 		"JEV_MIN_SCORE": "0.5",
 		"JEV_IMAGES": "0",

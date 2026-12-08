@@ -5,7 +5,7 @@ import { STYLES } from "../../shared/styles";
 import type { Env } from "../env";
 import { contextKey, coreBody, jevKeyOf, layerBody, PARAMS, type Cand, type Ctx, type Item, type Photo } from "../lib/jev";
 import { decide, photo, pickStyles, UpstreamError } from "../lib/rerank";
-import { summarize, type ImageRow, type VariantRow } from "./catalog";
+import { ftsMatch, isDetailPhoto, summarize, type ImageRow, type VariantRow } from "./catalog";
 
 export const SEASONS = ["spring", "summer", "autumn", "winter"];
 export const ROLES = ["top", "bottom", "dress", "outer"];
@@ -56,7 +56,7 @@ async function slotCodes(db: D1Database, base: Full, roles: string[], ctx: Ctx, 
 		const text = [ctx.request_role !== null && roles.includes(ctx.request_role) ? ctx.request ?? "" : "", ...ctx.keywords].join(" ");
 		const words = normalizeVi(text).split(" ").filter((w) => /[a-z0-9]/.test(w)).slice(0, 8);
 		if (words.length) {
-			const q = words.map((w) => `"${w.replaceAll('"', '""')}"`).join(" OR ");
+			const q = ftsMatch(words);
 			const found = await db.prepare(`SELECT products_fts.rowid AS id FROM products_fts JOIN products p ON p.id = products_fts.rowid WHERE products_fts MATCH ? AND p.role IN (${marks(roles.length)}) AND p.gender = ? ORDER BY bm25(products_fts, 10, 1) LIMIT ?`).bind(q, ...roles, base.gender, PARAMS.bm25Hits).all<{ id: number }>();
 			hits = found.results.map((r) => r.id).filter((c) => cos.has(c));
 		}
@@ -86,11 +86,12 @@ function resolve(probs: Record<string, number>[], cos: Map<string, number>, repe
  * Graph outfits around one product (3 style chains: core, then layer). null: unknown or inactive id. Not Outfit: `invalid` (colour) and `invalidStyles` (the
  * given labels) are 400s, `failed` a Jev or step-0 failure (no outfits, nothing cached).
  * `styles` = the 3 the voice brain chose; without them step 0 picks (UI tap). `origin` = the request's origin, for the local dev proxy of step 0.
+ * `keep` = up to 2 pieces (id + colour) every outfit must contain, each in the slot of its role; one that cannot is `invalidKeep` (a sentence the voice can say, a 400).
  */
-export async function suggestOutfitGraph(env: Env, id: number, colour: string | undefined, ctx: Ctx, styles?: string[], origin = ""): Promise<Outfit | null | { invalid: string[] } | { invalidStyles: string[] } | { limited: true } | Failed> {
+export async function suggestOutfitGraph(env: Env, id: number, colour: string | undefined, ctx: Ctx, styles?: string[], origin = "", keep: { id: number; colour: string }[] = []): Promise<Outfit | null | { invalid: string[] } | { invalidStyles: string[] } | { invalidKeep: string } | { limited: true } | Failed> {
 	const db = env.DB;
 	const t0 = Date.now();
-	const [loaded, poolRow] = await Promise.all([loadItems(db, [id]), db.prepare("SELECT pool FROM graph_pool WHERE base_id = ?").bind(id).first<{ pool: string }>()]);
+	const [loaded, poolRow] = await Promise.all([loadItems(db, [id, ...keep.map((k) => k.id)]), db.prepare("SELECT pool FROM graph_pool WHERE base_id = ?").bind(id).first<{ pool: string }>()]);
 	const base = loaded.get(id);
 	if (!base?.colours.length) return null;
 	const names = base.colours.map((c) => c.name);
@@ -100,10 +101,34 @@ export async function suggestOutfitGraph(env: Env, id: number, colour: string | 
 	const labels = STYLES[base.gender as "women" | "men"];
 	if (styles && (styles.length !== 3 || new Set(styles).size !== 3 || styles.some((s) => !labels.includes(s)))) return { invalidStyles: labels };
 
+	// kept pieces: each fills the slot of its role (core or next); checked before the cache and the limiter
+	const [coreRoles, nextRoles] = slotsFor(base);
+	const pins: { item: Full; colour: string; slot: "core" | "next" }[] = [];
+	for (const k of keep) {
+		const p = loaded.get(k.id);
+		const col = p?.colours.find((c) => c.name.toLowerCase() === k.colour.trim().toLowerCase())?.name;
+		const slot = p && (coreRoles.includes(p.role) ? "core" : nextRoles?.includes(p.role) ? "next" : null);
+		const why = !p ? "One of those pieces is not in the shop."
+			: p.code === id ? "The base piece cannot also be a kept piece."
+			: p.gender !== base.gender ? `${p.name} is ${p.gender === "men" ? "menswear" : "womenswear"} and cannot go with this ${base.gender === "men" ? "menswear" : "womenswear"} piece.`
+			: !col ? `${p.name} does not come in ${k.colour}. Available colours: ${p.colours.map((c) => c.name).join(", ")}.`
+			: !slot ? `That ${p.role} cannot go with ${base.role === "dress" ? "a dress: a dress outfit only adds an outer layer" : `this ${base.role}: it only adds ${[...coreRoles, ...(nextRoles ?? [])].join(" or ")}`}.`
+			: pins.some((x) => x.slot === slot) ? "Only one kept piece can fill each place of the outfit."
+			: "";
+		if (why) return { invalidKeep: why };
+		pins.push({ item: p!, colour: col!, slot: slot! });
+	}
+	const pinCore = pins.find((x) => x.slot === "core"), pinNext = pins.find((x) => x.slot === "next");
+	const keepResolved = pins.map((x) => ({ id: x.item.code, colour: x.colour }));
+
 	const images = env.JEV_IMAGES === "1";
-	const key = await contextKey(id, bc, ctx, styles ?? null, images);
+	const key = await contextKey(id, bc, ctx, styles ?? null, images, keepResolved);
 	const hit = await db.prepare("SELECT outfits FROM outfit_cache WHERE key = ?").bind(key).first<{ outfits: string }>();
-	if (hit) return JSON.parse(hit.outfits) as Outfit;
+	if (hit) {
+		const o = JSON.parse(hit.outfits) as Outfit;
+		// rows cached before the detail-photo rule: drop those combos here too (a combo item's image is its chosen colour's photo)
+		return { ...o, combos: o.combos.filter((c) => !c.items.some((x) => !keep.some((k) => k.id === x.product.id) && isDetailPhoto(x.product.image))) };
+	}
 	// A miss pays for step 0 and up to 6 Jev calls, and any changed parameter is a miss: cap it before the first upstream call (global key, like brain).
 	if (!(await env.OUTFIT_LIMITER.limit({ key: "outfit" })).success) return { limited: true };
 
@@ -115,10 +140,10 @@ export async function suggestOutfitGraph(env: Env, id: number, colour: string | 
 		call = "JEV_FAILED";
 
 		const dress = base.role === "dress";
-		const [coreRoles, nextRoles] = slotsFor(base);
 		const stored = poolRow ? (JSON.parse(poolRow.pool) as Record<string, [number, number, string][]>) : undefined;
-		const [rawCore, rawNext] = await Promise.all([slotCodes(db, base, coreRoles, ctx, stored), nextRoles ? slotCodes(db, base, nextRoles, ctx, stored) : []]);
+		const [rawCore, rawNext] = await Promise.all([pinCore ? [] : slotCodes(db, base, coreRoles, ctx, stored), nextRoles && !pinNext ? slotCodes(db, base, nextRoles, ctx, stored) : []]);
 		const items = await loadItems(db, [...new Set([...rawCore, ...rawNext].map((c) => c.code))]);
+		for (const x of pins) items.set(x.item.code, x.item);
 		const it = (code: number) => items.get(code)!;
 
 		// candidate colours: highest shrunk co-purchase lift against the base colour (and the core's colour in round 2), else the most-sold colour
@@ -164,9 +189,11 @@ export async function suggestOutfitGraph(env: Env, id: number, colour: string | 
 		};
 
 		// round 1: the core slot (a dress base: its outer, with "none" allowed), one chain per style
-		const core = await cands(rawCore);
+		const core = pinCore ? [{ ...pinCore.item, colour: pinCore.colour }] : await cands(rawCore);
 		const chains: Chain[] = [];
-		if (core.length) {
+		if (pinCore) { // a kept piece bypasses Jev: every style gets it (resolve would hand each chain a different pick)
+			for (const style of chosen) chains.push(dress ? { style, code: null, layer: pinCore.item.code, layerColour: pinCore.colour } : { style, code: pinCore.item.code, layer: null });
+		} else if (core.length) {
 			await warm([[base, bc], ...core.map((c): [Item, string] => [c, c.colour])]);
 			const probs = await Promise.all(chosen.map((s) => ask(coreBody(base, bc, ctx, s, core, ph, dress))));
 			resolve(probs, new Map(core.map((c) => [`o${c.code}`, rawCore.find((r) => r.code === c.code)!.cos])), !dress).forEach((pick, i) => {
@@ -179,7 +206,8 @@ export async function suggestOutfitGraph(env: Env, id: number, colour: string | 
 		// round 2: the next slot, shared candidates, colours per chain against the base and that chain's core
 		const need = dress ? [] : chains.filter((c) => it(c.code!).role !== "dress");
 		if (need.length && nextRoles) {
-			if (rawNext.length) {
+			if (pinNext) for (const ch of need) { ch.layer = pinNext.item.code; ch.layerColour = pinNext.colour; }
+			else if (rawNext.length) {
 				const per = await Promise.all(need.map(async (ch) => {
 					const k: Cand = { ...it(ch.code!), colour: core.find((c) => c.code === ch.code)!.colour };
 					const lc = await cands(rawNext, k);
@@ -197,13 +225,16 @@ export async function suggestOutfitGraph(env: Env, id: number, colour: string | 
 			} else for (const ch of need) ch.drop = base.role === "outer"; // no candidate at all: an optional slot means "no layer"; a required bottom drops the chain
 		}
 
+		// each partner fits the budget room alone, so only the sum can still break the budget
 		const built = chains.filter((c) => !c.drop).map((ch) => {
 			const colourOf = (code: number) => core.find((c) => c.code === code)!.colour;
 			const picks: [number, string][] = [[id, bc]];
 			if (ch.code !== null) picks.push([ch.code, colourOf(ch.code)]);
 			if (ch.layer !== null) picks.push([ch.layer, ch.layerColour ?? colourOf(ch.layer)]);
 			return { style: ch.style, picks };
-		});
+		}).filter((o) => ctx.budget === null || o.picks.reduce((s, [c]) => s + (c === id ? base : it(c)).price, 0) <= ctx.budget)
+			.filter((o, i, all) => all.findIndex((x) => JSON.stringify(x.picks) === JSON.stringify(o.picks)) === i) // both slots kept: one combo
+			.filter((o) => !o.picks.some(([c, col]) => c !== id && !pins.some((x) => x.item.code === c) && isDetailPhoto(it(c).colours.find((x) => x.name === col)!.image))); // the customer sees the photo; filtering after Jev leaves every Jev request unchanged
 		const codes = [...new Set(built.flatMap((o) => o.picks.map(([c]) => c)))];
 		const m = marks(codes.length);
 		const [vs, imgs, sets] = await db.batch([
@@ -234,7 +265,7 @@ export async function suggestOutfitGraph(env: Env, id: number, colour: string | 
 				};
 			}),
 		};
-		await db.prepare("INSERT OR REPLACE INTO outfit_cache (key, base_id, context, outfits, created_at) VALUES (?, ?, ?, ?, ?)").bind(key, id, JSON.stringify({ colour: bc, ctx, styles: styles ?? null, images }), JSON.stringify(out), new Date().toISOString()).run();
+		await db.prepare("INSERT OR REPLACE INTO outfit_cache (key, base_id, context, outfits, created_at) VALUES (?, ?, ?, ?, ?)").bind(key, id, JSON.stringify({ colour: bc, ctx, styles: styles ?? null, images, ...(keepResolved.length ? { keep: keepResolved } : {}) }), JSON.stringify(out), new Date().toISOString()).run();
 		console.log(`outfit base=${id} ms=${Date.now() - t0} cost=${cost || "-"}`);
 		return out;
 	} catch (e) {

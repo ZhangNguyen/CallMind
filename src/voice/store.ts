@@ -8,9 +8,9 @@ export interface VoiceState {
 	error: string | null;
 	callId: string | null;
 	muted: boolean;
-	/** Tap notes stay here as user lines starting with "(customer tapped:"; captions skip them, the admin shows them. */
+	/** Tap notes stay here as user lines starting with "(customer tapped:"; captions skip them. */
 	transcript: TranscriptEntry[];
-	/** Data only: sent on hang-up and shown in the admin, never rendered in the shop. */
+	/** Data only: never rendered in the shop. */
 	toolLog: ToolLogEntry[];
 	lastOrderCode: string | null;
 	// Display fields: written by the live session and the replay, read by the orb and captions.
@@ -18,7 +18,7 @@ export interface VoiceState {
 	caption: { role: "user" | "assistant"; text: string; cut: boolean } | null;
 	/** The stylist's current sentence while it streams. */
 	assistantDraft: string;
-	/** Token usage summed over the call's responses (from `response.done`). Reset in startCall; never sent to the admin. */
+	/** Token usage summed over the call's responses (from `response.done`). Reset in startCall. */
 	usage: VoiceUsage;
 }
 

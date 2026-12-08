@@ -17,7 +17,7 @@ export function moreCount(): number {
 
 /** What the voice may know of the cards: only those on screen (numbers printed on them, no ids) and how many loaded results are not shown. */
 export const onScreenNow = () => ({
-	cards: cardsOnScreen().map(({ position, combo, product: p }) => ({ position, ...(combo && { combo }), name: p.name, price: dollars(p.price) })),
+	cards: cardsOnScreen().map(({ position, combo, product: p }) => ({ position, ...(combo && { combo }), ...(useStage.getState().view === "outfit" && { kind: p.category }), name: p.name, price: dollars(p.price) })),
 	more: moreCount(),
 });
 

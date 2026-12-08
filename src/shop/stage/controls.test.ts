@@ -60,6 +60,24 @@ describe("screen controls", () => {
 		expect(useStage.getState().checkoutCard.open).toBe(false);
 	});
 
+	it("close and back leave the order screens for the screen before", () => {
+		const order = { code: "CM1" } as never;
+		actions.showResults(items(6), { word: "x" });
+		actions.showOrder(order, "lookup");
+		expect(availableVerbs()).toContain("close");
+		expect(runControl("close")).toBe(true);
+		expect(useStage.getState().view).toBe("results");
+		actions.showOrder(order, "success");
+		expect(actions.back()).toBe(true);
+		expect(useStage.getState().view).toBe("results");
+	});
+
+	it("close from an order screen with no history goes to welcome", () => {
+		actions.showOrder({ code: "CM1" } as never, "lookup");
+		expect(runControl("close")).toBe(true);
+		expect(useStage.getState().view).toBe("welcome");
+	});
+
 	it("close_bag only applies while the bag is open", () => {
 		expect(runControl("close_bag")).toBe(false);
 		bag(true);

@@ -110,7 +110,7 @@ describe("catalog detail API", () => {
 		}
 	});
 
-	it("an empty _en column falls back to the base column (an admin draft)", async () => {
+	it("an empty _en column falls back to the base column (a draft row)", async () => {
 		const [id] = await pickProducts();
 		const slug = await slugOf(id);
 		const cat = (await env.DB.prepare("SELECT c.id, c.name, c.name_en FROM products p JOIN categories c ON c.id = p.category_id WHERE p.id = ?").bind(id).first<{ id: number; name: string; name_en: string }>())!;

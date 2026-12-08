@@ -11,7 +11,7 @@ function can(v: Verb): boolean {
 	const bagOpen = useCart.getState().open;
 	switch (v) {
 		case "close":
-			return bagOpen || view === "checkout" || (view === "focus" && history.length > 0);
+			return bagOpen || view === "checkout" || view === "success" || view === "lookup" || (view === "focus" && history.length > 0);
 		case "close_bag":
 			return bagOpen;
 		case "prev":
@@ -37,7 +37,7 @@ export function runControl(v: Verb): boolean {
 				useCart.getState().setOpen(false);
 				return true;
 			}
-			return useStage.getState().view === "checkout" ? actions.closeCheckout() : actions.back();
+			return ["checkout", "success", "lookup"].includes(useStage.getState().view) ? actions.closeCheckout() : actions.back();
 		case "prev":
 			return actions.prevPage();
 		case "grid":

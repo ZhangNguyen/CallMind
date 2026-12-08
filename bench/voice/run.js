@@ -1,7 +1,7 @@
 // Multi-turn test through a live call (spec §7.13): the voice hears typed lines, decides, calls its tools / the agent, and speaks.
 // Run in the dev page (Codex routes):  await (await import('/bench/voice/run.js')).run()   then read window.__out / window.__done.
 // A silent fake mic is installed so the call connects; each turn is sent as a typed line (sendText), so no speech-to-text is involved.
-import { scenarios, isVi, isEn, mentionsHidden } from "./cases.js";
+import { scenarios as defaultScenarios, isVi, isEn, mentionsHidden } from "./cases.js";
 import { startCall, endCall, sendText, isBusy } from "/src/voice/session.ts";
 import { actions } from "/src/shop/stage/actions.ts";
 import { shownCards, useStage } from "/src/shop/stage/store.ts";
@@ -44,7 +44,7 @@ const snap = () => {
 	const items = shownCards({ view: "results", results: s.results, outfit: null }).map((c) => c.product);
 	return {
 		view: s.view,
-		focus: s.focus ? { id: s.focus.product.id, price: s.focus.product.price, color: s.focus.color, colors: s.focus.product.colors.map((c) => c.name), sizes: s.focus.product.sizes ?? [] } : null,
+		focus: s.focus ? { id: s.focus.product.id, price: s.focus.product.price, color: s.focus.color, colors: s.focus.product.colors.map((c) => c.name), sizes: s.focus.product.sizes ?? [], description: s.focus.product.description } : null,
 		onScreen: items.map((p) => p.id),
 		onScreenItems: items,
 		loaded: s.results?.items.map((p) => p.id) ?? [],
@@ -67,7 +67,8 @@ const snap = () => {
 	};
 };
 
-export async function run(ids) {
+export async function run(ids, file) {
+	const scenarios = file ? (await import(file)).scenarios : defaultScenarios;
 	window.__out = [];
 	window.__done = false;
 	fakeMic();

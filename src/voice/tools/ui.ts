@@ -234,7 +234,7 @@ export const refineResults = tool({
 		max_price: z.number().nullable().describe("US dollars."),
 		color: z.string().nullable(),
 		size: z.string().nullable(),
-		gender: z.enum(["men", "women", "unisex"]).nullable(),
+		gender: z.enum(["men", "women"]).nullable(),
 		sort: z.enum(["price_asc", "price_desc"]).nullable().describe("Cheapest first / most expensive first."),
 		exclude_colors: z.array(z.string()).nullable().describe('Colours the customer does not want ("not white"): drops items that only come in them. null = none.'),
 	}),

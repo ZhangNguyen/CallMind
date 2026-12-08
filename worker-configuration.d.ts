@@ -7,7 +7,6 @@ interface __BaseEnv_Env {
 	VOICE_LIMITER: RateLimit;
 	VOICE_MODEL: "gpt-realtime-2.1";
 	VOICE_NAME: "marin";
-	SUMMARY_MODEL: "gpt-4o-mini";
 }
 declare namespace Cloudflare {
 	interface GlobalProps {
@@ -20,7 +19,7 @@ type StringifyValues<EnvType extends Record<string, unknown>> = {
 	[Binding in keyof EnvType]: EnvType[Binding] extends string ? EnvType[Binding] : string;
 };
 declare namespace NodeJS {
-	interface ProcessEnv extends StringifyValues<Pick<Cloudflare.Env, "VOICE_MODEL" | "VOICE_NAME" | "SUMMARY_MODEL">> {}
+	interface ProcessEnv extends StringifyValues<Pick<Cloudflare.Env, "VOICE_MODEL" | "VOICE_NAME">> {}
 }
 declare module "*.txt" {
 	const value: string;

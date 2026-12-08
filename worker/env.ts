@@ -6,14 +6,11 @@ export interface Env {
 	OUTFIT_LIMITER: RateLimit;
 	// Secrets (.dev.vars locally, `wrangler secret put` in production)
 	OPENAI_API_KEY: string;
-	ADMIN_PASSWORD: string;
-	ADMIN_SESSION_SECRET: string;
 	OPENROUTER_API_KEY?: string; // optional: without it search ranks by BM25 only
 	// Plain vars from wrangler.jsonc
 	VOICE_MODEL: string;
 	VOICE_NAME: string;
 	BRAIN_MODEL: string;
-	SUMMARY_MODEL: string;
 	JEV_MODEL: string;
 	JEV_MIN_SCORE: string;
 	JEV_IMAGES: string; // "1" sends one photo per candidate (search and outfits); frozen jev.images of g_params.json is false -> "0"

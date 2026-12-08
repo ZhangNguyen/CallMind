@@ -9,11 +9,11 @@ import { endCallTool, highlightProduct, placeOrder, prepareCheckout, refineResul
 
 export const openItem = tool({
 	name: "open_item",
-	description: 'Open a card by the number printed on it ("let me see number 5"; any loaded result number works, not only the page shown), optionally in a colour the customer named. Returns its name, price (US dollars), shown colour, colours and sizes, or an error sentence if there is no such position; say it.',
+	description: 'Open a card by the number printed on it ("let me see number 5"; any loaded result number works, not only the page shown), optionally in a colour the customer named. Returns its name, price (US dollars), shown colour, colours, sizes and a short description (fabric, fit), or an error sentence if there is no such position; say it.',
 	parameters: z.object({ position: z.number().int().describe("The number printed on the card."), color: z.string().nullable().describe("Colour to open it in, if the customer named one; else null.") }),
 	execute: logged("open_item", async (a) => {
 		const p = await openProduct(itemAt(a.position), opt(a.color));
-		return { name: p.name, price: dollars(p.price), shownColor: useStage.getState().focus?.color, colors: p.colors.map((c) => c.name), sizes: p.sizes };
+		return { name: p.name, price: dollars(p.price), shownColor: useStage.getState().focus?.color, colors: p.colors.map((c) => c.name), sizes: p.sizes, description: p.description.slice(0, 300) };
 	}),
 });
 

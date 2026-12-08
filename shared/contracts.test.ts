@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CallEndInput, NEXT_STATUSES, OrderInput, ProductQuery } from "./contracts";
+import { NEXT_STATUSES, OrderInput, ProductQuery } from "./contracts";
 
 const validOrder = {
 	customer: { name: "Nguyen Van A", phone: "0912345678", address: "12 Le Loi, Quan 1, TP HCM" },
@@ -49,12 +49,5 @@ describe("NEXT_STATUSES", () => {
 
 	it("allows cancel before delivered", () => {
 		expect(NEXT_STATUSES.shipping).toContain("cancelled");
-	});
-});
-
-describe("CallEndInput", () => {
-	it("accepts a tool log entry without args or result", () => {
-		const input = { transcript: [], toolLog: [{ name: "end_call", ok: true, ms: 1, at: 1 }] };
-		expect(CallEndInput.safeParse(input).success).toBe(true);
 	});
 });

@@ -1,5 +1,5 @@
 import { OpenAIRealtimeWebRTC, RealtimeAgent, RealtimeSession, type RealtimeItem } from "@openai/agents/realtime";
-import type { CallEndInput, TranscriptEntry } from "../../shared/contracts";
+import type { TranscriptEntry } from "../../shared/contracts";
 import { useCart } from "../cart/store";
 import { useStage } from "../shop/stage/store";
 import { VOICE_INSTRUCTIONS } from "./prompt";
@@ -54,7 +54,6 @@ let session: RealtimeSession | null = null;
 let transport: OpenAIRealtimeWebRTC | null = null;
 let audioEl: HTMLAudioElement | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
-let posted = false;
 const seenAt = new Map<string, number>();
 let unsubscribe: (() => void) | null = null;
 // Responses in flight and tools running: lets the test runner (bench/voice) wait until the voice is done.
@@ -77,28 +76,10 @@ function fromHistory(history: RealtimeItem[]): TranscriptEntry[] {
 	return out;
 }
 
-const body = (): CallEndInput => {
-	const { transcript, toolLog, lastOrderCode } = useVoice.getState();
-	return { transcript: transcript.slice(-500), toolLog: toolLog.slice(-300), ...(lastOrderCode ? { orderCode: lastOrderCode } : {}) };
-};
-
-/** Once per call; the beacon (pagehide) and the hang-up share the flag. */
-function post(beacon: boolean) {
-	const { callId } = useVoice.getState();
-	if (posted || !callId) return;
-	posted = true;
-	const url = `/api/calls/${callId}/end`;
-	if (beacon) navigator.sendBeacon(url, JSON.stringify(body()));
-	else void fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body()), keepalive: true }).catch(() => {});
-}
-
-const onPageHide = () => post(true);
-
 export async function startCall({ audioElement }: { audioElement: HTMLAudioElement }): Promise<void> {
 	if (session) return;
 	const voice = useVoice;
 	voice.setState({ status: "connecting", error: null, callId: null, transcript: [], toolLog: [], lastOrderCode: null, caption: null, assistantDraft: "", muted: false, usage: emptyUsage });
-	posted = false;
 	seenAt.clear();
 
 	let model: string;
@@ -128,7 +109,9 @@ export async function startCall({ audioElement }: { audioElement: HTMLAudioEleme
 	const audioConfig = {
 		audio: {
 			input: {
-				turnDetection: { type: "semantic_vad" as const, eagerness: "auto" as const, interruptResponse: true, createResponse: true },
+				noiseReduction: { type: "far_field" as const },
+				// interruptResponse starts off so noise or echo cannot cut the greeting; it is switched on after the greeting.
+				turnDetection: { type: "semantic_vad" as const, eagerness: "auto" as const, interruptResponse: false, createResponse: true },
 				transcription: { model: "gpt-4o-transcribe", language: "en", prompt: TRANSCRIBE_PROMPT },
 			},
 			output: { voice: voiceName },
@@ -153,6 +136,7 @@ export async function startCall({ audioElement }: { audioElement: HTMLAudioEleme
 	toolsRunning = 0;
 	s.on("agent_tool_start", () => toolsRunning++);
 	s.on("agent_tool_end", () => (toolsRunning = Math.max(0, toolsRunning - 1)));
+	let greeted = false;
 	s.on("transport_event", (e) => {
 		if (e.type === "response.created") responding++;
 		else if (e.type === "response.done") {
@@ -164,6 +148,11 @@ export async function startCall({ audioElement }: { audioElement: HTMLAudioEleme
 		// WebRTC plays audio on the media track, so the SDK's audio_start (WebSocket PCM only) never fires; these server events do.
 		else if (e.type === "output_audio_buffer.started") voice.setState({ status: "speaking" });
 		else if (e.type === "output_audio_buffer.stopped" || e.type === "output_audio_buffer.cleared") voice.setState({ status: "listening" });
+		// Greeting done: allow barge-in now. Raw partial update, because updateSessionConfig would resend defaults and drop the transcription settings.
+		if (e.type === "output_audio_buffer.stopped" && !greeted) {
+			greeted = true;
+			s.transport.sendEvent({ type: "session.update", session: { type: "realtime", audio: { input: { turn_detection: { type: "semantic_vad", eagerness: "auto", interrupt_response: true, create_response: true } } } } });
+		}
 	});
 	s.on("error", () => {
 		if (voice.getState().status === "connecting") voice.setState({ status: "error", error: "paused" });
@@ -216,7 +205,6 @@ export async function startCall({ audioElement }: { audioElement: HTMLAudioEleme
 	});
 	setTapSession({ active: () => session === s, sendText });
 	setEndCall(() => void endCall("end_call"));
-	addEventListener("pagehide", onPageHide);
 	timer = setTimeout(() => void endCall("timeout"), MAX_CALL_MS);
 }
 
@@ -231,13 +219,11 @@ export async function endCall(_reason?: string): Promise<void> {
 	screenItemId = null;
 	screenText = "";
 	clearTimeout(timer);
-	removeEventListener("pagehide", onPageHide);
 	setTapSession(null);
 	setEndCall(null);
 	useStage.setState({ callLive: false });
 	useVoice.setState({ status: "ending" });
 	s.close();
-	post(false);
 	transport = null;
 	audioEl = null;
 	useVoice.setState({ status: "ended" });

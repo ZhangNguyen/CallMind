@@ -175,6 +175,30 @@ describe("GET /api/products/:id/outfit", () => {
 		expect(o.combos.map((c) => c.items.map((i) => i.role))).toEqual([["outer"], ["outer"], ["outer"]]);
 	});
 
+	it("a kept bottom on a top base is in every combo with the given colour, bypasses Jev for that slot, and has its own cache entry", async () => {
+		const f = stub();
+		const pin = (await env.DB.prepare("SELECT id FROM products WHERE role = 'bottom' AND gender = 'women' ORDER BY id LIMIT 1").first<{ id: number }>())!.id;
+		const col = (await colours(pin)).at(-1)!.color;
+		const o = Outfit.parse(await (await get(W_TOP, `?styles=Office,Minimal,Classic&keep=${pin}:${encodeURIComponent(col.toUpperCase())}`)).json());
+		expect(sent(f, "openrouter.ai")).toHaveLength(3); // only the layer round
+		expect(o.combos).toHaveLength(3);
+		for (const c of o.combos) expect(c.items.slice(0, 1).map((i) => [i.product.id, i.color, i.role])).toEqual([[pin, col, "bottom"]]);
+		expect(new Set(o.combos.map((c) => c.items[1].product.id)).size).toBe(3);
+		expect(await cached()).toBe(1);
+		expect((await (await get(W_TOP, "?styles=Office,Minimal,Classic")).json()) as object).not.toEqual(o);
+	});
+
+	it("a kept piece of the base's own role is a 400 on keep, before any limiter or upstream call", async () => {
+		const f = stub();
+		const other = (await env.DB.prepare("SELECT id FROM products WHERE role = 'top' AND gender = 'women' AND id != ? ORDER BY id LIMIT 1").bind(W_TOP).first<{ id: number }>())!.id;
+		const res = await get(W_TOP, `?styles=Office,Minimal,Classic&keep=${other}:${encodeURIComponent((await colours(other))[0].color)}`, { ...E, OUTFIT_LIMITER: shut });
+		expect(res.status).toBe(400);
+		const { details } = (await res.json()) as { details: { path: string[]; message: string }[] };
+		expect(details[0].path).toEqual(["keep"]);
+		expect(details[0].message).toContain("cannot go with");
+		expect(f).not.toHaveBeenCalled();
+	});
+
 	it("a request word and role pull BM25 hits into the slot of that role", async () => {
 		const f = stub();
 		await get(W_TOP, "?styles=Office,Minimal,Classic&request=black%20blazer&request_role=outer");
@@ -190,6 +214,16 @@ describe("GET /api/products/:id/outfit", () => {
 		expect(f).not.toHaveBeenCalled();
 	});
 
+	it("no combo total exceeds max_total", async () => {
+		stub();
+		const price = (await env.DB.prepare("SELECT price FROM products WHERE id = ?").bind(W_TOP).first<{ price: number }>())!.price;
+		for (const mult of [1.5, 2, 2.5]) {
+			const max = Math.round(price * mult);
+			const o = Outfit.parse(await (await get(W_TOP, `?styles=Office,Minimal,Classic&max_total=${max}`)).json());
+			for (const c of o.combos) expect(c.total).toBeLessThanOrEqual(max);
+		}
+	});
+
 	describe("400 and 404", () => {
 		it.each([
 			["2 styles", "styles=Office,Minimal", "styles"],
@@ -203,6 +237,10 @@ describe("GET /api/products/:id/outfit", () => {
 			["a request over 80 characters", `request=${"x".repeat(81)}`, "request"],
 			["a budget that is not a positive integer", "max_total=0", "max_total"],
 			["an unknown colour", "color=plaid", "color"],
+			["3 kept pieces", "keep=1:Black,2:Black,3:Black", "keep"],
+			["a kept piece without a colour", "keep=12", "keep"],
+			["a kept id that is not a number", "keep=x:Black", "keep"],
+			["a kept colour over 30 characters", `keep=12:${"x".repeat(31)}`, "keep"],
 		])("%s", async (_n, qs, path) => {
 			const f = stub();
 			const res = await get(W_TOP, `?${qs}`);

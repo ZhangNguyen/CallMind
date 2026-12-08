@@ -87,7 +87,7 @@ describe("GET /api/products", () => {
 		await env.DB.prepare("UPDATE products SET is_active = 1").run();
 	});
 
-	// The graph catalog carries no seasons or formality: the filters work on whatever the rows hold (an admin can set them).
+	// The graph catalog carries no seasons or formality: the filters work on whatever the rows hold (a hand-edited row can set them).
 	it("season filter", async () => {
 		await env.DB.prepare("UPDATE products SET seasons = '[\"winter\"]' WHERE id IN (SELECT id FROM products ORDER BY id LIMIT 5)").run();
 		try {

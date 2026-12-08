@@ -115,9 +115,9 @@ export const actions = {
 		set({ ...(get().view !== "checkout" && { history: pushed() }), view: "checkout", checkoutCard: { ...get().checkoutCard, ...partial, open: true }, word: translate("word.checkout") });
 	},
 
-	/** Close the confirmation card and go back; with no history, to the results if any, else the welcome screen. */
+	/** Close the confirmation card (or the order screens) and go back; with no history, to the results if any, else the welcome screen. */
 	closeCheckout(): boolean {
-		if (get().view !== "checkout") return false;
+		if (!["checkout", "success", "lookup"].includes(get().view)) return false;
 		if (actions.back()) return true;
 		set({ view: get().results ? "results" : "welcome", bloomAt: Date.now() });
 		return true;
@@ -132,7 +132,7 @@ export const actions = {
 	},
 
 	showOrder(order: Order, view: "success" | "lookup") {
-		set({ view, order, checkoutCard: emptyCheckoutCard, word: view === "success" ? translate("word.success") : translate("word.lookup", { code: order.code }), bloomAt: Date.now() });
+		set({ history: pushed(), view, order, checkoutCard: emptyCheckoutCard, word: view === "success" ? translate("word.success") : translate("word.lookup", { code: order.code }), bloomAt: Date.now() });
 	},
 
 	// callLive belongs to the voice session, not the stage content.

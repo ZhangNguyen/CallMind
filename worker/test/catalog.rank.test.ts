@@ -83,4 +83,8 @@ describe("BM25 weighting", () => {
 		const { body } = await get("?q=white%20shirt&include_sold_out=1"); // the fixture has no variants
 		expect(body.items.map((p) => p.id)).toEqual([2, 1]);
 	});
+	it("a plural query finds the singular-titled product", async () => {
+		const { body } = await get("?q=skirts&include_sold_out=1");
+		expect(body.items.map((p) => p.id)).toEqual([1]);
+	});
 });

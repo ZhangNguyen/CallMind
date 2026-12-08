@@ -1,7 +1,6 @@
 import { Hono } from "hono";
 import type { ApiError } from "../shared/contracts";
 import type { Env } from "./env";
-import { admin } from "./routes/admin";
 import { brain } from "./routes/brain";
 import { catalog } from "./routes/catalog";
 import { orders } from "./routes/orders";
@@ -13,7 +12,6 @@ app.get("/api/health", (c) => c.json({ ok: true }));
 
 app.route("/api", catalog);
 app.route("/api/orders", orders);
-app.route("/api/admin", admin);
 app.route("/api", voice);
 app.route("/api", brain);
 

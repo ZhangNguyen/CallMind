@@ -86,5 +86,5 @@ export async function sha256(s: string): Promise<string> {
 }
 
 /** Same as candidates.context_key. */
-export const contextKey = (base: number, colour: string, ctx: Ctx, styles: string[] | null, images: boolean) =>
-	sha256(canonical({ base, colour, ctx: { ...ctx, keywords: [...ctx.keywords].sort() }, styles, img: images, v: PARAMS.version }));
+export const contextKey = (base: number, colour: string, ctx: Ctx, styles: string[] | null, images: boolean, keep: { id: number; colour: string }[] = []) =>
+	sha256(canonical({ base, colour, ctx: { ...ctx, keywords: [...ctx.keywords].sort() }, styles, img: images, ...(keep.length ? { keep } : {}), v: PARAMS.version }));
