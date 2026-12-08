@@ -32,15 +32,11 @@ export function Dock({ onType, suggestion = "", end }: DockProps) {
 			</div>
 			<div className="relative flex flex-col gap-2 md:flex-row">
 				<TypeLine onSubmit={onType} />
-				{/* temporary spike button, removed in Task 28 */}
-				{import.meta.env.DEV && (
-					<>
-						<audio ref={audio} autoPlay />
-						<button type="button" className="focus-ring min-h-11 rounded-full bg-paper/80 px-3.5 text-sm font-medium" onClick={() => (live ? endCall() : audio.current && void startCall({ audioElement: audio.current }))}>
-							{live ? "End call" : "Try a call"}
-						</button>
-					</>
-				)}
+				{/* call button (the orb call UI of Task 28 was never built); dev calls go through the Codex route, production through /api/voice/session */}
+				<audio ref={audio} autoPlay />
+				<button type="button" className="focus-ring min-h-11 rounded-full bg-paper/80 px-3.5 text-sm font-medium" onClick={() => (live ? endCall() : audio.current && void startCall({ audioElement: audio.current }))}>
+					{live ? "End call" : "Try a call"}
+				</button>
 				{end}
 			</div>
 		</footer>
