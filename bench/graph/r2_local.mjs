@@ -4,7 +4,7 @@
 // Resumable: a key already stored with the same size is skipped. Run: node bench/graph/r2_local.mjs
 // Default: never touches Cloudflare (remote bindings off).
 // --remote: the PRODUCTION bucket callmind-images, through the owner's `wrangler login` (the owner runs it; agents never do).
-// --webp-only: skip the Jev JPEGs (not needed while JEV_IMAGES is "0").
+// --webp-only: skip the jev/*.jpg photos. Only for a quick test: the style step (pickStyles) always reads them, so production needs them.
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { getPlatformProxy } from "wrangler";
 
